@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { addMeal, arrived, axe, chooseTime, clearLimits, emptyMailbox, fillCard, fillCheckout, mailFor, openCart, orderMeal, person, say, send, sendForm, signIn, wp } from './site.ts';
+import { addMeal, arrived, axe, chooseTime, clearLimits, emptyMailbox, fillCard, fillCheckout, mailFor, openCart, openedCart, orderMeal, person, say, send, sendForm, signIn, wp } from './site.ts';
 
 const forget = (email: string): string => wp('eval', `require_once ABSPATH . 'wp-admin/includes/user.php'; $u = get_user_by( 'email', '${email}' ); if ( $u ) { wp_delete_user( $u->ID ); }`);
 const move = (id: string, from: string): string => wp('eval', `echo \\RizDore\\Ordering\\Kitchen\\Kitchen::move( ${id}, '${from}', 0 ) ? 'yes' : 'no';`);
@@ -63,7 +63,7 @@ for (const language of ['fr', 'en'] as const) {
 		await expect(page.locator('#f-address-1'), 'A pickup order leaves the saved address alone').toHaveValue('100 rue Rachel Est');
 		await page.goto(account);
 		await sendForm(page, button(page, 'again').first());
-		await expect(await openCart(page)).toContainText(say[language].side);
+		await expect(await openedCart(page)).toContainText(say[language].side);
 		await page.goto(account);
 		await page.locator('a[href*="action=logout"]').click();
 		await page.goto(account);

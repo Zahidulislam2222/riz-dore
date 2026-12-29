@@ -81,10 +81,17 @@ export async function addMeal(page: Page, language: Language, quantity = 1): Pro
 	}
 	await dialog.locator('[type=submit]').click();
 	await expect(dialog).toBeHidden();
+	// Closing the dish goes one step back in the history. A script is faster than that, a person is not.
+	await expect.poll(() => page.evaluate(() => (history.state as { dish?: string } | null)?.dish ?? '')).toBe('');
 }
 
 export async function openCart(page: Page): Promise<Locator> {
 	await page.locator('[data-open-cart]').click();
+	return openedCart(page);
+}
+
+/** The cart that the site opened by itself. */
+export async function openedCart(page: Page): Promise<Locator> {
 	const cart = page.locator('#panier');
 	await expect(cart.locator('#panier-hour, .empty').first()).toBeVisible();
 	await settled(cart);
