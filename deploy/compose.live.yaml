@@ -69,6 +69,7 @@ services:
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
     mem_limit: 768m
+    cpus: 1.5
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
@@ -93,6 +94,7 @@ services:
     depends_on:
       db: { condition: service_healthy }
     mem_limit: 512m
+    cpus: 1
 
   web:
     <<: *app
@@ -114,6 +116,7 @@ services:
     depends_on:
       setup: { condition: service_completed_successfully }
     mem_limit: 384m
+    cpus: 0.75
 
 networks:
   inside:

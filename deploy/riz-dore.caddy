@@ -3,6 +3,7 @@ riz-dore.zahidul-islam.com {
 	encode zstd gzip
 	header {
 		-Server
+		Strict-Transport-Security "max-age=31536000"
 	}
 	request_body {
 		max_size 9MB

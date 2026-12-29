@@ -1,5 +1,6 @@
 # Goes to /etc/systemd/system/. Runs the backup of the present release.
-# DEPLOY_USER is the owner of /srv/apps/riz-dore. As root, the files could not be read by that user in an emergency.
+# root is the only user with Docker rights on the server. root therefore also owns /srv/apps/riz-dore, so nobody
+# else can change the script that root runs every night.
 [Unit]
 Description=Riz Dore backup
 After=docker.service
@@ -7,5 +8,5 @@ Requires=docker.service
 
 [Service]
 Type=oneshot
-User=DEPLOY_USER
+User=root
 ExecStart=/bin/bash -c 'exec bash "/srv/apps/riz-dore/releases/$(cat /srv/apps/riz-dore/current)/backup.sh" nightly'
