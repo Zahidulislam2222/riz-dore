@@ -35,7 +35,13 @@ ENTRYPOINT ["docker-php-entrypoint"]
 CMD ["apache2-foreground"]
 
 FROM base AS release
-RUN echo 'opcache.validate_timestamps = 0' >> /usr/local/etc/php/conf.d/riz-dore.ini
+# No compilers or kernel headers on the live site. The check stops the build if PHP lost a library with them.
+RUN set -eux; \
+    echo 'opcache.validate_timestamps = 0' >> /usr/local/etc/php/conf.d/riz-dore.ini; \
+    apt-get purge -y --auto-remove $PHPIZE_DEPS linux-libc-dev; \
+    ! find /usr/local/lib/php/extensions /usr/local/bin /usr/lib/apache2/modules -type f -exec ldd '{}' ';' 2>/dev/null | grep 'not found'; \
+    test "$(php -m 2>&1 | grep -icE '^(gd|imagick|intl|mysqli|zip|exif|bcmath|curl|mbstring|openssl)$')" -eq 10; \
+    curl --version >/dev/null
 COPY config/ /usr/src/riz-dore/config/
 COPY content/ /usr/src/riz-dore/content/
 COPY wp-content/themes/riz-dore/ wp-content/themes/riz-dore/
