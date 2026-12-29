@@ -5,6 +5,8 @@
 here="$(cd "$(dirname "$0")" && pwd)"; release="$(basename "$here")"
 [ "$here" = "$(cd "$RD_HOME" && pwd)/releases/$release" ] || stop "put this folder in $RD_HOME/releases first"
 (cd "$here" && sha256sum --quiet -c SHA256SUMS) || stop "files differ from the ones that were built"
+# The database container reads this file as its own user.
+chmod 755 "$here/init-db.sh"
 previous="$(current_release)"
 [ "$previous" != "$release" ] || stop "$release is already running"
 
