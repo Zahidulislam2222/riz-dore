@@ -148,6 +148,12 @@ final class CheckoutTest extends Kitchenware {
 	public function test_an_accepted_order_that_changed_cannot_be_paid_from_its_link(): void {
 		$order = $this->order();
 		self::assertSame( 0, self::pay_errors( $order->get_id() ) );
+		$order->set_customer_note( str_repeat( 'é', 5000 ) );
+		$order->save();
+		self::assertSame( 1, self::pay_errors( $order->get_id() ), 'The note we refused' );
+		$order->set_customer_note( '' );
+		$order->save();
+		self::assertSame( 0, self::pay_errors( $order->get_id() ) );
 		$order->set_shipping_postcode( 'H4B 1R6' );
 		$order->save();
 		self::assertSame( 1, self::pay_errors( $order->get_id() ) );

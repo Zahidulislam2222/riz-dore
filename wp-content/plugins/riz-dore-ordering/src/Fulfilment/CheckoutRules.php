@@ -167,9 +167,9 @@ final class CheckoutRules {
 		return ! self::too_much_cash( $order ) && ! RateLimit::blocked( 'cash_orders', Visitor::code() );
 	}
 
-	/** Dishes, amounts and address of an order in one code. WooCommerce rewrites the order before we can refuse it. */
+	/** Dishes, amounts, address and note of an order in one code. WooCommerce rewrites the order before we can refuse it. */
 	private static function fingerprint( \WC_Order $order ): string {
-		$parts = array( Dish::to_cents( $order->get_total() ), Dish::to_cents( $order->get_shipping_total() ), $order->get_shipping_address_1(), $order->get_shipping_postcode() );
+		$parts = array( Dish::to_cents( $order->get_total() ), Dish::to_cents( $order->get_shipping_total() ), $order->get_shipping_address_1(), $order->get_shipping_address_2(), $order->get_shipping_city(), $order->get_shipping_postcode(), $order->get_customer_note() );
 		foreach ( $order->get_items() as $item ) {
 			$parts[] = array( $item instanceof \WC_Order_Item_Product ? $item->get_product_id() : 0, $item->get_quantity(), Dish::to_cents( $order->get_line_total( $item ) ) );
 		}

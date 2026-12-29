@@ -137,8 +137,12 @@ final class MailAndPrivacyTest extends Kitchenware {
 			}
 		};
 		$set( '<p>Ancien texte</p>', true );
+		$title = get_post_field( 'post_title', $id, 'raw' );
+		wp_update_post( array( 'ID' => $id, 'post_title' => 'Vos données' ) );
 		( new \RizDore\Ordering\Setup\Installer() )->run();
 		self::assertSame( $real, get_post_field( 'post_content', $id, 'raw' ) );
+		self::assertSame( 'Vos données', get_post_field( 'post_title', $id, 'raw' ), 'The name the owner gave' );
+		wp_update_post( array( 'ID' => $id, 'post_title' => $title ) );
 		$set( '<p>Mots de la patronne</p>', false );
 		( new \RizDore\Ordering\Setup\Installer() )->run();
 		self::assertSame( '<p>Mots de la patronne</p>', get_post_field( 'post_content', $id, 'raw' ) );

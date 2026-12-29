@@ -141,9 +141,19 @@ final class KitchenTest extends Kitchenware {
 		$card = Kitchen::board()[0];
 		self::assertSame( 'new', $card['state'] );
 		self::assertTrue( $card['needs_call'] );
+		Clock::fix( '2026-12-30 16:00:00' );
+		Kitchen::close_old();
+		self::assertCount( 1, Kitchen::board(), 'Still there the next morning: somebody must call' );
 		Mailer::work();
 		$texts = implode( '', array_column( $box->getArrayCopy(), 'message' ) );
 		self::assertStringContainsString( 'Le restaurant vous appellera', $texts );
+	}
+
+	public function test_an_order_typed_in_by_hand_says_that_the_kitchen_does_not_see_it(): void {
+		$order = wc_create_order();
+		$order->update_status( 'processing' );
+		self::assertSame( array(), Kitchen::board() );
+		self::assertStringContainsString( 'Prévenez la cuisine', implode( ' ', array_column( wc_get_order_notes( array( 'order_id' => $order->get_id() ) ), 'content' ) ) );
 	}
 
 	public function test_a_pause_does_not_silence_the_alarm(): void {

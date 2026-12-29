@@ -180,14 +180,17 @@ final class Kitchen {
 		return array_map( 'intval', $orders );
 	}
 
-	/** Take orders off the screen when nobody touched them long after their time and their arrival. */
+	/**
+	 * Take orders off the screen when nobody touched them long after their time and their arrival.
+	 * An order that needs a call stays until a person answers it: the customer was promised one.
+	 */
 	public static function close_old(): void {
 		global $wpdb;
 		$limit = Clock::sql( -HOUR_IN_SECONDS * Config::int( 'kitchen.close_after_hours' ) );
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT k.order_id, k.state FROM %i k JOIN %i h ON h.order_id = k.order_id JOIN %i s ON s.id = h.slot_id
-				WHERE k.state IN ('new','accepted','ready') AND GREATEST(s.starts_at, k.arrived_at, k.updated_at) < %s LIMIT 100",
+				WHERE k.state IN ('new','accepted','ready') AND h.state <> 'needs_call' AND GREATEST(s.starts_at, k.arrived_at, k.updated_at) < %s LIMIT 100",
 				self::table(),
 				self::table( 'rd_slot_hold' ),
 				Slots::table(),

@@ -27,6 +27,8 @@ Work as the deploy user of the server. `/srv/apps/riz-dore` holds `releases/`, `
 
 A restore tries the file in a spare database first, saves the present data, then replaces it. Personal data older than 30 days is deleted again before the site opens.
 
+Orders typed in by hand in the dashboard have no reserved time and do not reach the kitchen screen. The order gets a note that says so.
+
 ## When something is wrong
 
 | The health answer says | Look at |

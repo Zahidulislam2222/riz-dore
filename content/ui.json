@@ -572,8 +572,8 @@
   "en": "We are waiting for the payment service. Reload this page to see the result."
  },
  "thanks.call": {
-  "fr": "Cette heure n’était plus libre quand le paiement est arrivé. Le restaurant vous appellera.",
-  "en": "That time was no longer free when the payment arrived. The restaurant will call you."
+  "fr": "Un détail de cette commande est à confirmer, souvent l’heure. Le restaurant vous appellera.",
+  "en": "A detail of this order needs confirming, usually the time. The restaurant will call you."
  },
  "order.detail": {
   "fr": "{label} : {value}",
@@ -648,8 +648,8 @@
   "en": "Paid online"
  },
  "kitchen.needs_call": {
-  "fr": "Heure à revoir : appelez le client",
-  "en": "Time to be agreed: call the customer"
+  "fr": "À confirmer : appelez le client",
+  "en": "To confirm: call the customer"
  },
  "kitchen.email_failed": {
   "fr": "Courriel de confirmation non envoyé",
@@ -1078,5 +1078,9 @@
  "kitchen.closed_note": {
   "fr": "Retirée de l’écran de la cuisine : personne ne l’a terminée des heures après son heure.",
   "en": "Taken off the kitchen screen: nobody finished it hours after its time."
+ },
+ "kitchen.no_time_note": {
+  "fr": "Cette commande n’a pas d’heure réservée : elle n’apparaît pas à l’écran de la cuisine. Prévenez la cuisine.",
+  "en": "This order has no reserved time: it does not appear on the kitchen screen. Tell the kitchen."
  }
 }

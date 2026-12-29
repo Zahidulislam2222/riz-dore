@@ -204,7 +204,7 @@ final class Installer {
 			if ( $exists && ! $this->refresh && ( $own || self::seed( $id ) === $seed ) ) {
 				continue;
 			}
-			$post         = array(
+			$post = array(
 				'ID'             => $exists ? $id : 0,
 				'post_type'      => 'page',
 				'post_status'    => 'publish',
@@ -218,7 +218,11 @@ final class Installer {
 					'_rd_seed'       => $seed,
 				),
 			);
-			$ids[ $name ] = (int) wp_insert_post( wp_slash( $post ) );
+			if ( $exists && ! $this->refresh ) {
+				// Only the texts are new. Names and addresses may be the owner's.
+				unset( $post['post_title'], $post['post_name'], $post['meta_input']['_rd_name_en'] );
+			}
+			$ids[ $name ] = (int) ( $exists ? wp_update_post( wp_slash( $post ) ) : wp_insert_post( wp_slash( $post ) ) );
 			$this->log[]  = "Page {$name} saved.";
 		}
 		update_option( 'rd_pages', $ids );

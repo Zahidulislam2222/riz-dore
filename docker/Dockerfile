@@ -39,7 +39,7 @@ FROM base AS release
 RUN set -eux; \
     echo 'opcache.validate_timestamps = 0' >> /usr/local/etc/php/conf.d/riz-dore.ini; \
     apt-get purge -y --auto-remove $PHPIZE_DEPS linux-libc-dev; \
-    ! find /usr/local/lib/php/extensions /usr/local/bin /usr/lib/apache2/modules -type f -exec ldd '{}' ';' 2>/dev/null | grep 'not found'; \
+    if find /usr/local/lib/php/extensions /usr/local/bin /usr/lib/apache2/modules -type f -exec ldd '{}' ';' 2>/dev/null | grep 'not found'; then exit 1; fi; \
     test "$(php -m 2>&1 | grep -icE '^(gd|imagick|intl|mysqli|zip|exif|bcmath|curl|mbstring|openssl)$')" -eq 10; \
     curl --version >/dev/null
 COPY config/ /usr/src/riz-dore/config/
