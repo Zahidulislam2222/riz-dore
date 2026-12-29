@@ -16,9 +16,8 @@ use RizDore\Ordering\Language\Text;
 /** Test payments only. Live keys are refused. */
 final class Payments {
 
-	/** Connect to the payment add-ons. */
+	/** Connect to the payment add-ons. The Stripe settings are connected earlier, in Plugin::boot(). */
 	public static function register(): void {
-		add_filter( 'option_woocommerce_stripe_settings', array( self::class, 'stripe' ) );
 		add_filter( 'option_woocommerce_cod_settings', array( self::class, 'cash' ) );
 		add_filter( 'woocommerce_available_payment_gateways', array( self::class, 'only_ready' ) );
 		add_filter( 'woocommerce_cod_process_payment_order_status', static fn(): string => 'processing' );

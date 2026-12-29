@@ -1026,5 +1026,13 @@
  "site.quick": {
   "fr": "Accès rapide",
   "en": "Quick access"
+ },
+ "down.title": {
+  "fr": "Le site est en pause",
+  "en": "The site is taking a break"
+ },
+ "down.text": {
+  "fr": "Quelque chose ne fonctionne pas de notre côté. Réessayez dans quelques minutes, ou appelez-nous au {phone}. Si vous veniez de payer, ne payez pas une deuxième fois : appelez-nous.",
+  "en": "Something is not working on our side. Try again in a few minutes, or call us at {phone}. If you just paid, do not pay again: call us."
  }
 }

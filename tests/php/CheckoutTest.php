@@ -133,4 +133,25 @@ final class CheckoutTest extends Kitchenware {
 		self::assertSame( 409, self::checkout()->get_status() );
 		self::assertGreaterThan( Clock::now(), Slots::open( 'pickup' )[0]['at'] );
 	}
+
+	/** Found on 29 December 2026: the add-on had read an empty secret and refused every genuine message. */
+	public function test_payment_messages_are_checked_with_our_secret(): void {
+		$handler = null;
+		foreach ( $GLOBALS['wp_filter']['woocommerce_api_wc_stripe']->callbacks as $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				if ( is_array( $callback['function'] ) && $callback['function'][0] instanceof \WC_Stripe_Webhook_Handler ) {
+					$handler = $callback['function'][0];
+				}
+			}
+		}
+		self::assertNotNull( $handler );
+		$expected = (string) getenv( 'STRIPE_WEBHOOK_SECRET' );
+		self::assertNotSame( '', $expected );
+		self::assertSame( $expected, ( new \ReflectionProperty( $handler, 'secret' ) )->getValue( $handler ) );
+	}
+
+	public function test_shop_logs_are_short_and_hold_problems_only(): void {
+		self::assertSame( 'warning', get_option( 'woocommerce_logs_level_threshold' ) );
+		self::assertSame( 7, (int) get_option( 'woocommerce_logs_retention_period_days' ) );
+	}
 }

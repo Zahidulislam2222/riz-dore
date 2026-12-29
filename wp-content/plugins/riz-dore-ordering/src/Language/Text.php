@@ -105,15 +105,16 @@ final class Text {
 		if ( $today->modify( '+1 day' )->format( 'Y-m-d' ) === $date ) {
 			return self::get( 'time.tomorrow' );
 		}
-		$format = new \IntlDateFormatter(
-			Language::LOCALES[ Language::current() ],
+		$language = Language::current();
+		$format   = new \IntlDateFormatter(
+			Language::LOCALES[ $language ],
 			\IntlDateFormatter::NONE,
 			\IntlDateFormatter::NONE,
 			$zone,
 			null,
-			Language::ENGLISH === Language::current() ? 'EEEE, MMMM d' : 'EEEE d MMMM'
+			Language::ENGLISH === $language ? 'EEEE, MMMM d' : 'EEEE d MMMM'
 		);
-		$text   = (string) $format->format( $at );
-		return Language::FRENCH === Language::current() ? (string) preg_replace( '/\s1\s/u', ' 1er ', $text ) : $text;
+		$text     = (string) $format->format( $at );
+		return Language::FRENCH === $language ? (string) preg_replace( '/\s1\s/u', ' 1er ', $text ) : $text;
 	}
 }

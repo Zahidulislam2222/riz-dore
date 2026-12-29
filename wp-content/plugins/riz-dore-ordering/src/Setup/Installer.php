@@ -91,6 +91,9 @@ final class Installer {
 			'woocommerce_show_marketplace_suggestions'   => 'no',
 			'woocommerce_task_list_hidden'               => 'yes',
 			'woocommerce_coming_soon'                    => 'no',
+			// Shop logs can name a customer, so they hold problems only and are deleted soon.
+			'woocommerce_logs_level_threshold'           => 'warning',
+			'woocommerce_logs_retention_period_days'     => Config::int( 'privacy.log_days' ),
 			'woocommerce_feature_order_attribution_enabled' => 'no',
 			'woocommerce_permalinks'                     => array(
 				'product_base'           => '/plat',

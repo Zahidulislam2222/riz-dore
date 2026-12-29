@@ -22,6 +22,8 @@ RUN set -eux; \
     chown -R www-data:www-data wp-content/uploads; \
     a2enmod headers expires >/dev/null
 COPY docker/wp-config.php ./wp-config.php
+COPY docker/down.php ./wp-content/db-error.php
+COPY docker/down.php ./wp-content/php-error.php
 COPY docker/php.ini /usr/local/etc/php/conf.d/riz-dore.ini
 COPY docker/apache.conf /etc/apache2/conf-enabled/riz-dore.conf
 COPY docker/setup.sh docker/jobs.sh /usr/local/bin/

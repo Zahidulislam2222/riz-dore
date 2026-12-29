@@ -15,6 +15,7 @@
     "map_embed": "https://www.openstreetmap.org/export/embed.html?layer=mapnik"
   },
   "privacy_contact": { "name": "Zahidul Islam", "email": "riz-dore@zahidul-islam.com" },
+  "privacy": { "log_days": 7 },
   "hours": {
     "1": [["11:00", "21:00"]],
     "2": [["11:00", "21:00"]],

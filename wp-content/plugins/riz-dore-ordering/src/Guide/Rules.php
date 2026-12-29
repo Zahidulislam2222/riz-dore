@@ -61,7 +61,7 @@ final class Rules {
 				array_map( static fn( Dish $dish ): string => $dish->code(), $dishes )
 			);
 		}
-		foreach ( array( 'spicy', 'delivery', 'payment', 'pickup', 'privacy' ) as $topic ) {
+		foreach ( array( 'spicy', 'payment', 'delivery', 'pickup', 'privacy' ) as $topic ) {
 			if ( $has( $topic ) ) {
 				return self::reply( 'delivery' === $topic ? self::delivery() : $say( $topic ) );
 			}
