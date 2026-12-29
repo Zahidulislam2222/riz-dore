@@ -32,6 +32,8 @@ if [ -n "$older_folder" ]; then
   older="$(basename "$older_folder")"
   [ "$older_folder" -ef "$RD_HOME/releases/$older" ] || cp -r "$older_folder" "$RD_HOME/releases/"
   say "the older release, with an order and a price the owner changed"
+  # Releases before 30 December 2026 did not do this themselves.
+  chmod 755 "$RD_HOME/releases/$older/init-db.sh"
   must bash "$RD_HOME/releases/$older/install.sh"
   before="$(wp eval '$order = wc_create_order(); $order->set_billing_email( "person@example.com" ); $order->set_status( "processing" ); $order->save(); $dish = wc_get_products( array( "limit" => 1, "orderby" => "ID", "order" => "ASC" ) )[0]; $dish->set_regular_price( "19.87" ); $dish->save(); echo $order->get_id() . " " . $dish->get_id();')"
   read -r before_order before_dish <<< "$before"
@@ -63,6 +65,12 @@ page() { site "$one" exec -T web curl -s -o /dev/null -D - -H "Host: $(setting S
 page >/dev/null
 if ! page | grep -qi '^x-rd-page'; then echo "FAILED: the second visit was not served from the cache" >&2; exit 1; fi
 if page -H 'Cookie: woocommerce_cart_hash=1' | grep -qi '^x-rd-page'; then echo "FAILED: a visitor with a cart got a cached page" >&2; exit 1; fi
+
+say "a change in the panel reaches visitors at once"
+shown() { site "$one" exec -T web curl -s -H "Host: $(setting SITE_URL | sed 's#^[a-z]*://##')" http://localhost/en/menu/; }
+shown >/dev/null
+must site "$one" exec -T -u 33:33 web wp --path=/usr/src/wordpress eval '$dish = wc_get_products( array( "limit" => 1, "orderby" => "ID", "order" => "DESC" ) )[0]; $dish->set_regular_price( "17.23" ); $dish->save();' >/dev/null 2>&1
+if ! shown | grep -q '17\.23'; then echo "FAILED: a visitor still sees the old price" >&2; exit 1; fi
 
 say "backup"
 file="$(bash "$RD_HOME/releases/$one/backup.sh" rehearsal | tail -n 1)"
