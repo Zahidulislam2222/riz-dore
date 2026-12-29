@@ -48,10 +48,15 @@ final class Dish {
 
 	/** Name of its category in the present language. */
 	public function category(): string {
-		$term    = get_term( $this->product->get_category_ids( 'edit' )[0] ?? 0, 'product_cat' );
-		$english = $term instanceof \WP_Term ? (string) get_term_meta( $term->term_id, '_rd_name_en', true ) : '';
-		return $term instanceof \WP_Term ? self::plain( Language::ENGLISH === Language::current() && '' !== $english ? $english : $term->name ) : '';
+		$term = get_term( $this->product->get_category_ids( 'edit' )[0] ?? 0, 'product_cat' );
+		return $term instanceof \WP_Term ? self::category_name( $term ) : '';
 	}
+	/** Name of a category in the language of the page. */
+	public static function category_name( \WP_Term $term ): string {
+		$english = (string) get_term_meta( $term->term_id, '_rd_name_en', true );
+		return self::plain( Language::ENGLISH === Language::current() && '' !== $english ? $english : $term->name );
+	}
+
 
 	/** WordPress saves "&" of most people as "&amp;". Scripts, emails and the guide need the letter itself; pages escape it again. */
 	public static function plain( string $text ): string {

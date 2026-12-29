@@ -48,9 +48,9 @@ final class Categories implements Part {
 			$form->pair( 'name', 'name', array( 'fr' => Dish::plain( $term->name ), 'en' => $name ), 0, 'required|maxlength=60', 'c' . $term->term_id );
 			$form->close();
 			echo '<div class="panel-line-actions">';
-			$form->button( 'categories', 'up', $term->term_id, 'up', 'button-small', '', '', $term->name );
-			$form->button( 'categories', 'down', $term->term_id, 'down', 'button-small', '', '', $term->name );
-			$form->button( 'categories', 'delete', $term->term_id, 'delete', 'button-small', 'category_delete_ask', '', $term->name );
+			$form->button( 'categories', 'up', $term->term_id, 'up', 'button-small', '', '', Dish::category_name( $term ) );
+			$form->button( 'categories', 'down', $term->term_id, 'down', 'button-small', '', '', Dish::category_name( $term ) );
+			$form->button( 'categories', 'delete', $term->term_id, 'delete', 'button-small', 'category_delete_ask', '', Dish::category_name( $term ) );
 			echo '</div></li>';
 		}
 		printf( '</ul><h2>%s</h2>', esc_html( Form::word( 'category_new' ) ) );

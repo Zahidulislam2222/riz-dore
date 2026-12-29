@@ -20,6 +20,7 @@ final class AccountTest extends Kitchenware {
 	protected function setUp(): void {
 		parent::setUp();
 		as_unschedule_all_actions( 'rd_account_mail' );
+		as_unschedule_all_actions( 'rd_account_moved' );
 		add_filter( 'send_auth_cookies', '__return_false' );
 	}
 
@@ -71,8 +72,10 @@ final class AccountTest extends Kitchenware {
 		$old = get_option( 'cron' );
 		Account::answer( 'forgotten', new Sent( array( 'name' => $user->user_email ) ) );
 		update_option( 'cron', $old );
-		\ActionScheduler::runner()->run( 'test' );
-		self::assertSame( array( $user->user_email ), array_column( $box->getArrayCopy(), 'to' ) );
+		foreach ( as_get_scheduled_actions( array( 'hook' => 'rd_account_mail', 'status' => 'pending' ), 'ids' ) as $job ) {
+			\ActionScheduler::runner()->process_action( $job, 'test' );
+		}
+		self::assertSame( array( $user->user_email . ', Riz Doré : votre nouveau mot de passe' ), array_map( static fn( array $mail ): string => $mail['to'] . ', ' . $mail['subject'], $box->getArrayCopy() ) );
 		self::assertSame( array(), self::planned() );
 	}
 

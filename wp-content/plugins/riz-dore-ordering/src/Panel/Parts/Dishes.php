@@ -96,8 +96,7 @@ final class Dishes implements Part {
 			if ( array() === $list ) {
 				continue;
 			}
-			$english = (string) get_term_meta( $term->term_id, '_rd_name_en', true );
-			printf( '<section aria-labelledby="c%1$d"><h2 id="c%1$d">%2$s</h2><ul class="panel-dishes">', (int) $term->term_id, esc_html( Language::ENGLISH === Language::current() && '' !== $english ? $english : $term->name ) );
+			printf( '<section aria-labelledby="c%1$d"><h2 id="c%1$d">%2$s</h2><ul class="panel-dishes">', (int) $term->term_id, esc_html( Dish::category_name( $term ) ) );
 			foreach ( $list as $one ) {
 				$this->line( $form, $one );
 			}
@@ -153,7 +152,7 @@ final class Dishes implements Part {
 		$menu       = Config::file( 'content/menu.json' );
 		$categories = array();
 		foreach ( Editor::categories() as $term ) {
-			$categories[ (string) $term->term_id ] = Dish::plain( $term->name );
+			$categories[ (string) $term->term_id ] = Dish::category_name( $term );
 		}
 		$choices = array_map( static fn( array $group ): string => Text::pick( $group ), Library::groups() );
 		printf( '<p><a href="%s">%s</a></p><h2>%s</h2>', esc_url( Panel::url( 'dishes' ) ), esc_html( Form::word( 'back_dishes' ) ), esc_html( $dish ? $dish->name() : Form::word( 'dish_new' ) ) );

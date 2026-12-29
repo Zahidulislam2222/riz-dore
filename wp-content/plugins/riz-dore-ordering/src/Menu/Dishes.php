@@ -129,12 +129,11 @@ final class Dishes {
 		);
 		$list  = array();
 		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
-			$english = (string) get_term_meta( $term->term_id, '_rd_name_en', true );
-			$dishes  = array_values( array_filter( self::all(), static fn( Dish $dish ): bool => in_array( $term->term_id, $dish->product->get_category_ids( 'edit' ), true ) ) );
+			$dishes = array_values( array_filter( self::all(), static fn( Dish $dish ): bool => in_array( $term->term_id, $dish->product->get_category_ids( 'edit' ), true ) ) );
 			if ( array() !== $dishes ) {
 				$list[] = array(
 					'id'     => $term->slug,
-					'name'   => Dish::plain( Language::ENGLISH === Language::current() && '' !== $english ? $english : $term->name ),
+					'name'   => Dish::category_name( $term ),
 					'dishes' => $dishes,
 				);
 			}

@@ -578,4 +578,18 @@ final class PanelTest extends Kitchenware {
 			remove_all_filters( 'wp_redirect' );
 		}
 	}
+
+	public function test_the_english_dish_form_names_categories_in_english(): void {
+		self::person( 'rd_staff' );
+		$page = \RizDore\Ordering\Language\Language::in(
+			'en',
+			static function (): string {
+				ob_start();
+				Panel::part( 'dishes' )->show( new \RizDore\Ordering\Panel\Form(), new Sent( array( 'id' => 'new' ) ) );
+				return (string) ob_get_clean();
+			}
+		);
+		self::assertStringContainsString( '>Offers</option>', $page );
+		self::assertStringNotContainsString( '>Offres</option>', $page );
+	}
 }
