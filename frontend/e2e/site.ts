@@ -72,6 +72,8 @@ export async function settled(place: Locator): Promise<void> {
 export async function addMeal(page: Page, language: Language, quantity = 1): Promise<void> {
 	await page.goto(say[language].menu);
 	const card = page.locator('.dish', { has: page.getByRole('heading', { name: say[language].dish, exact: true }) });
+	const place = () => page.evaluate(() => JSON.stringify(history.state));
+	const before = await place();
 	await card.locator('[data-add]').click();
 	const dialog = page.locator('#plat');
 	await dialog.getByLabel(say[language].side).check();
@@ -82,7 +84,7 @@ export async function addMeal(page: Page, language: Language, quantity = 1): Pro
 	await dialog.locator('[type=submit]').click();
 	await expect(dialog).toBeHidden();
 	// Closing the dish goes one step back in the history. A script is faster than that, a person is not.
-	await expect.poll(() => page.evaluate(() => (history.state as { dish?: string } | null)?.dish ?? '')).toBe('');
+	await expect.poll(place).toBe(before);
 }
 
 export async function openCart(page: Page): Promise<Locator> {
