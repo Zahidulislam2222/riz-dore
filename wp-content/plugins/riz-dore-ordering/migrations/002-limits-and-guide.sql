@@ -1,0 +1,12 @@
+CREATE TABLE {prefix}rd_rate (
+  bucket CHAR(64) NOT NULL PRIMARY KEY,
+  hits INT UNSIGNED NOT NULL,
+  resets_at DATETIME NOT NULL COMMENT 'UTC',
+  KEY resets (resets_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE {prefix}rd_guide_month (
+  month CHAR(7) NOT NULL PRIMARY KEY,
+  micro_usd BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  answers INT UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

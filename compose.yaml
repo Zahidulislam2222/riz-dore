@@ -1,0 +1,149 @@
+# Local work: docker compose up -d --wait
+name: riz-dore
+
+# Each container gets only the values it needs. The website never sees the root or migration password.
+x-app-environment: &app-environment
+  SITE_URL:
+  SITE_ENV:
+  DB_NAME:
+  DB_USER:
+  DB_PASSWORD:
+  WORDPRESS_AUTH_KEY:
+  WORDPRESS_SECURE_AUTH_KEY:
+  WORDPRESS_LOGGED_IN_KEY:
+  WORDPRESS_NONCE_KEY:
+  WORDPRESS_AUTH_SALT:
+  WORDPRESS_SECURE_AUTH_SALT:
+  WORDPRESS_LOGGED_IN_SALT:
+  WORDPRESS_NONCE_SALT:
+  STRIPE_PUBLISHABLE_KEY:
+  STRIPE_SECRET_KEY:
+  STRIPE_WEBHOOK_SECRET:
+  PAYPAL_MODE:
+  PAYPAL_CLIENT_ID:
+  PAYPAL_CLIENT_SECRET:
+  SMTP_HOST:
+  SMTP_PORT:
+  SMTP_USER:
+  SMTP_PASSWORD:
+  MAIL_FROM:
+  RESTAURANT_EMAIL:
+  PERSONAL_DATA_DAYS:
+  JOBS_INTERVAL_SECONDS:
+  GUIDE_AI:
+  ANTHROPIC_API_KEY:
+
+x-setup-environment: &setup-environment
+  <<: *app-environment
+  RD_DB_ROLE: migration
+  DB_MIGRATION_USER:
+  DB_MIGRATION_PASSWORD:
+  ADMIN_USER:
+  ADMIN_EMAIL:
+  ADMIN_PASSWORD:
+  KITCHEN_USER:
+  KITCHEN_PASSWORD:
+
+x-app: &app
+  image: riz-dore-base:local
+  environment: *app-environment
+  volumes: &app-volumes
+    - ./config:/usr/src/riz-dore/config:ro
+    - ./content:/usr/src/riz-dore/content:ro
+    - ./wp-content/themes/riz-dore:/usr/src/wordpress/wp-content/themes/riz-dore:ro
+    - ./wp-content/plugins/riz-dore-ordering:/usr/src/wordpress/wp-content/plugins/riz-dore-ordering:ro
+    - uploads:/usr/src/wordpress/wp-content/uploads
+  networks: [inside, outside]
+
+services:
+  db:
+    image: ${MARIADB_IMAGE}
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_MIGRATION_USER: ${DB_MIGRATION_USER}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD}
+      SITE_ENV: ${SITE_ENV}
+    command: --innodb-buffer-pool-size=128M --max-connections=60 --transaction-isolation=READ-COMMITTED
+    volumes:
+      - db:/var/lib/mysql
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/10-users.sh:ro
+    networks: [inside]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+      start_period: 60s
+
+  setup:
+    <<: *app
+    build: { context: ., dockerfile: docker/Dockerfile, target: base }
+    command: setup.sh
+    environment: *setup-environment
+    user: "33:33"
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 512m
+
+  web:
+    <<: *app
+    ports: ["127.0.0.1:8101:80"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/wp-json/rd/v1/health"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+
+  jobs:
+    <<: *app
+    command: jobs.sh
+    user: "33:33"
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    mem_limit: 384m
+
+  # PHP tests on the real database engine: docker compose run --rm test
+  test:
+    <<: *app
+    profiles: [test]
+    environment:
+      <<: *setup-environment
+      DB_NAME: "${DB_NAME}_test"
+      GUIDE_AI: "off"
+      PAYPAL_CLIENT_ID: ""
+    user: "33:33"
+    working_dir: /app
+    command: sh -c "setup.sh >/tmp/setup.log 2>&1 || { cat /tmp/setup.log; exit 1; }; vendor/bin/phpunit"
+    volumes:
+      - ./config:/usr/src/riz-dore/config:ro
+      - ./content:/usr/src/riz-dore/content:ro
+      - ./wp-content/themes/riz-dore:/usr/src/wordpress/wp-content/themes/riz-dore:ro
+      - ./wp-content/plugins/riz-dore-ordering:/usr/src/wordpress/wp-content/plugins/riz-dore-ordering:ro
+      - .:/app:ro
+    tmpfs: ["/usr/src/wordpress/wp-content/uploads:uid=33,gid=33"]
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 768m
+
+  mailpit:
+    image: axllent/mailpit:v1.31.4
+    ports: ["127.0.0.1:8125:8025"]
+    networks: [inside, outside]
+    mem_limit: 64m
+
+networks:
+  inside:
+    internal: true
+    ipam: { config: [{ subnet: "${NETWORK_INSIDE}" }] }
+  outside:
+    ipam: { config: [{ subnet: "${NETWORK_OUTSIDE}" }] }
+
+volumes:
+  db: {}
+  uploads: {}

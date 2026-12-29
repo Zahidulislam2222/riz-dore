@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.webp binary
+*.glb binary
+*.blend binary
+*.woff2 binary
+*.zip binary
+docker/*.sh text eol=lf

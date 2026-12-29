@@ -1,0 +1,7 @@
+{
+  "home": { "slug_fr": "", "slug_en": "", "fr": "Accueil", "en": "Home" },
+  "menu": { "slug_fr": "menu", "slug_en": "menu", "fr": "Le menu", "en": "The menu" },
+  "checkout": { "slug_fr": "commander", "slug_en": "checkout", "fr": "Votre commande", "en": "Your order" },
+  "privacy": { "slug_fr": "confidentialite", "slug_en": "privacy", "fr": "Vos données personnelles", "en": "Your personal data" },
+  "kitchen": { "slug_fr": "cuisine", "slug_en": "kitchen", "fr": "Cuisine", "en": "Kitchen" }
+}

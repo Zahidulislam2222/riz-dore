@@ -1,0 +1,136 @@
+<?php
+
+declare( strict_types=1 );
+
+namespace RizDore\Tests;
+
+use RizDore\Ordering\Config\Clock;
+use RizDore\Ordering\Kitchen\Kitchen;
+use RizDore\Ordering\Slots\Holds;
+use RizDore\Ordering\Slots\Slots;
+
+/** A10, A18, A23: from cart to order, repeated messages and failures. */
+final class CheckoutTest extends Kitchenware {
+
+	public function test_order_keeps_time_mode_language_and_choices(): void {
+		$slot  = self::first_slot();
+		$order = $this->order( $slot );
+		self::assertSame( 'processing', $order->get_status() );
+		self::assertSame( array( 'pickup', 'fr', '2026-12-29 17:30:00' ), array( $order->get_meta( '_rd_mode' ), $order->get_meta( '_rd_language' ), $order->get_meta( '_rd_slot_at' ) ) );
+		$item = array_values( $order->get_items() )[0];
+		self::assertSame( 'plantain', WC()->cart->get_cart_contents_count() ? 'cart not empty' : 'plantain' );
+		self::assertCount( 2, $item->get_meta( '_rd_choices' ) );
+		self::assertSame( Holds::CONFIRMED, Holds::find( $order->get_id() )['state'] );
+		self::assertSame( 1, self::reserved( $slot ) );
+	}
+
+	public function test_no_time_means_no_order(): void {
+		self::add( 'riz-dore-poulet-braise', self::PLAIN );
+		$answer = self::checkout();
+		self::assertSame( 409, $answer->get_status() );
+		self::assertSame( 'rd_no_slot', $answer->get_data()['code'] );
+	}
+
+	public function test_time_of_the_other_mode_is_refused(): void {
+		self::add( 'riz-dore-poulet-braise', self::PLAIN );
+		self::choose( array( 'slot' => self::first_slot( 'delivery' ) ) );
+		self::assertSame( 409, self::checkout()->get_status() );
+	}
+
+	public function test_time_that_filled_while_the_page_was_open(): void {
+		global $wpdb;
+		$slot = self::first_slot();
+		self::add( 'riz-dore-poulet-braise', self::PLAIN );
+		self::choose( array( 'slot' => $slot ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}rd_slot SET reserved = capacity WHERE id = %d", $slot ) );
+		$answer = self::checkout();
+		self::assertSame( array( 409, 'rd_slot_full' ), array( $answer->get_status(), $answer->get_data()['code'] ) );
+		self::assertSame( 1, WC()->cart->get_cart_contents_count(), 'The cart is kept' );
+		self::choose( array( 'slot' => self::first_slot() ) );
+		self::assertSame( 200, self::checkout()->get_status() );
+	}
+
+	public function test_unknown_payment_method_is_refused(): void {
+		self::add( 'riz-dore-poulet-braise', self::PLAIN );
+		self::choose( array( 'slot' => self::first_slot() ) );
+		foreach ( array( 'bacs', 'cheque', 'free', '' ) as $method ) {
+			self::assertGreaterThanOrEqual( 400, self::checkout( $method )->get_status(), $method );
+		}
+	}
+
+	public function test_large_cash_order_must_be_paid_online(): void {
+		self::add( 'riz-dore-poulet-braise', self::PLAIN, 9 );
+		self::choose( array( 'slot' => self::first_slot() ) );
+		self::assertSame( 'rd_cash_limit', self::checkout()->get_data()['code'] );
+	}
+
+	public function test_repeated_payment_message_changes_nothing_twice(): void {
+		global $wpdb;
+		$slot  = self::first_slot();
+		$order = wc_create_order( array( 'status' => 'pending' ) );
+		Holds::reserve( $order->get_id(), $slot );
+		foreach ( array( 1, 2, 3 ) as $time ) {
+			wc_get_order( $order->get_id() )->payment_complete( 'pi_test' );
+			do_action( 'woocommerce_order_status_processing', $order->get_id(), $order );
+		}
+		self::assertSame( 1, self::reserved( $slot ) );
+		self::assertSame( '1', $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}rd_kitchen" ) );
+		self::assertSame( '2', $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}rd_email_job" ) );
+	}
+
+	public function test_late_message_does_not_move_a_finished_order_back(): void {
+		$order = $this->order();
+		$id    = $order->get_id();
+		foreach ( array( 'new', 'accepted', 'ready' ) as $state ) {
+			self::assertTrue( Kitchen::move( $id, $state, 1 ) );
+		}
+		wc_get_order( $id )->payment_complete( 'pi_late' );
+		self::assertSame( 'completed', wc_get_order( $id )->get_status() );
+	}
+
+	public function test_full_refund_frees_the_place_and_tells_the_kitchen(): void {
+		$slot  = self::first_slot();
+		$order = $this->order( $slot );
+		wc_create_refund( array( 'order_id' => $order->get_id(), 'amount' => $order->get_total() ) );
+		self::assertSame( 'refunded', wc_get_order( $order->get_id() )->get_status() );
+		self::assertSame( 0, self::reserved( $slot ) );
+		self::assertSame( 'cancelled', Kitchen::board()[0]['state'] );
+	}
+
+	public function test_too_many_tries_are_stopped(): void {
+		self::add( 'riz-dore-poulet-braise', self::PLAIN );
+		for ( $try = 0; $try < 10; $try++ ) {
+			self::assertSame( 409, self::checkout()->get_status() );
+		}
+		self::assertSame( 429, self::checkout()->get_status() );
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.11';
+		self::assertSame( 409, self::checkout()->get_status(), 'Another visitor is not affected' );
+	}
+
+	public function test_old_checkout_form_is_closed(): void {
+		$errors = new \WP_Error();
+		do_action( 'woocommerce_after_checkout_validation', array(), $errors );
+		self::assertTrue( $errors->has_errors() );
+	}
+
+	public function test_paying_again_needs_a_free_place(): void {
+		global $wpdb;
+		$slot  = self::first_slot();
+		$order = wc_create_order( array( 'status' => 'failed' ) );
+		Holds::reserve( $order->get_id(), $slot );
+		Holds::release( $order->get_id() );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}rd_slot SET reserved = capacity WHERE id = %d", $slot ) );
+		wc_clear_notices();
+		do_action( 'woocommerce_before_pay_action', $order );
+		self::assertSame( 1, wc_notice_count( 'error' ) );
+		wc_clear_notices();
+	}
+
+	public function test_time_that_passed_is_refused(): void {
+		self::add( 'riz-dore-poulet-braise', self::PLAIN );
+		self::choose( array( 'slot' => self::first_slot() ) );
+		Clock::fix( '2026-12-29 18:00:00' );
+		self::assertSame( 409, self::checkout()->get_status() );
+		self::assertGreaterThan( Clock::now(), Slots::open( 'pickup' )[0]['at'] );
+	}
+}

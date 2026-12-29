@@ -1,0 +1,137 @@
+{
+  "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+  "model": "google/gemini-nano-banana-3",
+  "highest_cost_usd": 0.2,
+  "never": "No text, no letters, no logo, no brand, no people's faces, no pork, no alcohol, no wine glasses, no beer.",
+  "styles": {
+    "plate": "Realistic food photograph taken from exactly above, camera pointing straight down. One perfectly round, wide, matte off-white ceramic plate, exactly centred, the whole rim visible, the plate fills 94 percent of the frame width. Plain flat turmeric yellow table surface around it with nothing else on the table. Soft daylight from the upper left, natural colours, fresh, generous home-style portion, sharp detail.",
+    "scene": "Realistic documentary food photograph in a small neighbourhood restaurant kitchen, warm natural daylight, turmeric yellow and dark brown accents, shallow depth of field, honest and appetising."
+  },
+  "pictures": {
+    "riz-dore-poulet-braise": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: golden turmeric rice, a glossy braised chicken leg, soft caramelised onions, chopped parsley, a few golden fried plantain slices."
+    },
+    "offre-2-pour-1": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate, two generous meals side by side: on the left half golden turmeric rice with a grilled chicken leg, on the right half tomato jollof rice with crispy fried chicken pieces, parsley and a lemon wedge in the middle."
+    },
+    "riz-dore-citron-herbes": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: golden turmeric rice, sliced grilled chicken breast with lemon and thyme, tomato and cucumber salad, a lemon wedge."
+    },
+    "riz-jollof-paprika": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: red-orange tomato jollof rice with pieces of red pepper, roast chicken thigh rubbed with smoked paprika, fresh coriander."
+    },
+    "riz-dore-boeuf-epice": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: golden turmeric rice, tender cubes of slow-simmered spiced beef in dark sauce, bright pink pickled onions, coriander leaves."
+    },
+    "quart-poulet-grille": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: one flame-grilled quarter chicken leg with char marks, a small bowl of green herb and lemon sauce, a small heap of white rice, a grilled lemon half."
+    },
+    "demi-poulet-grille": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: half a flame-grilled chicken, golden and charred, lying on golden rice, with herbs and a lemon half."
+    },
+    "brochettes-poulet": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: three grilled chicken skewers with red and green peppers and onions, a small bowl of white yogurt sauce, golden rice."
+    },
+    "poulet-miel-piment": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: crispy fried chicken pieces glazed with honey and red chilli, white sesame seeds, sliced spring onion, a small heap of white rice."
+    },
+    "ailes-croustillantes": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: 8 large crispy golden fried chicken wings, neatly arranged in two straight rows of four, not overlapping, each wing fully visible, 4 wings above and 4 wings below, total eight, plus two lime wedges and cracked black pepper."
+    },
+    "burger-croustillant": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: one crispy fried chicken burger in a shiny brioche bun seen from above and slightly open, crunchy cabbage slaw, golden sauce, a small heap of seasoned fries."
+    },
+    "riz-dore-pois-chiches": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: golden turmeric rice, roasted chickpeas with cumin, grilled zucchini slices, a drizzle of pale tahini sauce, parsley. No meat."
+    },
+    "curry-legumes-coco": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: creamy yellow coconut curry with sweet potato, cauliflower and spinach beside white rice. No meat."
+    },
+    "plantains-dores": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: a generous pile of caramelised golden fried ripe plantain slices with a pinch of salt."
+    },
+    "salade-chou": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: a fresh crunchy coleslaw of white and purple cabbage and carrots in a light mustard dressing."
+    },
+    "frites-assaisonnees": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: a generous pile of thick-cut golden fries dusted with paprika and garlic."
+    },
+    "riz-au-lait-safran": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: a round shallow bowl of creamy pale yellow saffron rice pudding topped with chopped pistachios and saffron threads."
+    },
+    "gateau-coco": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: one generous square slice of soft coconut cake with white lime icing, grated coconut and lime zest."
+    },
+    "limonade-gingembre": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: one tall glass of cloudy ginger lemonade with ice seen from above, lemon slices, a piece of fresh ginger beside it."
+    },
+    "the-glace-hibiscus": {
+      "style": "plate",
+      "aspect": "1:1",
+      "text": "On the plate: one tall glass of deep red iced hibiscus tea with ice cubes and mint leaves seen from above, dried hibiscus flowers beside it."
+    },
+    "galerie-grill": {
+      "style": "scene",
+      "aspect": "4:3",
+      "text": "Chicken pieces on a charcoal grill with gentle flames, tongs turning one piece, only a hand visible."
+    },
+    "galerie-riz": {
+      "style": "scene",
+      "aspect": "3:4",
+      "text": "A large wide pot of steaming golden turmeric rice being fluffed with a wooden spoon, only hands visible."
+    },
+    "galerie-table": {
+      "style": "scene",
+      "aspect": "4:3",
+      "text": "A shared table seen from a low angle with several plates of chicken and golden rice, plantains and glasses of red hibiscus iced tea, hands reaching in."
+    },
+    "galerie-herbes": {
+      "style": "scene",
+      "aspect": "3:4",
+      "text": "Hands chopping fresh parsley and coriander on a wooden board, lemons and onions beside it."
+    },
+    "galerie-sac": {
+      "style": "scene",
+      "aspect": "4:3",
+      "text": "Plain brown paper takeaway bags and closed cardboard food boxes ready on a counter, one box open showing chicken and golden rice."
+    }
+  }
+}

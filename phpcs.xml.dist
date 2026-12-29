@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<ruleset name="Riz Doré">
+	<description>WordPress coding standards. Exceptions are named here.</description>
+	<file>wp-content/plugins/riz-dore-ordering</file>
+	<file>wp-content/themes/riz-dore</file>
+	<exclude-pattern>*/assets/*</exclude-pattern>
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+	<config name="minimum_wp_version" value="7.2"/>
+	<rule ref="WordPress">
+		<!-- Class files follow PSR-4, one class per file. -->
+		<exclude name="WordPress.Files.FileName"/>
+		<!-- Short, self-explaining methods have no repeated comment for each parameter. -->
+		<exclude name="Squiz.Commenting.FunctionComment.MissingParamTag"/>
+		<exclude name="Squiz.Commenting.FunctionComment.MissingParamComment"/>
+		<exclude name="Squiz.Commenting.FunctionComment.Missing"/>
+		<!-- PHPStan checks types better, including list<string>, and which parameters need words. -->
+		<exclude name="Squiz.Commenting.FunctionComment.IncorrectTypeHint"/>
+		<exclude name="Squiz.Commenting.FunctionComment.ParamNameNoMatch"/>
+		<exclude name="Squiz.Commenting.VariableComment.Missing"/>
+		<exclude name="Squiz.Commenting.FunctionCommentThrowTag"/>
+		<exclude name="Generic.Commenting.DocComment.MissingShort"/>
+		<!-- The rule accepts no prefix under three letters. Ours is "rd_" and this code runs on one site only. -->
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals"/>
+		<!-- Words such as $list are clearer than invented ones. -->
+		<exclude name="Universal.NamingConventions.NoReservedKeywordParameterNames"/>
+		<!-- Long lines are allowed for texts and queries. -->
+		<exclude name="WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound"/>
+	</rule>
+	<!-- Hooks and templates receive values they do not always need. -->
+	<rule ref="Generic.CodeAnalysis.UnusedFunctionParameter"><severity>0</severity></rule>
+	<rule ref="WordPress.WP.Capabilities">
+		<properties><property name="custom_capabilities" type="array"><element value="rd_kitchen"/><element value="manage_woocommerce"/><element value="edit_product"/></property></properties>
+	</rule>
+</ruleset>

@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<phpunit bootstrap="tests/php/bootstrap.php" cacheDirectory="/tmp/phpunit" colors="false" failOnWarning="true" failOnRisky="true" beStrictAboutOutputDuringTests="true" displayDetailsOnTestsThatTriggerWarnings="true">
+	<testsuites>
+		<testsuite name="all"><directory>tests/php</directory></testsuite>
+	</testsuites>
+</phpunit>

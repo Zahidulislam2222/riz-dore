@@ -1,0 +1,23 @@
+{
+  "name": "riz-dore/site",
+  "description": "Development tools for the Riz Doré site. Nothing here is part of a release.",
+  "license": "proprietary",
+  "require-dev": {
+    "php-stubs/woocommerce-stubs": "*",
+    "php-stubs/wp-cli-stubs": "*",
+    "phpstan/phpstan": "*",
+    "phpunit/phpunit": "^12",
+    "szepeviktor/phpstan-wordpress": "*",
+    "wp-coding-standards/wpcs": "*"
+  },
+  "scripts": {
+    "lint": "phpcs",
+    "analyse": "phpstan analyse --memory-limit=1G --no-progress",
+    "test": "phpunit"
+  },
+  "config": {
+    "allow-plugins": { "dealerdirect/phpcodesniffer-composer-installer": true },
+    "platform": { "php": "8.4.1" },
+    "sort-packages": true
+  }
+}

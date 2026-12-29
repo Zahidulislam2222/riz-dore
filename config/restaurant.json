@@ -1,0 +1,55 @@
+{
+  "name": "Riz Doré",
+  "timezone": "America/Toronto",
+  "currency": "CAD",
+  "phone": { "display": "514 555-0142", "link": "+15145550142" },
+  "place": {
+    "fr": "Repère : Parc La Fontaine, Montréal (Québec)",
+    "en": "Landmark: Parc La Fontaine, Montréal, Quebec",
+    "directions_query": "Parc La Fontaine, Montréal, QC",
+    "latitude": 45.5272,
+    "longitude": -73.5696
+  },
+  "links": {
+    "directions": "https://www.google.com/maps/dir/?api=1&destination=",
+    "map_embed": "https://www.openstreetmap.org/export/embed.html?layer=mapnik"
+  },
+  "privacy_contact": { "name": "Zahidul Islam", "email": "riz-dore@zahidul-islam.com" },
+  "hours": {
+    "1": [["11:00", "21:00"]],
+    "2": [["11:00", "21:00"]],
+    "3": [["11:00", "21:00"]],
+    "4": [["11:00", "22:00"]],
+    "5": [["11:00", "23:00"]],
+    "6": [["11:00", "23:00"]],
+    "7": [["12:00", "21:00"]]
+  },
+  "slots": {
+    "minutes": 15,
+    "days_ahead": 7,
+    "capacity": { "pickup": 6, "delivery": 6 },
+    "lead_minutes": { "pickup": 20, "delivery": 45 },
+    "hold_minutes": 30
+  },
+  "delivery": {
+    "zones": [
+      { "id": "near", "fee_cents": 399, "minimum_cents": 2000, "areas": ["H2J", "H2K", "H2L", "H2W", "H2X"] },
+      { "id": "city", "fee_cents": 599, "minimum_cents": 3000, "areas": ["H1V", "H1W", "H1X", "H1Y", "H2G", "H2H", "H2S", "H2T", "H2V", "H2Y", "H2Z", "H3A", "H3B", "H3G"] }
+    ]
+  },
+  "taxes": [
+    { "fr": "TPS", "en": "GST", "rate": "5.0000" },
+    { "fr": "TVQ", "en": "QST", "rate": "9.9750" }
+  ],
+  "limits": {
+    "note_characters": 200,
+    "item_quantity": 20,
+    "cash_order_cents": 15000,
+    "open_holds_per_visitor": 3,
+    "checkout_tries": { "count": 10, "seconds": 600 },
+    "login_tries": { "count": 8, "seconds": 900 },
+    "guide_questions": { "count": 12, "seconds": 600 }
+  },
+  "kitchen": { "poll_seconds": 10, "offline_seconds": 30, "late_accept_minutes": 5 },
+  "mail": { "timeout_seconds": 10, "tries": 5, "retry_minutes": [1, 4, 15, 40] }
+}

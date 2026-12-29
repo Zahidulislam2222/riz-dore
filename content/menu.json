@@ -1,0 +1,78 @@
+{
+  "categories": [
+    { "id": "offres", "fr": "Offres", "en": "Offers" },
+    { "id": "riz", "fr": "Riz dorés", "en": "Golden rice" },
+    { "id": "grille", "fr": "Poulet grillé", "en": "Grilled chicken" },
+    { "id": "croustillant", "fr": "Poulet croustillant", "en": "Crispy chicken" },
+    { "id": "vege", "fr": "Plats végé", "en": "Veggie plates" },
+    { "id": "accompagnements", "fr": "Accompagnements", "en": "Sides" },
+    { "id": "desserts", "fr": "Desserts", "en": "Desserts" },
+    { "id": "boissons", "fr": "Boissons", "en": "Drinks" }
+  ],
+  "allergens": {
+    "milk": { "fr": "lait", "en": "milk" },
+    "egg": { "fr": "œufs", "en": "eggs" },
+    "wheat": { "fr": "blé (gluten)", "en": "wheat (gluten)" },
+    "soy": { "fr": "soja", "en": "soy" },
+    "sesame": { "fr": "sésame", "en": "sesame" },
+    "mustard": { "fr": "moutarde", "en": "mustard" },
+    "peanut": { "fr": "arachides", "en": "peanuts" },
+    "nuts": { "fr": "noix", "en": "tree nuts" },
+    "none": { "fr": "aucun allergène prioritaire dans la recette", "en": "no priority allergen in the recipe" }
+  },
+  "choice_groups": {
+    "side": {
+      "fr": "Votre accompagnement", "en": "Your side", "min": 1, "max": 1,
+      "options": [
+        { "id": "plantain", "fr": "Plantains dorés", "en": "Golden plantains", "cents": 0 },
+        { "id": "slaw", "fr": "Salade de chou", "en": "Coleslaw", "cents": 0, "allergens": ["mustard"] },
+        { "id": "fries", "fr": "Frites assaisonnées", "en": "Seasoned fries", "cents": 150 }
+      ]
+    },
+    "spice": {
+      "fr": "Niveau d’épices", "en": "Spice level", "min": 1, "max": 1,
+      "options": [
+        { "id": "mild", "fr": "Doux", "en": "Mild", "cents": 0 },
+        { "id": "medium", "fr": "Moyen", "en": "Medium", "cents": 0 },
+        { "id": "hot", "fr": "Fort", "en": "Hot", "cents": 0 }
+      ]
+    },
+    "extra": {
+      "fr": "Un petit plus ?", "en": "Something extra?", "min": 0, "max": 2,
+      "options": [
+        { "id": "sauce", "fr": "Sauce dorée à l’ail", "en": "Golden garlic sauce", "cents": 100, "allergens": ["egg"] },
+        { "id": "chicken", "fr": "Portion de poulet en plus", "en": "Extra chicken", "cents": 450 }
+      ]
+    },
+    "meal_1": { "fr": "Premier repas", "en": "First meal", "min": 1, "max": 1, "source": "offer_meals" },
+    "spice_1": {
+      "fr": "Épices du premier repas", "en": "Spice for the first meal", "min": 1, "max": 1, "same_as": "spice"
+    },
+    "meal_2": { "fr": "Deuxième repas", "en": "Second meal", "min": 1, "max": 1, "source": "offer_meals" },
+    "spice_2": {
+      "fr": "Épices du deuxième repas", "en": "Spice for the second meal", "min": 1, "max": 1, "same_as": "spice"
+    }
+  },
+  "dishes": [
+    { "id": "offre-2-pour-1", "category": "offres", "cents": 2399, "fr": "2 repas pour 1 prix", "en": "2 meals for 1 price", "text_fr": "Choisissez deux repas de poulet et riz. Un seul prix, toujours.", "text_en": "Pick two chicken and rice meals. One price, always.", "choices": ["meal_1", "spice_1", "meal_2", "spice_2"], "allergens": [], "allergens_depend": true, "featured": true },
+    { "id": "riz-dore-poulet-braise", "category": "riz", "cents": 1699, "fr": "Riz doré au poulet braisé", "en": "Golden rice with braised chicken", "text_fr": "Riz au curcuma, cuisse de poulet braisée longtemps, oignons fondants et persil.", "text_en": "Turmeric rice, slow-braised chicken leg, soft onions and parsley.", "choices": ["side", "spice", "extra"], "allergens": ["mustard"], "offer": true, "featured": true },
+    { "id": "riz-dore-citron-herbes", "category": "riz", "cents": 1699, "fr": "Riz doré, poulet citron et herbes", "en": "Golden rice, lemon herb chicken", "text_fr": "Poitrine marinée au citron et au thym, riz doré, tomates et concombre.", "text_en": "Chicken breast marinated in lemon and thyme, golden rice, tomato and cucumber.", "choices": ["side", "spice", "extra"], "allergens": ["none"], "offer": true },
+    { "id": "riz-jollof-paprika", "category": "riz", "cents": 1749, "fr": "Riz jollof, poulet au paprika fumé", "en": "Jollof rice, smoked paprika chicken", "text_fr": "Riz mijoté à la tomate et au poivron, poulet rôti au paprika fumé.", "text_en": "Rice simmered in tomato and sweet pepper, roast chicken with smoked paprika.", "choices": ["side", "spice", "extra"], "allergens": ["none"], "offer": true, "featured": true },
+    { "id": "riz-dore-boeuf-epice", "category": "riz", "cents": 1849, "fr": "Riz doré au bœuf épicé", "en": "Golden rice with spiced beef", "text_fr": "Bœuf mijoté au cumin et à la coriandre, riz doré, oignons marinés.", "text_en": "Beef simmered with cumin and coriander, golden rice, pickled onions.", "choices": ["side", "spice"], "allergens": ["mustard"] },
+    { "id": "quart-poulet-grille", "category": "grille", "cents": 1399, "fr": "Quart de poulet grillé", "en": "Quarter grilled chicken", "text_fr": "Cuisse grillée sur la braise, sauce verte au citron.", "text_en": "Flame-grilled leg with a green lemon sauce.", "choices": ["side", "spice"], "allergens": ["none"], "offer": true },
+    { "id": "demi-poulet-grille", "category": "grille", "cents": 1999, "fr": "Demi-poulet grillé", "en": "Half grilled chicken", "text_fr": "Pour les grandes faims : demi-poulet mariné une nuit, grillé à la commande.", "text_en": "For a big appetite: half a chicken, marinated overnight and grilled to order.", "choices": ["side", "spice"], "allergens": ["none"], "featured": true },
+    { "id": "brochettes-poulet", "category": "grille", "cents": 1599, "fr": "Brochettes de poulet", "en": "Chicken skewers", "text_fr": "Trois brochettes, poivrons et oignons grillés, sauce au yogourt.", "text_en": "Three skewers with grilled peppers and onions, yogurt sauce.", "choices": ["side", "spice"], "allergens": ["milk"], "offer": true },
+    { "id": "poulet-miel-piment", "category": "croustillant", "cents": 1549, "fr": "Poulet croustillant miel et piment", "en": "Honey chilli crispy chicken", "text_fr": "Morceaux croustillants, miel, piment et graines de sésame.", "text_en": "Crispy pieces with honey, chilli and sesame seeds.", "choices": ["side", "spice"], "allergens": ["wheat", "egg", "soy", "sesame"], "offer": true, "featured": true },
+    { "id": "ailes-croustillantes", "category": "croustillant", "cents": 1349, "fr": "Ailes croustillantes (8)", "en": "Crispy wings (8)", "text_fr": "Huit ailes doublement frites, citron vert et poivre.", "text_en": "Eight double-fried wings with lime and pepper.", "choices": ["spice"], "allergens": ["wheat"] },
+    { "id": "burger-croustillant", "category": "croustillant", "cents": 1449, "fr": "Burger de poulet croustillant", "en": "Crispy chicken burger", "text_fr": "Pain brioché, poulet croustillant, chou croquant, sauce dorée.", "text_en": "Brioche bun, crispy chicken, crunchy slaw, golden sauce.", "choices": ["side", "spice"], "allergens": ["wheat", "egg", "milk", "mustard"], "featured": true },
+    { "id": "riz-dore-pois-chiches", "category": "vege", "cents": 1499, "fr": "Riz doré aux pois chiches rôtis", "en": "Golden rice with roasted chickpeas", "text_fr": "Pois chiches rôtis au cumin, courgettes grillées, tahini citronné.", "text_en": "Cumin roasted chickpeas, grilled zucchini, lemon tahini.", "choices": ["side", "spice"], "allergens": ["sesame"], "featured": true },
+    { "id": "curry-legumes-coco", "category": "vege", "cents": 1499, "fr": "Curry de légumes au lait de coco", "en": "Coconut vegetable curry", "text_fr": "Patate douce, chou-fleur et épinards, servis avec du riz blanc.", "text_en": "Sweet potato, cauliflower and spinach, served with white rice.", "choices": ["spice"], "allergens": ["none"] },
+    { "id": "plantains-dores", "category": "accompagnements", "cents": 549, "fr": "Plantains dorés", "en": "Golden plantains", "text_fr": "Plantains mûrs, caramélisés à la poêle.", "text_en": "Ripe plantains, caramelised in the pan.", "choices": [], "allergens": ["none"] },
+    { "id": "salade-chou", "category": "accompagnements", "cents": 449, "fr": "Salade de chou", "en": "Coleslaw", "text_fr": "Chou croquant, carottes, vinaigrette légère à la moutarde.", "text_en": "Crunchy cabbage and carrots in a light mustard dressing.", "choices": [], "allergens": ["mustard"] },
+    { "id": "frites-assaisonnees", "category": "accompagnements", "cents": 499, "fr": "Frites assaisonnées", "en": "Seasoned fries", "text_fr": "Frites maison au paprika et à l’ail.", "text_en": "House fries with paprika and garlic.", "choices": [], "allergens": ["none"] },
+    { "id": "riz-au-lait-safran", "category": "desserts", "cents": 599, "fr": "Riz au lait au safran", "en": "Saffron rice pudding", "text_fr": "Crémeux, parfumé au safran et à la cardamome, pistaches.", "text_en": "Creamy, with saffron and cardamom, topped with pistachios.", "choices": [], "allergens": ["milk", "nuts"] },
+    { "id": "gateau-coco", "category": "desserts", "cents": 599, "fr": "Gâteau moelleux à la noix de coco", "en": "Soft coconut cake", "text_fr": "Une part généreuse, glaçage au citron vert.", "text_en": "A generous slice with lime icing.", "choices": [], "allergens": ["wheat", "egg", "milk"] },
+    { "id": "limonade-gingembre", "category": "boissons", "cents": 399, "fr": "Limonade au gingembre", "en": "Ginger lemonade", "text_fr": "Pressée chaque matin, juste assez piquante.", "text_en": "Pressed every morning, with just enough bite.", "choices": [], "allergens": ["none"] },
+    { "id": "the-glace-hibiscus", "category": "boissons", "cents": 399, "fr": "Thé glacé à l’hibiscus", "en": "Iced hibiscus tea", "text_fr": "Infusion de fleurs d’hibiscus, menthe, peu sucrée.", "text_en": "Hibiscus flower infusion with mint, lightly sweetened.", "choices": [], "allergens": ["none"] }
+  ]
+}

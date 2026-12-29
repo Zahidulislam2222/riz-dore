@@ -1,0 +1,63 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Browser code
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npm run check
+          npm run lint
+          npm test
+          npm audit --audit-level=high
+      - name: PHP code
+        run: |
+          docker run --rm -v "$PWD:/app" -w /app composer:2 install --no-interaction --no-progress
+          docker run --rm -v "$PWD:/app" -w /app composer:2 audit
+          docker run --rm -v "$PWD:/app" -w /app composer:2 vendor/bin/phpcs -q
+          docker run --rm -v "$PWD:/app" -w /app composer:2 vendor/bin/phpstan analyse --memory-limit=2G --no-progress
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Start from nothing
+        run: |
+          python3 tools/make_env.py
+          docker run --rm -v "$PWD:/app" -w /app composer:2 install --no-interaction --no-progress
+          (cd frontend && npm ci && npm run build && npx playwright install --with-deps chromium)
+          docker compose up -d --build --wait
+      - name: PHP tests on MariaDB
+        run: docker compose run --rm test
+      - name: Browser tests
+        working-directory: frontend
+        run: npm run e2e
+      - name: Logs
+        if: failure()
+        run: docker compose logs --tail 200
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with: { name: browser-tests, path: .local/e2e, retention-days: 7 }

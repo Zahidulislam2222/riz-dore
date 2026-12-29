@@ -1,0 +1,84 @@
+{
+ "fr": {
+  "%1$s (%2$d units)": "%1$s (%2$d unités)",
+  "%d items": "%d articles",
+  "%d shipping options were found": "%d options de livraison trouvées",
+  "%d shipping options were found.": "%d options de livraison trouvées.",
+  "%s couldn't load.": "%s ne s’est pas chargé.",
+  "A timeout occurred while connecting to the server. Please try again.": "Le serveur met trop de temps à répondre. Réessayez.",
+  "%s has been saved for later and removed from your cart.": "%s a été mis de côté et retiré de votre panier.",
+  "<price/> x <packageCount/> packages": "<price/> x <packageCount/> colis",
+  "After submission, you will need to authorize the payment with your bank.": "Après l’envoi, vous devrez autoriser le paiement auprès de votre banque.",
+  "After submitting your order, please authorize the payment in your mobile banking application.": "Après l’envoi, autorisez le paiement dans l’application de votre banque.",
+  "An error occurred while connecting to the server. Please try again.": "La connexion au serveur a échoué. Réessayez.",
+  "Checkout is not ready for confirmation.": "La commande n’est pas encore prête à être confirmée.",
+  "Copied to clipboard!": "Copié.",
+  "Could not find the checkout form.": "Le formulaire de commande est introuvable. Rechargez la page.",
+  "Failed to load %s payment method. Please refresh the page and try again.": "Le mode de paiement %s ne s’est pas chargé. Rechargez la page et réessayez.",
+  "Invalid or missing payment details. Please ensure the provided payment method is correctly entered.": "Les renseignements de paiement sont incomplets ou non valides. Vérifiez-les.",
+  "Loading payment method…": "Chargement du mode de paiement…",
+  "Loading price…": "Chargement du prix…",
+  "Please fix the following error before continuing": "Corrigez cette erreur avant de continuer",
+  "Please fix the following errors before continuing": "Corrigez ces erreurs avant de continuer",
+  "Please select a payment method.": "Choisissez un mode de paiement.",
+  "Processing express checkout": "Traitement du paiement",
+  "Show %s more options": "Afficher %s autres options",
+  "Stripe.js provenance check failed.": "La vérification de Stripe a échoué.",
+  "Test Mode": "Mode d’essai",
+  "The connection to the server was aborted. Please try again.": "La connexion au serveur a été interrompue. Réessayez.",
+  "There are no payment methods available. Please contact us for help placing your order.": "Aucun mode de paiement n’est disponible. Appelez-nous pour passer votre commande.",
+  "There was a problem processing the order.": "La commande n’a pas pu être traitée.",
+  "There was a problem processing the payment. Please refresh the page to try again.": "Le paiement n’a pas pu être traité. Rechargez la page pour réessayer.",
+  "There was an error loading the payment information. Please refresh the page and try again.": "Les renseignements de paiement ne se sont pas chargés. Rechargez la page et réessayez.",
+  "Total price for <quantity/> <productName/> item: <price/>": "Prix total pour <quantity/> <productName/> : <price/>",
+  "Total price for <quantity/> <productName/> items: <price/>": "Prix total pour <quantity/> <productName/> : <price/>",
+  "We could not initialize the payment session. Please refresh the page and try again.": "Le paiement n’a pas pu démarrer. Rechargez la page et réessayez.",
+  "We couldn't update your order total. Please refresh the page and try again.": "Le total n’a pas pu être mis à jour. Rechargez la page et réessayez.",
+  "Your payment information is incomplete.": "Vos renseignements de paiement sont incomplets.",
+  "Your session could not be verified. Please refresh the page and try again.": "Votre session n’a pas pu être vérifiée. Rechargez la page et réessayez."
+ },
+ "en": {},
+ "not_shown_here": [
+  "%1$s may not be compatible with the %2$s block.",
+  "(Only administrators see this notice)",
+  "BLIK Code is invalid",
+  "Final taxes charged can differ based on your actual billing address when using Express Checkout buttons (Link, Google Pay or Apple Pay).",
+  "Only express payment methods are available for this order. Please select one to continue.",
+  "PayPal Buttons",
+  "Please enter a valid BLIK code",
+  "Please note that, depending on your account and transaction history, Cash App Pay may reject your transaction due to its amount.",
+  "Save for later",
+  "Shipping options searched for %d packages.",
+  "Some extensions may not be compatible with the %s block:",
+  "The checkout form skipped validation for a field whose pattern is not a valid JavaScript regular expression. Patterns are compiled in the browser with the `u` flag, so they must be valid ECMA-262. Offending pattern(s):",
+  "There was a problem saving this item for later."
+ ],
+ "pickup": {
+  "Billing and shipping address": {
+   "fr": "Vos coordonnées",
+   "en": "Your details"
+  },
+  "Enter the billing and shipping address that matches your payment method.": {
+   "fr": "Pour préparer votre commande et vous joindre au besoin.",
+   "en": "So we can prepare your order and reach you if needed."
+  },
+  "Billing address": {
+   "fr": "Vos coordonnées",
+   "en": "Your details"
+  },
+  "Enter the billing address that matches your payment method.": {
+   "fr": "Pour préparer votre commande et vous joindre au besoin.",
+   "en": "So we can prepare your order and reach you if needed."
+  }
+ },
+ "delivery": {
+  "Billing and shipping address": {
+   "fr": "Adresse de livraison",
+   "en": "Delivery address"
+  },
+  "Enter the billing and shipping address that matches your payment method.": {
+   "fr": "Là où nous livrons votre repas.",
+   "en": "Where we bring your meal."
+  }
+ }
+}

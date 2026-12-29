@@ -1,0 +1,55 @@
+<?php
+/**
+ * Connects every part to WordPress.
+ *
+ * @package RizDore
+ */
+
+declare( strict_types=1 );
+
+namespace RizDore\Ordering;
+
+/** Starts the parts in a fixed order. */
+final class Plugin {
+
+	/** Register all hooks. */
+	public static function boot(): void {
+		add_action(
+			'before_woocommerce_init',
+			static function (): void {
+				\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', PLUGIN_FILE, true );
+				\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', PLUGIN_FILE, true );
+			}
+		);
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			\WP_CLI::add_command( 'rizdore', Setup\Command::class );
+		}
+
+		add_action( 'plugins_loaded', array( self::class, 'start' ), 20 );
+	}
+
+	/** Start once WooCommerce is there. */
+	public static function start(): void {
+		if ( ! class_exists( \WooCommerce::class ) ) {
+			return;
+		}
+		Http\Safety::register();
+		Http\Health::register();
+		Menu\Dishes::register();
+		Choices\CartChoices::register();
+		Fulfilment\Fulfilment::register();
+		Fulfilment\CheckoutRules::register();
+		Slots\OrderSlots::register();
+		Payment\Payments::register();
+		Payment\Taxes::register();
+		Language\ShopWords::register();
+		Kitchen\Kitchen::register();
+		Mail\Mailer::register();
+		Guide\Guide::register();
+		Privacy\Privacy::register();
+		Admin\SettingsPage::register();
+		Admin\DishFields::register();
+		Setup\Jobs::register();
+	}
+}
