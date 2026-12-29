@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace RizDore\Ordering\Language;
 
 use RizDore\Ordering\Config\Config;
+use RizDore\Ordering\Http\Sent;
 
 /** Maps each page to its French and English address. */
 final class Pages {
@@ -21,6 +22,15 @@ final class Pages {
 	 */
 	private static function all(): array {
 		return Config::file( 'content/pages.json' );
+	}
+
+	/**
+	 * French and English address part of a page.
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	public static function slugs( string $name ): array {
+		return array( self::all()[ $name ]['slug_fr'], self::all()[ $name ]['slug_en'] );
 	}
 
 	/** Saved WordPress id of a page. */
@@ -75,6 +85,13 @@ final class Pages {
 						$key = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : '';
 						if ( $order instanceof \WC_Order && hash_equals( $order->get_order_key(), $key ) ) {
 							return $order->get_checkout_order_received_url();
+						}
+					}
+					if ( in_array( get_queried_object_id(), array( self::id( 'account' ), self::id( 'track' ) ), true ) ) {
+						// The same order or link in the other language.
+						$sent = Sent::address();
+						foreach ( array( 'vue', 'commande', 'cle', 'nom', 'redirect_to' ) as $name ) {
+							$url = '' === $sent->text( $name, 1000 ) ? $url : add_query_arg( $name, rawurlencode( $sent->text( $name, 1000 ) ), $url );
 						}
 					}
 					return $url;

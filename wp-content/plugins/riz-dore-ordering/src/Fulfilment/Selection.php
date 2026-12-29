@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace RizDore\Ordering\Fulfilment;
 
+use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Slots\Slots;
 
 /** Keeps the choice in the WooCommerce session. */
@@ -19,7 +20,17 @@ final class Selection {
 	/** "pickup" or "delivery". */
 	public static function mode(): string {
 		$mode = self::read()['mode'] ?? '';
-		return in_array( $mode, Slots::MODES, true ) ? $mode : 'pickup';
+		return in_array( $mode, self::modes(), true ) ? $mode : self::modes()[0];
+	}
+
+	/**
+	 * What the restaurant offers now: pickup, delivery or both.
+	 *
+	 * @return non-empty-list<string>
+	 */
+	public static function modes(): array {
+		$modes = array_values( array_filter( Slots::MODES, static fn( string $mode ): bool => Config::flag( 'modes.' . $mode ) ) );
+		return array() === $modes ? array( 'pickup' ) : $modes;
 	}
 
 	/** Chosen slot, 0 when none. */
@@ -34,7 +45,7 @@ final class Selection {
 
 	/** Save the mode. A new mode needs a new time. */
 	public static function set_mode( mixed $mode ): void {
-		if ( in_array( $mode, Slots::MODES, true ) && self::mode() !== $mode ) {
+		if ( in_array( $mode, self::modes(), true ) && self::mode() !== $mode ) {
 			self::write(
 				array(
 					'mode' => $mode,

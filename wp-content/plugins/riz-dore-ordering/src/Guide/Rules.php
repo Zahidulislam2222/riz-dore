@@ -31,7 +31,7 @@ final class Rules {
 		$text  = self::plain( $question );
 		$words = Config::file( 'content/guide.json' )['synonyms'];
 		$has   = static fn( string $topic ): bool => self::matches( $text, $words[ $topic ] );
-		$say   = static fn( string $key ): string => Text::get( 'guide.' . $key, Facts::values() );
+		$say   = static fn( string $key ): string => Facts::say( $key );
 
 		if ( preg_match( '/\b([abceghj-nprstvxy]\d[abceghj-nprstv-z])\s?(\d[abceghj-nprstv-z]\d)?\b/', $text, $code ) ) {
 			return self::reply( self::area( $code[1] ) );
@@ -47,7 +47,7 @@ final class Rules {
 			return self::reply( $say( 'halal' ) );
 		}
 		if ( $has( 'offer' ) ) {
-			return self::reply( $say( 'offer' ), array( 'offre-2-pour-1' ) );
+			return self::reply( $say( 'offer' ), null === Dishes::offer() ? array() : array( Dishes::OFFER ) );
 		}
 		if ( $has( 'veggie' ) ) {
 			return self::category( 'vege', 'veggie' );
@@ -118,20 +118,23 @@ final class Rules {
 
 	/** Delivery answer for one postal area. */
 	private static function area( string $area ): string {
+		if ( ! Facts::offers( 'delivery' ) ) {
+			return Text::get( 'guide.no_delivery' );
+		}
 		$zone = Area::find( $area );
 		$area = strtoupper( $area );
 		return $zone
 			? Text::get( 'guide.area_yes', array( 'area' => $area, 'fee' => Text::money( $zone['fee_cents'] ), 'minimum' => Text::money( $zone['minimum_cents'] ) ) )
-			: Text::get( 'guide.area_no', array( 'area' => $area ) );
+			: Text::get( Facts::offers( 'pickup' ) ? 'guide.area_no' : 'guide.area_no_only', array( 'area' => $area ) );
 	}
 
 	/** All delivery areas and prices. */
 	private static function delivery(): string {
 		$parts = array();
-		foreach ( Config::list( 'delivery.zones' ) as $zone ) {
+		foreach ( Facts::offers( 'delivery' ) ? Config::list( 'delivery.zones' ) : array() as $zone ) {
 			$parts[] = Text::get( 'guide.zone', array( 'areas' => implode( ', ', $zone['areas'] ), 'fee' => Text::money( $zone['fee_cents'] ), 'minimum' => Text::money( $zone['minimum_cents'] ) ) );
 		}
-		return implode( ' ', $parts ) . ' ' . Text::get( 'guide.fact_delivery' );
+		return trim( implode( ' ', $parts ) . ' ' . Facts::outside() );
 	}
 
 	/**
@@ -147,7 +150,8 @@ final class Rules {
 		if ( array() === $codes ) {
 			return null;
 		}
-		$parts = array();
+		$parts   = array();
+		$unknown = self::not_filled_in();
 		foreach ( $codes as $code ) {
 			$with    = array();
 			$options = array();
@@ -155,11 +159,9 @@ final class Rules {
 				if ( in_array( $code, $dish->allergens(), true ) ) {
 					$with[] = $dish->name();
 				}
-				if ( $dish->allergens_depend() ) {
-					continue;
-				}
 				foreach ( ChoiceRules::groups( $dish ) as $group ) {
-					foreach ( $group['options'] as $option ) {
+					// The meals inside the offer are dishes themselves.
+					foreach ( $group['meals'] ? array() : $group['options'] as $option ) {
 						if ( in_array( $code, $option['allergens'], true ) ) {
 							$options[] = Text::pick( $option );
 						}
@@ -167,13 +169,41 @@ final class Rules {
 				}
 			}
 			$values  = array( 'allergen' => Dish::allergen_names( array( $code ) ) );
-			$parts[] = array() === $with ? Text::get( 'guide.allergen_none', $values ) : Text::get( 'guide.allergen_with', $values + array( 'list' => implode( ', ', $with ) ) );
+			$parts[] = array() === $with ? Text::get( 'guide.allergen_none', $values ) : Text::get( array() === $unknown ? 'guide.allergen_with' : 'guide.allergen_with_only', $values + array( 'list' => implode( ', ', $with ) ) );
 			if ( array() !== $options ) {
 				$parts[] = Text::get( 'guide.allergen_options', array( 'list' => implode( ', ', array_unique( $options ) ) ) );
 			}
 		}
+		if ( array() !== $unknown ) {
+			$parts[] = Text::get( 'guide.allergen_unknown', array( 'list' => implode( ', ', $unknown ) ) );
+		}
+		if ( null !== Dishes::offer() ) {
+			$parts[] = Text::get( 'guide.allergen_offer' );
+		}
 		$parts[] = Text::get( 'guide.allergen_end', array( 'phone' => Config::text( 'phone.display' ) ) );
 		return self::reply( implode( ' ', $parts ) );
+	}
+
+	/**
+	 * Dishes and options whose allergens nobody has filled in. Silence about them could hurt somebody.
+	 *
+	 * @return list<string>
+	 */
+	private static function not_filled_in(): array {
+		$list = array();
+		foreach ( Dishes::all() as $dish ) {
+			if ( array() === $dish->allergens() && ! $dish->allergens_depend() ) {
+				$list[] = $dish->name();
+			}
+			foreach ( ChoiceRules::groups( $dish ) as $group ) {
+				foreach ( $group['meals'] ? array() : $group['options'] as $option ) {
+					if ( ! $option['known'] ) {
+						$list[] = Text::pick( $option );
+					}
+				}
+			}
+		}
+		return array_values( array_unique( $list ) );
 	}
 
 	/**
@@ -187,6 +217,9 @@ final class Rules {
 			if ( $id === $category['id'] ) {
 				$dishes = $category['dishes'];
 			}
+		}
+		if ( array() === $dishes ) {
+			return self::reply( Text::get( "guide.no_{$key}", Facts::values() ) );
 		}
 		$names = implode( ', ', array_map( static fn( Dish $dish ): string => $dish->name() . ' (' . Text::money( $dish->cents() ) . ')', $dishes ) );
 		return self::reply( Text::get( 'guide.' . $key, array( 'list' => $names ) ), array_map( static fn( Dish $dish ): string => $dish->code(), $dishes ) );

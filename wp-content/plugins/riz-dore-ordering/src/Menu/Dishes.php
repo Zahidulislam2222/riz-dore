@@ -14,14 +14,33 @@ use RizDore\Ordering\Language\Language;
 /** Finds dishes and shows them in the present language. */
 final class Dishes {
 
+	/** Code of the two-meal offer. */
+	public const OFFER = 'offre-2-pour-1';
+
 	/** Connect the language filters. */
 	public static function register(): void {
 		add_filter( 'woocommerce_product_get_name', array( self::class, 'name' ), 10, 2 );
 		add_filter( 'woocommerce_product_get_short_description', array( self::class, 'text' ), 10, 2 );
 		add_filter( 'woocommerce_product_get_description', array( self::class, 'text' ), 10, 2 );
+		add_action( 'before_delete_post', array( self::class, 'forget_picture' ) );
 		add_filter( 'the_title', array( self::class, 'title' ), 10, 2 );
 		add_filter( 'single_post_title', static fn( string $title, \WP_Post $post ): string => self::title( $title, $post->ID ), 10, 2 );
 		add_filter( 'woocommerce_taxonomy_objects_product_cat', static fn(): array => array( 'product' ) );
+	}
+
+	/** Remember the photo of a dish that goes for good, then delete it when nothing else shows it. */
+	public static function forget_picture( int $id ): void {
+		$picture = 'product' === get_post_type( $id ) ? (int) get_post_thumbnail_id( $id ) : 0;
+		if ( $picture > 0 ) {
+			delete_post_thumbnail( $id );
+			\RizDore\Ordering\Media\Pictures::forget( $picture );
+		}
+	}
+
+	/** The two-meal offer, only while customers can order it. */
+	public static function offer(): ?Dish {
+		$offer = self::by_code( self::OFFER );
+		return $offer && $offer->available() ? $offer : null;
 	}
 
 	/** Product name in the visitor's language. */
@@ -56,6 +75,23 @@ final class Dishes {
 	}
 
 	/**
+	 * All dishes in menu order, hidden ones too. For the panel.
+	 *
+	 * @return list<Dish>
+	 */
+	public static function every(): array {
+		$products = wc_get_products(
+			array(
+				'status'  => array( 'publish', 'draft' ),
+				'limit'   => -1,
+				'orderby' => 'menu_order',
+				'order'   => 'ASC',
+			)
+		);
+		return array_map( static fn( \WC_Product $product ): Dish => new Dish( $product ), array_values( (array) $products ) );
+	}
+
+	/**
 	 * All visible dishes in menu order.
 	 *
 	 * @return list<Dish>
@@ -67,7 +103,7 @@ final class Dishes {
 			$products           = wc_get_products(
 				array(
 					'status'  => 'publish',
-					'limit'   => 100,
+					'limit'   => -1,
 					'orderby' => 'menu_order',
 					'order'   => 'ASC',
 				)
@@ -93,12 +129,11 @@ final class Dishes {
 		);
 		$list  = array();
 		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
-			$english = (string) get_term_meta( $term->term_id, '_rd_name_en', true );
-			$dishes  = array_values( array_filter( self::all(), static fn( Dish $dish ): bool => in_array( $term->term_id, $dish->product->get_category_ids( 'edit' ), true ) ) );
+			$dishes = array_values( array_filter( self::all(), static fn( Dish $dish ): bool => in_array( $term->term_id, $dish->product->get_category_ids( 'edit' ), true ) ) );
 			if ( array() !== $dishes ) {
 				$list[] = array(
 					'id'     => $term->slug,
-					'name'   => Language::ENGLISH === Language::current() && '' !== $english ? $english : $term->name,
+					'name'   => Dish::category_name( $term ),
 					'dishes' => $dishes,
 				);
 			}

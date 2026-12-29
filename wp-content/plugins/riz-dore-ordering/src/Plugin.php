@@ -51,8 +51,14 @@ final class Plugin {
 		Mail\Mailer::register();
 		Guide\Guide::register();
 		Privacy\Privacy::register();
-		Admin\SettingsPage::register();
-		Admin\DishFields::register();
+		Staff\Roles::register();
+		Orders\Track::register();
+		Orders\Cancel::register();
+		Reports\Sales::register();
+		Account\Account::register();
+		Account\Passwords::register();
+		Mail\Notice::register();
+		Panel\Panel::register();
 		Setup\Jobs::register();
 	}
 }

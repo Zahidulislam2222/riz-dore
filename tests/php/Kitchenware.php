@@ -6,10 +6,12 @@ namespace RizDore\Tests;
 
 use PHPUnit\Framework\TestCase;
 use RizDore\Ordering\Config\Clock;
+use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Config\Hours;
 use RizDore\Ordering\Language\Text;
 use RizDore\Ordering\Menu\Dish;
 use RizDore\Ordering\Menu\Dishes;
+use RizDore\Ordering\Menu\Library;
 use RizDore\Ordering\Slots\Slots;
 
 /** Common start of every test: empty tables, a fixed clock and an empty cart. */
@@ -20,14 +22,20 @@ abstract class Kitchenware extends TestCase {
 
 	protected function setUp(): void {
 		global $wpdb;
+		require_once ABSPATH . 'wp-admin/includes/user.php';
 		foreach ( wc_get_orders( array( 'limit' => -1, 'status' => array_merge( array_keys( wc_get_order_statuses() ), array( 'trash', 'checkout-draft' ) ) ) ) as $order ) {
 			$order->delete( true );
 		}
-		foreach ( array( 'rd_slot_hold', 'rd_slot', 'rd_kitchen', 'rd_kitchen_log', 'rd_email_job', 'rd_rate', 'rd_guide_month' ) as $table ) {
+		foreach ( array( 'rd_slot_hold', 'rd_slot', 'rd_kitchen', 'rd_kitchen_log', 'rd_email_job', 'rd_rate', 'rd_guide_month', 'rd_activity', 'rd_sales' ) as $table ) {
 			$wpdb->query( "DELETE FROM {$wpdb->prefix}{$table}" );
 		}
 		delete_option( Hours::OPTION );
 		delete_option( Text::OPTION );
+		delete_option( Config::OPTION );
+		delete_option( Library::OPTION );
+		foreach ( get_users( array( 'search' => '*@test.example.com', 'search_columns' => array( 'user_email' ) ) ) as $user ) {
+			wp_delete_user( $user->ID );
+		}
 		Clock::fix( self::NOON );
 		Slots::create_missing();
 		wp_set_current_user( 0 );
@@ -131,6 +139,19 @@ abstract class Kitchenware extends TestCase {
 		global $wpdb;
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT reserved FROM {$wpdb->prefix}rd_slot WHERE id = %d", $slot ) );
 	}
+
+	/** A person with a role, signed in. */
+	protected static function person( string $role, string $name = '' ): \WP_User {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		$name = '' === $name ? str_replace( '_', '-', $role ) : $name;
+		$id   = wp_insert_user( array( 'user_login' => $name, 'user_email' => "{$name}@test.example.com", 'user_pass' => self::PASSWORD, 'display_name' => $name, 'role' => $role ) );
+		self::assertIsInt( $id );
+		wp_set_current_user( $id );
+		return get_userdata( $id );
+	}
+
+	/** Only for people who live in the test database for some seconds. */
+	protected const PASSWORD = 'une phrase pour les essais';
 
 	/** Catch emails instead of sending them. */
 	protected static function catch_mail( bool $works = true ): \ArrayObject {

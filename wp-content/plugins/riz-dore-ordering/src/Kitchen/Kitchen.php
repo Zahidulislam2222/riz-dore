@@ -16,6 +16,7 @@ use RizDore\Ordering\Config\Hours;
 use RizDore\Ordering\Language\Text;
 use RizDore\Ordering\Mail\Mailer;
 use RizDore\Ordering\Menu\Dish;
+use RizDore\Ordering\Orders\Cancel;
 use RizDore\Ordering\Slots\Holds;
 use RizDore\Ordering\Slots\Slots;
 
@@ -27,25 +28,35 @@ final class Kitchen {
 	public const PERMISSION = 'rd_kitchen';
 	public const ROLE       = 'rd_kitchen_worker';
 
-	/** Allowed steps and the WooCommerce status each one sets. */
-	private const STEPS = array(
-		'new'      => array( 'accepted', 'rd-accepted' ),
-		'accepted' => array( 'ready', 'rd-ready' ),
-		'ready'    => array( 'completed', 'completed' ),
+	/** Stages on the screen that wait for a person. */
+	public const OPEN = array( 'new', 'accepted', 'ready', 'on_way' );
+
+	/** The WooCommerce status that belongs to each stage. */
+	private const STATUS = array(
+		'accepted'  => 'rd-accepted',
+		'ready'     => 'rd-ready',
+		'on_way'    => 'rd-on-way',
+		'completed' => 'completed',
 	);
 
 	/** Connect to orders, statuses and the REST API. */
 	public static function register(): void {
 		add_action( 'init', array( self::class, 'statuses' ) );
 		add_filter( 'wc_order_statuses', array( self::class, 'status_names' ) );
-		add_filter( 'woocommerce_order_is_paid_statuses', static fn( array $list ): array => array_merge( $list, array( 'rd-accepted', 'rd-ready' ) ) );
-		add_filter( 'woocommerce_reports_order_statuses', static fn( mixed $list ): mixed => is_array( $list ) ? array_merge( $list, array( 'rd-accepted', 'rd-ready' ) ) : $list );
+		add_filter( 'woocommerce_order_is_paid_statuses', static fn( array $list ): array => array_merge( $list, self::between() ) );
+		add_filter( 'woocommerce_reports_order_statuses', static fn( mixed $list ): mixed => is_array( $list ) ? array_merge( $list, self::between() ) : $list );
 		add_action( 'rd_order_confirmed', array( self::class, 'arrive' ) );
 		add_action( 'rd_order_released', array( self::class, 'cancel' ) );
 		add_action( 'rest_api_init', array( self::class, 'routes' ) );
-		add_filter( 'login_redirect', array( self::class, 'after_login' ), 10, 3 );
-		add_filter( 'woocommerce_prevent_admin_access', array( self::class, 'keep_out_of_admin' ) );
-		add_filter( 'show_admin_bar', static fn( bool $show ): bool => $show && current_user_can( 'edit_posts' ) );
+	}
+
+	/**
+	 * Statuses between "paid" and "completed".
+	 *
+	 * @return list<string>
+	 */
+	public static function between(): array {
+		return array( 'rd-accepted', 'rd-ready', 'rd-on-way' );
 	}
 
 	/** Register our two order statuses. */
@@ -80,17 +91,8 @@ final class Kitchen {
 		return array(
 			'wc-rd-accepted' => Text::get( 'kitchen.state_accepted' ),
 			'wc-rd-ready'    => Text::get( 'kitchen.state_ready' ),
+			'wc-rd-on-way'   => Text::get( 'kitchen.state_on_way' ),
 		);
-	}
-
-	/** Kitchen workers go straight to their screen. */
-	public static function after_login( string $url, string $asked, mixed $user ): string {
-		return $user instanceof \WP_User && in_array( self::ROLE, $user->roles, true ) ? \RizDore\Ordering\Language\Pages::url( 'kitchen' ) : $url;
-	}
-
-	/** Kitchen workers never see the back office. */
-	public static function keep_out_of_admin( bool $prevent ): bool {
-		return $prevent || ( current_user_can( self::PERMISSION ) && ! current_user_can( 'manage_woocommerce' ) );
 	}
 
 	/** Kitchen table name. */
@@ -105,28 +107,131 @@ final class Kitchen {
 		$wpdb->query( $wpdb->prepare( "INSERT INTO %i (order_id, state, arrived_at, updated_at) VALUES (%d, 'new', %s, %s) ON DUPLICATE KEY UPDATE arrived_at = IF(state = 'cancelled', VALUES(arrived_at), arrived_at), updated_at = IF(state = 'cancelled', VALUES(updated_at), updated_at), state = IF(state = 'cancelled', 'new', state)", self::table(), $order_id, Clock::sql(), Clock::sql() ) );
 	}
 
-	/** The order was cancelled or refunded. */
+	/** Stage of an order, empty when the kitchen never had it. */
+	public static function state( int $order_id ): string {
+		global $wpdb;
+		return (string) $wpdb->get_var( $wpdb->prepare( 'SELECT state FROM %i WHERE order_id = %d', self::table(), $order_id ) );
+	}
+
+	/**
+	 * When each stage began, and the minutes added by the kitchen.
+	 *
+	 * @return array{delay: int, moments: array<string, \DateTimeImmutable>}
+	 */
+	public static function history( int $order_id ): array {
+		global $wpdb;
+		$row     = $wpdb->get_row( $wpdb->prepare( 'SELECT arrived_at, delay_minutes FROM %i WHERE order_id = %d', self::table(), $order_id ) );
+		$moments = $row ? array( 'new' => Slots::utc( $row->arrived_at ) ) : array();
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT to_state, at FROM %i WHERE order_id = %d ORDER BY id', self::table( 'rd_kitchen_log' ), $order_id ) ) as $step ) {
+			$moments[ (string) $step->to_state ] = Slots::utc( $step->at );
+		}
+		return array(
+			'delay'   => $row ? (int) $row->delay_minutes : 0,
+			'moments' => $moments,
+		);
+	}
+
+	/** The stage after this one. A delivery is first on its way. */
+	private static function next( string $from, string $mode ): string {
+		return array(
+			'new'      => 'accepted',
+			'accepted' => 'ready',
+			'ready'    => 'delivery' === $mode ? 'on_way' : 'completed',
+			'on_way'   => 'completed',
+		)[ $from ] ?? '';
+	}
+
+	/** Tell the customer that it takes longer. The place in the time slot stays the same. */
+	public static function delay( int $order_id ): bool {
+		global $wpdb;
+		return 1 === $wpdb->query( $wpdb->prepare( "UPDATE %i SET delay_minutes = delay_minutes + %d WHERE order_id = %d AND state IN ('new','accepted','ready') AND delay_minutes < %d", self::table(), Config::int( 'kitchen.delay_step_minutes' ), $order_id, Config::int( 'kitchen.delay_most_minutes' ) ) );
+	}
+
+	/**
+	 * Stop an order that is still in one of these stages. Only one person can win, so nobody cooks what another one cancels.
+	 *
+	 * @param list<string> $from Stages.
+	 */
+	public static function stop( int $order_id, array $from, int $user_id ): bool {
+		global $wpdb;
+		$state = self::state( $order_id );
+		if ( ! in_array( $state, $from, true ) || 1 !== $wpdb->query( $wpdb->prepare( "UPDATE %i SET state = 'cancelled', updated_at = %s WHERE order_id = %d AND state = %s", self::table(), Clock::sql(), $order_id, $state ) ) ) {
+			return false;
+		}
+		self::log( $order_id, $state, 'cancelled', $user_id );
+		return true;
+	}
+
+	/**
+	 * Orders that the kitchen refused some minutes ago but that are still open in the shop.
+	 *
+	 * @return list<int>
+	 */
+	public static function stopped_but_open(): array {
+		global $wpdb;
+		$list = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT order_id FROM %i WHERE state = 'cancelled' AND updated_at < %s AND updated_at > %s",
+				self::table(),
+				Clock::sql( -5 * MINUTE_IN_SECONDS ),
+				Clock::sql( -7 * DAY_IN_SECONDS )
+			)
+		);
+		return array_values(
+			array_filter(
+				array_map( 'intval', $list ),
+				static function ( int $order_id ): bool {
+					$order = wc_get_order( $order_id );
+					return $order instanceof \WC_Order && $order->has_status( array_merge( array( 'processing' ), self::between() ) );
+				}
+			)
+		);
+	}
+
+	/** The order was cancelled or refunded in the shop. One that was handed over stays handed over. */
 	public static function cancel( int $order_id ): void {
 		global $wpdb;
-		$wpdb->query( $wpdb->prepare( "UPDATE %i SET state = 'cancelled', updated_at = %s WHERE order_id = %d AND state <> 'cancelled'", self::table(), Clock::sql(), $order_id ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE %i SET state = 'cancelled', updated_at = %s WHERE order_id = %d AND state NOT IN ('cancelled','completed')", self::table(), Clock::sql(), $order_id ) );
+	}
+
+	/**
+	 * True while the kitchen itself changes the status of an order.
+	 *
+	 * @var bool
+	 */
+	private static bool $moving = false;
+
+	/** Does this status change come from the kitchen? */
+	public static function is_moving(): bool {
+		return self::$moving;
 	}
 
 	/** Move an order one step. Only one of two tablets can win. */
 	public static function move( int $order_id, string $from, int $user_id ): bool {
 		global $wpdb;
-		if ( ! isset( self::STEPS[ $from ] ) ) {
+		$order = wc_get_order( $order_id );
+		$to    = $order instanceof \WC_Order ? self::next( $from, (string) $order->get_meta( '_rd_mode' ) ) : '';
+		if ( '' === $to ) {
 			return false;
 		}
-		list( $to, $status ) = self::STEPS[ $from ];
-		$changed             = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET state = %s, updated_at = %s WHERE order_id = %d AND state = %s', self::table(), $to, Clock::sql(), $order_id, $from ) );
+		$changed = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET state = %s, updated_at = %s WHERE order_id = %d AND state = %s', self::table(), $to, Clock::sql(), $order_id, $from ) );
 		if ( 1 !== $changed ) {
 			return false;
 		}
 		self::log( $order_id, $from, $to, $user_id );
-		$order = wc_get_order( $order_id );
-		if ( $order instanceof \WC_Order ) {
-			$order->update_status( $status );
+		self::$moving = true;
+		try {
+			$order->update_status( self::STATUS[ $to ] );
+		} finally {
+			self::$moving = false;
 		}
+		/**
+		 * The kitchen moved an order.
+		 *
+		 * @param int    $order_id Order id.
+		 * @param string $to       New stage.
+		 */
+		do_action( 'rd_order_moved', $order_id, $to );
 		return true;
 	}
 
@@ -190,7 +295,7 @@ final class Kitchen {
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT k.order_id, k.state FROM %i k JOIN %i h ON h.order_id = k.order_id JOIN %i s ON s.id = h.slot_id
-				WHERE k.state IN ('new','accepted','ready') AND h.state <> 'needs_call' AND GREATEST(s.starts_at, k.arrived_at, k.updated_at) < %s LIMIT 100",
+				WHERE k.state IN ('new','accepted','ready','on_way') AND h.state <> 'needs_call' AND GREATEST(s.starts_at, k.arrived_at, k.updated_at) < %s LIMIT 100",
 				self::table(),
 				self::table( 'rd_slot_hold' ),
 				Slots::table(),
@@ -221,7 +326,7 @@ final class Kitchen {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT k.* FROM %i k LEFT JOIN %i h ON h.order_id = k.order_id LEFT JOIN %i s ON s.id = h.slot_id
-				WHERE k.state IN ('new','accepted','ready') OR (k.state IN ('completed','cancelled') AND k.updated_at > %s)
+				WHERE k.state IN ('new','accepted','ready','on_way') OR (k.state IN ('completed','cancelled') AND k.updated_at > %s)
 				ORDER BY s.starts_at, k.order_id LIMIT 200",
 				self::table(),
 				self::table( 'rd_slot_hold' ),
@@ -248,7 +353,8 @@ final class Kitchen {
 	private static function card( \WC_Order $order, object $row ): array {
 		$hold  = Holds::find( $order->get_id() );
 		$slot  = (string) $order->get_meta( '_rd_slot_at' );
-		$slot  = '' === $slot ? null : Slots::utc( $slot );
+		$delay = (int) $row->delay_minutes;
+		$slot  = '' === $slot ? null : Slots::utc( $slot )->modify( "+{$delay} minutes" );
 		$mode  = 'delivery' === $order->get_meta( '_rd_mode' ) ? 'delivery' : 'pickup';
 		$later = 'cod' === $order->get_payment_method();
 		$items = array();
@@ -263,6 +369,8 @@ final class Kitchen {
 			'id'            => $order->get_id(),
 			'number'        => $order->get_order_number(),
 			'state'         => (string) $row->state,
+			'delay'         => $delay,
+			'refund_failed' => Cancel::refund_failed( $order ),
 			'mode'          => $mode,
 			'mode_label'    => Text::get( 'mode.' . $mode ),
 			'due'           => $slot ? $slot->getTimestamp() : 0,
@@ -316,11 +424,38 @@ final class Kitchen {
 				'args'                => $order + array(
 					'from' => array(
 						'type'     => 'string',
-						'enum'     => array_keys( self::STEPS ),
+						'enum'     => self::OPEN,
 						'required' => true,
 					),
 				),
 				'callback'            => static fn( \WP_REST_Request $request ): \WP_REST_Response => self::answer( self::move( (int) $request['id'], (string) $request['from'], get_current_user_id() ) ),
+			)
+		);
+		register_rest_route(
+			'rd/v1',
+			'/kitchen/orders/(?P<id>\d+)/delay',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $may,
+				'args'                => $order,
+				'callback'            => static fn( \WP_REST_Request $request ): \WP_REST_Response => self::answer( self::delay( (int) $request['id'] ) ),
+			)
+		);
+		register_rest_route(
+			'rd/v1',
+			'/kitchen/orders/(?P<id>\d+)/refuse',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $may,
+				'args'                => $order + array(
+					'reason' => array(
+						'type'     => 'string',
+						'enum'     => Cancel::REASONS,
+						'required' => true,
+					),
+				),
+				// The kitchen refuses what it has not accepted yet. Later only the order page can cancel.
+				'callback'            => static fn( \WP_REST_Request $request ): \WP_REST_Response => self::answer( Cancel::run( (int) $request['id'], array( 'new' ), (string) $request['reason'] ) ),
 			)
 		);
 		register_rest_route(

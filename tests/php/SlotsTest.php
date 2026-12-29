@@ -180,4 +180,27 @@ final class SlotsTest extends Kitchenware {
 		self::assertSame( '2026-12-29 18:30', self::local( Slots::open( 'pickup' )[0]['at'] ) );
 		self::assertSame( 1, self::reserved( $slot ) );
 	}
+
+	public function test_an_odd_opening_time_never_doubles_the_places(): void {
+		global $wpdb;
+		$count = static fn(): int => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}rd_slot WHERE closed = 0 AND mode = 'pickup' AND starts_at BETWEEN '2026-12-30 17:00:00' AND '2026-12-30 17:59:59'" );
+		self::assertSame( 4, $count() );
+		update_option( Hours::OPTION, array( 'hours' => array( '3' => array( array( '11:10', '21:00' ) ) ) ) );
+		Slots::apply_settings();
+		self::assertSame( 4, $count() );
+	}
+
+	public function test_a_kitchen_can_close_after_midnight(): void {
+		update_option( Hours::OPTION, array( 'hours' => array( '2' => array( array( '17:00', '02:00' ) ) ) ) );
+		self::at( '2026-12-30 05:30:00' ); // Wednesday, half past midnight. Tuesday's evening still runs.
+		self::assertTrue( Hours::is_open() );
+		$open = array_map( static fn( array $slot ): string => self::local( $slot['at'] ), Slots::open( 'pickup' ) );
+		self::assertSame( '2026-12-30 01:00', $open[0] );
+		self::assertContains( '2026-12-30 01:45', $open );
+		self::assertNotContains( '2026-12-30 02:00', $open );
+		self::at( '2026-12-30 07:00:00' );
+		self::assertFalse( Hours::is_open() );
+		self::assertSame( array( array( '17:00', '02:00' ) ), Hours::settings()['hours'][2] );
+		self::assertSame( array(), Hours::clean( array( 'hours' => array( 1 => array( array( '21:00', '11:00' ) ) ) ) )['hours'][1], 'A typing mistake is no night shift' );
+	}
 }

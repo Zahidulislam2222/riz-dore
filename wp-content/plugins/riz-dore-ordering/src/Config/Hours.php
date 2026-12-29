@@ -14,6 +14,9 @@ final class Hours {
 
 	public const OPTION = 'rd_settings';
 
+	/** A closing time after midnight is read as the next morning, up to this hour. Later than that it is a typing mistake. */
+	private const LATEST = '06:00';
+
 	/**
 	 * Saved settings, always complete and valid.
 	 *
@@ -49,7 +52,7 @@ final class Hours {
 				$from = is_array( $range ) ? (string) ( $range[0] ?? '' ) : '';
 				$to   = is_array( $range ) ? (string) ( $range[1] ?? '' ) : '';
 				$time = '/^([01]\d|2[0-3]):[0-5]\d$/';
-				if ( preg_match( $time, $from ) && preg_match( $time, $to ) && $from < $to ) {
+				if ( preg_match( $time, $from ) && preg_match( $time, $to ) && ( $from < $to || $to <= self::LATEST ) && $from !== $to ) {
 					$hours[ $day ][] = array( $from, $to );
 				}
 			}
@@ -92,10 +95,19 @@ final class Hours {
 		foreach ( $settings['hours'][ (int) $day ] as $range ) {
 			$result[] = array(
 				( new \DateTimeImmutable( "{$date} {$range[0]}", $zone ) )->setTimezone( $utc ),
-				( new \DateTimeImmutable( "{$date} {$range[1]}", $zone ) )->setTimezone( $utc ),
+				( new \DateTimeImmutable( "{$date} {$range[1]}", $zone ) )->modify( $range[1] <= $range[0] ? '+1 day' : '+0 day' )->setTimezone( $utc ),
 			);
 		}
 		return $result;
+	}
+
+	/**
+	 * Periods that can cover a moment: also those that began the evening before.
+	 *
+	 * @return list<array{0: \DateTimeImmutable, 1: \DateTimeImmutable}>
+	 */
+	public static function around( \DateTimeImmutable $at ): array {
+		return array_merge( self::periods( $at->setTimezone( Clock::zone() )->modify( '-1 day' ) ), self::periods( $at ) );
 	}
 
 	/** Is the kitchen open at this moment? */
@@ -109,7 +121,7 @@ final class Hours {
 
 	/** Is this moment inside the opening hours, pause ignored? */
 	public static function covers( \DateTimeImmutable $at ): bool {
-		foreach ( self::periods( $at ) as $period ) {
+		foreach ( self::around( $at ) as $period ) {
 			if ( $at >= $period[0] && $at < $period[1] ) {
 				return true;
 			}

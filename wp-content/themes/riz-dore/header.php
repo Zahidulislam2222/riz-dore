@@ -24,12 +24,18 @@ $rd_other = Language::ENGLISH === Language::current() ? Language::FRENCH : Langu
 <?php wp_body_open(); ?>
 <a class="skip" href="#contenu"><?php rd_e( 'site.skip' ); ?></a>
 <header class="top">
+	<?php $rd_news = Text::pick( Config::list( 'announcement' ) ); ?>
+	<?php if ( '' !== $rd_news ) : ?>
+		<p class="top-news"><?php echo esc_html( $rd_news ); ?></p>
+	<?php endif; ?>
 	<div class="top-info">
-		<span><?php echo esc_html( Text::pick( Config::list( 'place' ) ) ); ?></span>
+		<span class="top-place"><?php echo esc_html( Text::pick( Config::list( 'place' ) ) ); ?></span>
+		<a href="<?php echo esc_url( Pages::url( 'track' ) ); ?>" rel="nofollow"><?php rd_e( 'track.short' ); ?></a>
+		<a href="<?php echo esc_url( Pages::url( 'account' ) ); ?>" rel="nofollow"><?php rd_e( 'account.title' ); ?></a>
 		<a href="tel:<?php echo esc_attr( Config::text( 'phone.link' ) ); ?>" aria-label="<?php echo esc_attr( Text::get( 'site.call', array( 'phone' => Config::text( 'phone.display' ) ) ) ); ?>"><?php echo esc_html( Config::text( 'phone.display' ) ); ?></a>
 	</div>
 	<div class="top-bar">
-		<a class="logo" href="<?php echo esc_url( Pages::url( 'home' ) ); ?>">Riz Doré</a>
+		<a class="logo" href="<?php echo esc_url( Pages::url( 'home' ) ); ?>"><?php rd_logo(); ?></a>
 		<nav aria-label="<?php echo esc_attr( Text::get( 'site.main_menu' ) ); ?>">
 			<a href="<?php echo esc_url( Pages::url( 'menu' ) ); ?>"<?php echo is_page( Pages::id( 'menu' ) ) ? ' aria-current="page"' : ''; ?>><?php rd_e( 'site.menu' ); ?></a>
 			<a href="<?php echo esc_url( Pages::translate_current( $rd_other ) ); ?>" lang="<?php echo esc_attr( $rd_other ); ?>" hreflang="<?php echo esc_attr( $rd_other ); ?>" aria-label="<?php echo esc_attr( Text::get( 'site.other_language_label' ) ); ?>"><?php rd_e( 'site.other_language' ); ?></a>

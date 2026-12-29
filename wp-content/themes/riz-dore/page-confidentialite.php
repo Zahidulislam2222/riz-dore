@@ -16,11 +16,13 @@ $rd_html = Language::ENGLISH === Language::current() ? (string) get_post_meta( $
 $rd_html = strtr(
 	$rd_html,
 	array(
-		'{days}'        => (string) Privacy::days(),
-		'{backup_days}' => (string) Environment::int( 'BACKUP_KEEP_DAYS' ),
-		'{log_days}'    => (string) Config::int( 'privacy.log_days' ),
-		'{contact}'     => Config::text( 'privacy_contact.name' ),
-		'{email}'       => Config::text( 'privacy_contact.email' ),
+		'{days}'           => (string) Privacy::days(),
+		'{backup_days}'    => (string) Environment::int( 'BACKUP_KEEP_DAYS' ),
+		'{log_days}'       => (string) Config::int( 'privacy.log_days' ),
+		'{activity_days}'  => (string) Config::int( 'privacy.activity_days' ),
+		'{account_months}' => (string) Config::int( 'privacy.account_months' ),
+		'{contact}'        => Config::text( 'privacy_contact.name' ),
+		'{email}'          => Config::text( 'privacy_contact.email' ),
 	)
 );
 ?>

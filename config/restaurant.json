@@ -10,13 +10,20 @@
     "latitude": 45.5272,
     "longitude": -73.5696
   },
+  "modes": { "pickup": true, "delivery": true },
+  "logo": 0,
+  "home": { "hero": "riz-dore-poulet-braise", "gallery": {}, "hidden": [] },
+  "announcement": { "fr": "", "en": "" },
+  "order_email": "",
   "links": {
+    "facebook": "",
+    "instagram": "",
     "directions": "https://www.google.com/maps/dir/?api=1&destination=",
     "map_embed": "https://www.openstreetmap.org/export/embed.html?layer=mapnik"
   },
   "privacy_contact": { "name": "Zahidul Islam", "email": "riz-dore@zahidul-islam.com" },
   "payments": ["cod", "stripe", "ppcp-gateway"],
-  "privacy": { "log_days": 7 },
+  "privacy": { "log_days": 7, "activity_days": 90, "account_months": 24 },
   "hours": {
     "1": [["11:00", "21:00"]],
     "2": [["11:00", "21:00"]],
@@ -48,13 +55,21 @@
     "note_characters": 200,
     "item_quantity": 20,
     "cash_order_cents": 15000,
+    "dish_cents": 30000,
     "open_holds_per_visitor": 3,
     "cash_orders": { "count": 5, "seconds": 86400 },
     "checkout_edits": { "count": 300, "seconds": 600 },
     "checkout_tries": { "count": 10, "seconds": 600 },
     "login_tries": { "count": 8, "seconds": 900 },
+    "registrations": { "count": 5, "seconds": 3600 },
+    "password_mails": { "count": 6, "seconds": 3600 },
+    "password_mails_account": { "count": 3, "seconds": 3600 },
+    "track_tries": { "count": 10, "seconds": 600 },
+    "coupon_tries": { "count": 10, "seconds": 600 },
+    "password_characters": 10,
     "guide_questions": { "count": 12, "seconds": 600 }
   },
-  "kitchen": { "poll_seconds": 10, "offline_seconds": 30, "late_accept_minutes": 5, "close_after_hours": 6 },
-  "mail": { "timeout_seconds": 10, "tries": 5, "retry_minutes": [1, 4, 15, 40] }
+  "kitchen": { "poll_seconds": 10, "offline_seconds": 30, "late_accept_minutes": 5, "close_after_hours": 6, "delay_step_minutes": 10, "delay_most_minutes": 60 },
+  "pictures": { "side": 1600, "quality": 82, "most_megapixels": 50, "most_megapixels_full": 16, "ai_note": true },
+  "mail": { "progress": true, "timeout_seconds": 10, "tries": 5, "retry_minutes": [1, 4, 15, 40] }
 }

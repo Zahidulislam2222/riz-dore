@@ -9,7 +9,6 @@
 use RizDore\Ordering\Choices\ChoiceRules;
 use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Language\Text;
-use RizDore\Ordering\Menu\Dish;
 
 $rd_dish    = $args['dish'];
 $rd_heading = 'h1' === $args['heading'] ? 'h1' : 'h2';
@@ -28,10 +27,10 @@ $rd_prefix  = 'd' . $rd_dish->id();
 					<legend><?php echo esc_html( Text::pick( $rd_group ) ); ?> <small><?php echo esc_html( $rd_group['min'] > 0 ? Text::get( 'dish.required' ) : Text::get( 'dish.up_to', array( 'max' => $rd_group['max'] ) ) ); ?></small></legend>
 					<?php foreach ( $rd_group['options'] as $rd_option_id => $rd_option ) : ?>
 						<label class="option">
-							<input type="<?php echo 1 === $rd_group['max'] ? 'radio' : 'checkbox'; ?>" name="<?php echo esc_attr( $rd_id ); ?>" value="<?php echo esc_attr( $rd_option_id ); ?>" data-cents="<?php echo esc_attr( (string) $rd_option['cents'] ); ?>">
+							<input type="<?php echo 1 === $rd_group['max'] && $rd_group['min'] > 0 ? 'radio' : 'checkbox'; // A radio button cannot be unticked again. ?>" name="<?php echo esc_attr( $rd_id ); ?>" value="<?php echo esc_attr( $rd_option_id ); ?>" data-cents="<?php echo esc_attr( (string) $rd_option['cents'] ); ?>">
 							<span><?php echo esc_html( Text::pick( $rd_option ) ); ?>
-							<?php if ( array() !== $rd_option['allergens'] ) : ?>
-								<small><?php echo esc_html( Text::get( 'dish.option_allergens', array( 'list' => Dish::allergen_names( $rd_option['allergens'] ) ) ) ); ?></small>
+							<?php if ( '' !== ChoiceRules::allergen_text( $rd_option ) ) : ?>
+								<small><?php echo esc_html( ChoiceRules::allergen_text( $rd_option ) ); ?></small>
 							<?php endif; ?>
 							</span>
 							<?php if ( $rd_option['cents'] > 0 ) : ?>

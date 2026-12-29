@@ -13,7 +13,9 @@ use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Config\Environment;
 use RizDore\Ordering\Fulfilment\DeliveryMethod;
 use RizDore\Ordering\Kitchen\Kitchen;
+use RizDore\Ordering\Staff\Roles;
 use RizDore\Ordering\Payment\Payments;
+use RizDore\Ordering\Reports\Sales;
 use RizDore\Ordering\Slots\Slots;
 
 /** Creates what is missing. The owner's own changes are kept. */
@@ -36,10 +38,11 @@ final class Installer {
 		$this->taxes();
 		$this->delivery();
 		$this->pages();
-		$this->categories();
-		$this->dishes();
+		$this->menu();
 		$this->payments();
 		$this->log[] = Slots::create_missing() . ' new time slots.';
+		// Orders from before this version still have their sums to be counted.
+		Sales::recount_all();
 		Jobs::plan();
 		flush_rewrite_rules( false );
 		return $this->log;
@@ -74,10 +77,10 @@ final class Installer {
 			'woocommerce_ship_to_destination'            => 'billing_only',
 			'woocommerce_shipping_cost_requires_address' => 'no',
 			'woocommerce_enable_guest_checkout'          => 'yes',
-			'woocommerce_enable_checkout_login_reminder' => 'no',
+			'woocommerce_enable_checkout_login_reminder' => 'yes',
 			'woocommerce_enable_signup_and_login_from_checkout' => 'no',
 			'woocommerce_enable_myaccount_registration'  => 'no',
-			'woocommerce_enable_coupons'                 => 'no',
+			'woocommerce_enable_coupons'                 => 'yes',
 			'woocommerce_enable_reviews'                 => 'no',
 			'woocommerce_manage_stock'                   => 'yes',
 			'woocommerce_hold_stock_minutes'             => '',
@@ -114,23 +117,10 @@ final class Installer {
 
 	/** Kitchen role and first users. */
 	private function roles(): void {
-		remove_role( Kitchen::ROLE );
-		add_role(
-			Kitchen::ROLE,
-			'Cuisine / Kitchen',
-			array(
-				'read'              => true,
-				Kitchen::PERMISSION => true,
-			)
-		);
-		foreach ( array( 'administrator', 'shop_manager' ) as $name ) {
-			$role = get_role( $name );
-			if ( $role ) {
-				$role->add_cap( Kitchen::PERMISSION );
-			}
-		}
+		Roles::install();
 		$name = Environment::get( 'KITCHEN_USER' );
-		if ( '' !== $name && '' !== Environment::get( 'KITCHEN_PASSWORD' ) && ! username_exists( $name ) ) {
+		// Once. A sign-in that the owner removed must not come back with its old password.
+		if ( '' !== $name && '' !== Environment::get( 'KITCHEN_PASSWORD' ) && ! get_option( 'rd_kitchen_user_ready' ) && ! username_exists( $name ) ) {
 			wp_insert_user(
 				array(
 					'user_login' => $name,
@@ -140,6 +130,7 @@ final class Installer {
 			);
 			$this->log[] = 'Kitchen user created.';
 		}
+		update_option( 'rd_kitchen_user_ready', 1 );
 	}
 
 	/** GST and QST for every order, both on the price before tax. A changed rate in the settings is taken over. */
@@ -231,7 +222,7 @@ final class Installer {
 		update_option( 'woocommerce_checkout_page_id', $ids['checkout'] );
 		update_option( 'woocommerce_cart_page_id', 0 ); // The cart is a panel. Fulfilment sends cart links to the menu.
 		update_option( 'woocommerce_shop_page_id', 0 );
-		update_option( 'woocommerce_myaccount_page_id', 0 );
+		update_option( 'woocommerce_myaccount_page_id', $ids['account'] );
 		update_option( 'wp_page_for_privacy_policy', $ids['privacy'] );
 		foreach ( array( 'hello-world', 'sample-page', 'page-d-exemple', 'bonjour-tout-le-monde' ) as $slug ) {
 			$old = get_page_by_path( $slug, OBJECT, array( 'post', 'page' ) );
@@ -253,6 +244,16 @@ final class Installer {
 		return is_readable( $path ) ? trim( (string) file_get_contents( $path ) ) : '';
 	}
 
+	/** First menu, once. After that the menu belongs to the owner: a deleted dish or photo never comes back. */
+	private function menu(): void {
+		$done = get_option( 'rd_menu_ready' ) || array() !== wc_get_products( array( 'limit' => 1, 'return' => 'ids' ) );
+		if ( ! $done || $this->refresh ) {
+			$this->categories();
+			$this->dishes();
+		}
+		update_option( 'rd_menu_ready', 1 );
+	}
+
 	/** Menu categories. */
 	private function categories(): void {
 		foreach ( Config::file( 'content/menu.json' )['categories'] as $order => $category ) {
@@ -270,11 +271,7 @@ final class Installer {
 	private function dishes(): void {
 		$count = 0;
 		foreach ( Config::file( 'content/menu.json' )['dishes'] as $order => $data ) {
-			$id = wc_get_product_id_by_sku( $data['id'] );
-			if ( $id && ! $this->refresh ) {
-				$this->picture( (int) $id, $data );
-				continue;
-			}
+			$id      = wc_get_product_id_by_sku( $data['id'] );
 			$product = $id ? wc_get_product( $id ) : new \WC_Product_Simple();
 			$product->set_name( $data['fr'] );
 			$product->set_slug( $data['id'] );
@@ -291,7 +288,6 @@ final class Installer {
 			$product->update_meta_data( '_rd_text_en', $data['text_en'] );
 			$product->update_meta_data( '_rd_choices', $data['choices'] );
 			$product->update_meta_data( '_rd_allergens', $data['allergens'] );
-			$product->update_meta_data( '_rd_allergens_depend', empty( $data['allergens_depend'] ) ? 'no' : 'yes' );
 			$product->update_meta_data( '_rd_offer', empty( $data['offer'] ) ? 'no' : 'yes' );
 			$this->picture( $product->save(), $data );
 			++$count;

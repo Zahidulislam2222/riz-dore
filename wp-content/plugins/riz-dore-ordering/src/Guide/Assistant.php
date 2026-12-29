@@ -76,7 +76,7 @@ final class Assistant {
 			'system'        => array(
 				array(
 					'type'          => 'text',
-					'text'          => Config::file( 'content/guide.json' )['prompt'] . "\n\n# Facts\n" . $facts,
+					'text'          => str_replace( '{name}', Config::text( 'name' ), Config::file( 'content/guide.json' )['prompt'] ) . "\n\n# Facts\n" . $facts,
 					'cache_control' => array( 'type' => 'ephemeral' ),
 				),
 			),

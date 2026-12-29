@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace RizDore\Ordering\Choices;
 
-use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Language\Text;
 use RizDore\Ordering\Menu\Dish;
 use RizDore\Ordering\Menu\Dishes;
+use RizDore\Ordering\Menu\Library;
 
 /** The only place that decides which choices are allowed and what they cost. */
 final class ChoiceRules {
@@ -20,13 +20,13 @@ final class ChoiceRules {
 	/**
 	 * Choice groups of a dish, with the options that can be ordered now.
 	 *
-	 * @return array<string, array{fr: string, en: string, min: int, max: int, options: array<string, array{fr: string, en: string, cents: int, allergens: list<string>}>}>
+	 * @return array<string, array{fr: string, en: string, min: int, max: int, meals: bool, options: array<string, array{fr: string, en: string, cents: int, allergens: list<string>, known: bool}>}>
 	 */
 	public static function groups( Dish $dish ): array {
-		$library = Config::file( 'content/menu.json' )['choice_groups'];
+		$library = Library::groups();
 		$groups  = array();
-		foreach ( $dish->choice_ids() as $id ) {
-			if ( ! isset( $library[ $id ] ) ) {
+		foreach ( array_map( 'strval', array_keys( $library ) ) as $id ) {
+			if ( ! in_array( $id, $dish->choice_ids(), true ) ) {
 				continue;
 			}
 			$group         = $library[ $id ];
@@ -36,6 +36,7 @@ final class ChoiceRules {
 				'en'      => (string) $group['en'],
 				'min'     => (int) $group['min'],
 				'max'     => (int) $group['max'],
+				'meals'   => 'offer_meals' === ( $group['source'] ?? '' ),
 				'options' => 'offer_meals' === ( $group['source'] ?? '' ) ? self::offer_meals() : self::fixed_options( $source['options'] ),
 			);
 		}
@@ -124,10 +125,22 @@ final class ChoiceRules {
 	}
 
 	/**
+	 * Allergen words of one option. An option nobody filled in never looks like one without allergens.
+	 *
+	 * @param array{allergens: list<string>, known: bool} $option Option.
+	 */
+	public static function allergen_text( array $option ): string {
+		if ( ! $option['known'] ) {
+			return Text::get( 'dish.option_ask' );
+		}
+		return array() === $option['allergens'] ? '' : Text::get( 'dish.option_allergens', array( 'list' => Dish::allergen_names( $option['allergens'] ) ) );
+	}
+
+	/**
 	 * Options written in the menu file.
 	 *
 	 * @param array<int, array<string, mixed>> $options Options.
-	 * @return array<string, array{fr: string, en: string, cents: int, allergens: list<string>}>
+	 * @return array<string, array{fr: string, en: string, cents: int, allergens: list<string>, known: bool}>
 	 */
 	private static function fixed_options( array $options ): array {
 		$list = array();
@@ -136,7 +149,8 @@ final class ChoiceRules {
 				'fr'        => (string) $option['fr'],
 				'en'        => (string) $option['en'],
 				'cents'     => (int) $option['cents'],
-				'allergens' => array_values( array_map( 'strval', $option['allergens'] ?? array() ) ),
+				'allergens' => array_values( array_diff( array_map( 'strval', $option['allergens'] ?? array() ), array( 'none' ) ) ),
+				'known'     => array() !== ( $option['allergens'] ?? array() ),
 			);
 		}
 		return $list;
@@ -145,7 +159,7 @@ final class ChoiceRules {
 	/**
 	 * Meals that count for the two-meal offer and are not sold out.
 	 *
-	 * @return array<string, array{fr: string, en: string, cents: int, allergens: list<string>}>
+	 * @return array<string, array{fr: string, en: string, cents: int, allergens: list<string>, known: bool}>
 	 */
 	private static function offer_meals(): array {
 		$list = array();
@@ -156,6 +170,7 @@ final class ChoiceRules {
 					'en'        => $dish->name( 'en' ),
 					'cents'     => 0,
 					'allergens' => array_values( array_diff( $dish->allergens(), array( 'none' ) ) ),
+					'known'     => array() !== $dish->allergens(),
 				);
 			}
 		}

@@ -45,7 +45,14 @@ export function startForm(form: HTMLFormElement, done: () => void): void {
 			}
 		}
 	};
-	form.addEventListener('change', refresh);
+	form.addEventListener('change', (event) => {
+		const box = event.target;
+		// "One at most, or none": another tick replaces the first.
+		if (box instanceof HTMLInputElement && box.type === 'checkbox' && box.checked && box.closest<HTMLElement>('fieldset')?.dataset['max'] === '1') {
+			box.closest('fieldset')?.querySelectorAll<HTMLInputElement>('input:checked').forEach((other) => (other.checked = other === box));
+		}
+		refresh();
+	});
 	form.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) =>
 		button.addEventListener('click', () => {
 			quantity.value = String(Math.min(Number(quantity.dataset['max']), Math.max(1, count() + Number(button.dataset['step']))));

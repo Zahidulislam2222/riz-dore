@@ -1,7 +1,7 @@
 import { page, pair, word } from './data.ts';
 import { h } from './dom.ts';
 
-type State = 'new' | 'accepted' | 'ready' | 'completed' | 'cancelled';
+type State = 'new' | 'accepted' | 'ready' | 'on_way' | 'completed' | 'cancelled';
 
 interface Order {
 	id: number;
@@ -19,10 +19,13 @@ interface Order {
 	collect: boolean;
 	needs_call: boolean;
 	email_failed: boolean;
+	refund_failed: boolean;
+	delay: number;
 	billed: boolean;
 	billing_ref: string;
 }
 
+const REASONS = ['sold_out', 'busy', 'closing', 'address', 'customer', 'other'];
 const settings = page().kitchen ?? { poll_seconds: 10, offline_seconds: 30, timezone: 'UTC' };
 const find = (selector: string) => document.querySelector<HTMLElement>(selector);
 const known = new Set<number>();
@@ -115,6 +118,16 @@ function say(text: string): void {
 	}
 }
 
+/** Print only this ticket. */
+function print(event: Event): void {
+	const ticket = event.currentTarget instanceof Element ? event.currentTarget.closest('.ticket') : null;
+	ticket?.setAttribute('data-printing', '');
+	document.body.classList.add('is-printing');
+	window.print();
+	document.body.classList.remove('is-printing');
+	ticket?.removeAttribute('data-printing');
+}
+
 function card(order: Order): HTMLElement {
 	const act = (path: string, body: object) => (event: Event) => {
 		const button = event.currentTarget instanceof HTMLButtonElement ? event.currentTarget : null;
@@ -129,11 +142,14 @@ function card(order: Order): HTMLElement {
 		});
 	};
 	const reference = h('input', { type: 'text', id: `ref-${order.id}`, maxlength: 64, value: order.billing_ref, 'data-reference': order.id });
+	const reason = h('select', { id: `reason-${order.id}` }, ...REASONS.map((name) => h('option', { value: name }, word(`reason.${name}`))));
 	const done = order.state === 'completed' || order.state === 'cancelled';
 	return h(
 		'article',
 		{ class: `ticket is-${order.state} is-${order.mode}`, 'data-order': order.id, 'aria-label': order.number },
 		order.state === 'cancelled' && h('p', { class: 'ticket-alarm' }, word('kitchen.state_cancelled')),
+		order.refund_failed && h('p', { class: 'ticket-warning' }, word('kitchen.refund_failed')),
+		order.state === 'on_way' && h('p', { class: 'ticket-note' }, word('kitchen.state_on_way')),
 		order.needs_call && h('p', { class: 'ticket-alarm' }, word('kitchen.needs_call')),
 		h('header', {}, h('strong', { class: 'ticket-due' }, order.due_label), h('span', { class: 'ticket-mode' }, order.mode_label), h('span', {}, `#${order.number}`)),
 		h(
@@ -146,13 +162,29 @@ function card(order: Order): HTMLElement {
 		h('p', {}, order.customer, ' ', h('a', { href: `tel:${order.phone.replace(/[^\d+]/g, '')}` }, order.phone)),
 		order.address !== '' && h('p', {}, order.address),
 		order.email_failed && h('p', { class: 'ticket-warning' }, word('kitchen.email_failed')),
-		!done && h('button', { type: 'button', class: 'kitchen-action', 'data-move': order.state, onclick: act(`orders/${order.id}/move`, { from: order.state }) }, word(`kitchen.do_${order.state}`)),
+		!done && h('button', { type: 'button', class: 'kitchen-action', 'data-move': order.state, onclick: act(`orders/${order.id}/move`, { from: order.state }) }, word(order.state === 'ready' && order.mode === 'delivery' ? 'kitchen.do_ready_delivery' : `kitchen.do_${order.state}`)),
+		!done &&
+			h(
+				'div',
+				{ class: 'ticket-actions' },
+				order.state !== 'on_way' && h('button', { type: 'button', 'data-delay': order.id, onclick: act(`orders/${order.id}/delay`, {}) }, word('kitchen.delay')),
+				h('button', { type: 'button', onclick: print }, word('kitchen.print')),
+			),
+		order.state === 'new' &&
+			h(
+				'details',
+				{ 'data-open': `refuse-${order.id}` },
+				h('summary', {}, word('kitchen.refuse')),
+				h('label', { for: `reason-${order.id}` }, word('kitchen.refuse_reason')),
+				reason,
+				h('button', { type: 'button', 'data-refuse': order.id, onclick: (event: Event) => act(`orders/${order.id}/refuse`, { reason: reason.value })(event) }, word('kitchen.refuse')),
+			),
 		order.billed
 			? h('p', { class: 'ticket-billed' }, `✓ ${order.billing_ref ? pair(word('kitchen.billed'), order.billing_ref) : word('kitchen.billed')}`)
 			: order.state !== 'cancelled' &&
 					h(
 						'details',
-						{ 'data-billing': order.id },
+						{ 'data-open': `billing-${order.id}` },
 						h('summary', {}, word('kitchen.billed')),
 						h('label', { for: `ref-${order.id}` }, word('kitchen.billing_ref')),
 						reference,
@@ -173,14 +205,14 @@ function draw(orders: Order[]): void {
 		say(pair(word('kitchen.state_new'), fresh.map((order) => order.number).join(', ')));
 	}
 	// Someone is typing a reference: do not redraw under their fingers.
-	const typing = document.activeElement instanceof HTMLInputElement && 'reference' in document.activeElement.dataset;
+	const typing = document.activeElement instanceof HTMLSelectElement || (document.activeElement instanceof HTMLInputElement && 'reference' in document.activeElement.dataset);
 	const next = JSON.stringify(orders);
 	if (next === shown || (typing && fresh.length === 0)) {
 		return;
 	}
 	shown = next;
-	const open = new Set([...document.querySelectorAll<HTMLDetailsElement>('details[data-billing][open]')].map((item) => item.dataset['billing']));
-	const columns: Record<string, State[]> = { new: ['new'], accepted: ['accepted'], ready: ['ready'], done: ['completed', 'cancelled'] };
+	const open = new Set([...document.querySelectorAll<HTMLDetailsElement>('details[data-open][open]')].map((item) => item.dataset['open']));
+	const columns: Record<string, State[]> = { new: ['new'], accepted: ['accepted'], ready: ['ready', 'on_way'], done: ['completed', 'cancelled'] };
 	for (const [name, states] of Object.entries(columns)) {
 		const list = orders.filter((order) => states.includes(order.state));
 		find(`[data-column="${name}"]`)?.replaceChildren(...(list.length > 0 ? list.map(card) : [h('p', { class: 'kitchen-empty' }, word('kitchen.empty'))]));
@@ -189,7 +221,7 @@ function draw(orders: Order[]): void {
 			count.textContent = String(list.length);
 		}
 	}
-	open.forEach((id) => document.querySelector(`details[data-billing="${id}"]`)?.setAttribute('open', ''));
+	open.forEach((id) => document.querySelector(`details[data-open="${id}"]`)?.setAttribute('open', ''));
 }
 
 function checkConnection(force = false): void {

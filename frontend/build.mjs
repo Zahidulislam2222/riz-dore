@@ -27,9 +27,9 @@ const shared = {
 	metafile: true,
 	logLevel: 'warning',
 };
-await build({ ...shared, entryPoints: ['src/main.ts', 'src/kitchen.ts'], format: 'esm', splitting: true, chunkNames: 'part-[hash]' });
+await build({ ...shared, entryPoints: ['src/main.ts', 'src/kitchen.ts', 'src/panel.ts'], format: 'esm', splitting: true, chunkNames: 'part-[hash]' });
 await build({ ...shared, entryPoints: ['src/checkout.ts'], format: 'iife' });
-await build({ ...shared, entryPoints: ['src/main.css', 'src/kitchen.css'], plugins: [tokenPlugin], external: ['*.woff2'] });
+await build({ ...shared, entryPoints: ['src/main.css', 'src/kitchen.css', 'src/panel.css'], plugins: [tokenPlugin], external: ['*.woff2'] });
 
 const size = gzipSync(await readFile(`${out}/main.js`)).length / 1024;
 console.log(`main.js ${size.toFixed(1)} KB gzip (limit ${limitKb})`);

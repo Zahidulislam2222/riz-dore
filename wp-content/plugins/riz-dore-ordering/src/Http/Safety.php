@@ -12,12 +12,14 @@ namespace RizDore\Ordering\Http;
 use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Config\Environment;
 use RizDore\Ordering\Language\Text;
+use RizDore\Ordering\Staff\Roles;
 
 /** Security headers, sign-in limits, second factor and hidden user names. */
 final class Safety {
 
 	/** Connect everything. */
 	public static function register(): void {
+		add_filter( 'query_vars', array( self::class, 'form_fields_are_no_address' ), PHP_INT_MAX );
 		add_action( 'send_headers', array( self::class, 'headers' ) );
 		// Last of all: an earlier refusal would be replaced by WordPress's own password check.
 		add_filter( 'authenticate', array( self::class, 'limit_sign_in' ), PHP_INT_MAX, 2 );
@@ -32,13 +34,26 @@ final class Safety {
 		add_filter( 'wp_is_application_passwords_available', '__return_false' );
 		add_filter( 'rest_endpoints', array( self::class, 'hide_users' ) );
 		add_action( 'template_redirect', array( self::class, 'hide_authors' ), 1 );
+		add_action( 'parse_request', array( self::class, 'close_cart_links' ), 1 );
 		add_filter( 'wp_sitemaps_add_provider', static fn( mixed $provider, string $name ): mixed => 'users' === $name ? false : $provider, 10, 2 );
 		add_filter( 'the_generator', '__return_empty_string' );
 		remove_action( 'wp_head', 'wp_generator' );
 		remove_action( 'wp_head', 'rsd_link' );
 		add_action( 'admin_init', array( self::class, 'require_second_factor' ) );
+		add_filter( 'two_factor_enabled_providers_for_user', array( self::class, 'second_step' ), 10, 2 );
 		add_filter( 'comments_open', '__return_false' );
 		add_filter( 'pings_open', '__return_false' );
+	}
+
+	/**
+	 * WordPress also looks for address parts in sent forms: a field called "name" would open another page.
+	 *
+	 * @param list<string> $names Address parts.
+	 * @return list<string>
+	 */
+	public static function form_fields_are_no_address( array $names ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only the names of the fields are compared.
+		return isset( $_POST['_rd'] ) ? array_values( array_diff( $names, array_map( 'strval', array_keys( $_POST ) ) ) ) : $names;
 	}
 
 	/** Headers for every page. */
@@ -67,12 +82,21 @@ final class Safety {
 	public static function hide_users( array $routes ): array {
 		if ( ! current_user_can( 'list_users' ) ) {
 			foreach ( array_keys( $routes ) as $route ) {
-				if ( str_starts_with( $route, '/wp/v2/users' ) && '/wp/v2/users/me' !== $route ) {
+				// Also "me": there, email and password would change without the present password.
+				if ( str_starts_with( $route, '/wp/v2/users' ) ) {
 					unset( $routes[ $route ] );
 				}
 			}
 		}
 		return $routes;
+	}
+
+	/** WooCommerce's ready-made cart links try promo codes without our limit. Nobody here makes such links. */
+	public static function close_cart_links( \WP $request ): void {
+		if ( isset( $request->query_vars['checkout-link'] ) || str_starts_with( ltrim( (string) $request->request, '/' ), 'checkout-link' ) ) {
+			wp_safe_redirect( home_url( '/' ) );
+			exit;
+		}
 	}
 
 	/** Author pages would show user names. */
@@ -82,6 +106,17 @@ final class Safety {
 			wp_safe_redirect( home_url( '/' ), 301 );
 			exit;
 		}
+	}
+
+	/**
+	 * Whoever manages the restaurant gets a code by email at each sign-in, until they choose another second step.
+	 * So nobody is locked out by a setup they never finished, and no manager is protected by a password alone.
+	 *
+	 * @param mixed $providers Chosen second steps.
+	 */
+	public static function second_step( mixed $providers, int $user_id, ?bool $local = null ): mixed {
+		$user = get_userdata( $user_id );
+		return array() === $providers && ! ( $local ?? Environment::is_local() ) && $user instanceof \WP_User && $user->has_cap( Roles::MANAGE ) && is_email( $user->user_email ) ? array( 'Two_Factor_Email' ) : $providers;
 	}
 
 	/**

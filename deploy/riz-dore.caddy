@@ -6,7 +6,8 @@ riz-dore.zahidul-islam.com {
 		Strict-Transport-Security "max-age=31536000"
 	}
 	request_body {
-		max_size 9MB
+		# Photos of up to 15 MB. Keep it above post_max_size in docker/php.ini, which gives the clear message.
+		max_size 20MB
 	}
 
 	# The site limits abuse by visitor address. Only Cloudflare may tell us that address; anyone else is

@@ -37,7 +37,7 @@ final class MailAndPrivacyTest extends Kitchenware {
 		$mail = array_values( array_filter( $box->getArrayCopy(), static fn( array $mail ): bool => 'client.essai@example.com' === $mail['to'] ) )[0];
 		self::assertStringContainsString( 'Golden rice with braised chicken', $mail['message'] );
 		self::assertStringContainsString( '$19.53', $mail['message'] );
-		self::assertDoesNotMatchRegularExpression( '/Riz doré au|ramasser|Doux|commande/', $mail['message'] );
+		self::assertDoesNotMatchRegularExpression( '/Riz doré au|ramasser|Doux|commande/', wp_strip_all_tags( $mail['message'] ) );
 	}
 
 	public function test_broken_mail_service_retries_then_warns_the_kitchen(): void {
@@ -84,10 +84,13 @@ final class MailAndPrivacyTest extends Kitchenware {
 
 	public function test_a_person_can_ask_for_deletion(): void {
 		self::catch_mail();
-		$this->order();
+		$order   = $this->order();
 		$erasers = apply_filters( 'wp_privacy_personal_data_erasers', array() );
 		$answer  = $erasers['riz-dore']['callback']( 'client.essai@example.com' );
-		self::assertTrue( $answer['items_removed'] );
+		self::assertSame( array( false, true ), array( $answer['items_removed'], $answer['items_retained'] ), 'Not while the kitchen is cooking it' );
+		\RizDore\Ordering\Orders\Cancel::run( $order->get_id(), array( 'new' ), 'customer' );
+		$answer = $erasers['riz-dore']['callback']( 'client.essai@example.com' );
+		self::assertSame( array( true, false ), array( $answer['items_removed'], $answer['items_retained'] ) );
 		self::assertSame( array(), wc_get_orders( array( 'billing_email' => 'client.essai@example.com' ) ) );
 	}
 

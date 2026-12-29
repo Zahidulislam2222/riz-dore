@@ -11,18 +11,19 @@ Upload as the deploy user, then work as root: only root may use Docker and Caddy
 5. In the Stripe test account add the message address `https://riz-dore.zahidul-islam.com/?wc-api=wc_stripe`, put its secret in `shared/.env`, and run `docker compose up -d` for the release again.
 6. Copy `riz-dore-backup.service` and `riz-dore-backup.timer` to `/etc/systemd/system/`, then `systemctl enable --now riz-dore-backup.timer` and `systemctl start riz-dore-backup.service`. The health answer says `"backup": false` until the first copy exists.
 7. Point an alarm at `/wp-json/rd/v1/health`: warn when the answer is not 200 or when `"ok"` is not `true`.
-8. Sign in at `/wp-admin/` and turn on the second sign-in step. The dashboard stays closed until then.
+8. Sign in at `/compte/`. A code arrives by email at each sign-in of a manager or owner. In the panel, `Équipe`, add the restaurant's owner and staff: each gets a link to choose a password. The WordPress dashboard at `/wp-admin/` is for upkeep only.
 9. Order once with a Stripe test card, once with cash. Accept both on the kitchen screen. Read both emails.
 
 ## Every next release
 
-`build.sh` on the PC, copy, `install.sh` on the server. It saves the data, starts the new release and goes back by itself when the start fails.
+`build.sh` on the PC, copy, `install.sh` on the server. Rehearse first on the PC, with the release that runs now as the third value: `bash tests/release/rehearse.sh NEW ENV OLD`. `install.sh` saves the data, starts the new release and goes back by itself when the start fails.
 
 | Need | Command, from the folder of the running release |
 |---|---|
 | Go back one release | `bash rollback.sh` |
 | Copy of the data now | `bash backup.sh LABEL` |
 | Put a copy back | `bash restore.sh FILE --replace-data` |
+| Tell the site that a refund was already paid in Stripe or PayPal | In the panel: open the order, `Déjà remboursé autrement` |
 | Read the logs | `. ./lib.sh; site "$(current_release)" logs --tail 100 web jobs` |
 
 A restore tries the file in a spare database first, saves the present data, then replaces it. Personal data older than 30 days is deleted again before the site opens.

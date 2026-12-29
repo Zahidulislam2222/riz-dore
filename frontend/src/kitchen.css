@@ -52,5 +52,16 @@ button, input { font: inherit; }
 .ticket input { width: 100%; min-height: 3.25rem; padding: var(--space-2) var(--space-3); border: 2px solid var(--color-ink); border-radius: 0.5rem; }
 .ticket details button { min-height: 3.25rem; margin-top: var(--space-2); padding: 0 var(--space-5); border: 2px solid var(--color-ink); border-radius: 0.5rem; background: transparent; font-weight: 700; }
 
+.ticket-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.ticket-actions button, .ticket form button { min-height: 3.25rem; padding: 0 var(--space-3); border: 2px solid var(--color-ink); border-radius: 0.5rem; background: transparent; font-weight: 700; }
+.ticket select { width: 100%; min-height: 3.25rem; padding: var(--space-2); border: 2px solid var(--color-ink); border-radius: 0.5rem; background: var(--color-paper); font: inherit; }
+
+/* One ticket on paper */
+@media print {
+	body.is-printing .kitchen-top, body.is-printing .kitchen-honest, body.is-printing .kitchen-board h2, body.is-printing .ticket:not([data-printing]), body.is-printing .kitchen-empty, body.is-printing :is(button, details, .kitchen-alarm) { display: none !important; }
+	body.is-printing .kitchen-board { display: block; padding: 0; }
+	body.is-printing .ticket { border: 0; padding: 0; background: none; font-size: 1rem; }
+}
+
 @media (min-width: 48rem) { .kitchen-board { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 72rem) { .kitchen-board { grid-template-columns: 1.25fr 1.25fr 1fr 0.8fr; } }

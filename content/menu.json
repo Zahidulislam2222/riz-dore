@@ -12,36 +12,40 @@
   "allergens": {
     "milk": { "fr": "lait", "en": "milk" },
     "egg": { "fr": "œufs", "en": "eggs" },
-    "wheat": { "fr": "blé (gluten)", "en": "wheat (gluten)" },
+    "wheat": { "fr": "blé ou autre gluten", "en": "wheat or other gluten" },
     "soy": { "fr": "soja", "en": "soy" },
     "sesame": { "fr": "sésame", "en": "sesame" },
     "mustard": { "fr": "moutarde", "en": "mustard" },
     "peanut": { "fr": "arachides", "en": "peanuts" },
     "nuts": { "fr": "noix", "en": "tree nuts" },
+    "fish": { "fr": "poisson", "en": "fish" },
+    "crustaceans": { "fr": "crustacés", "en": "crustaceans" },
+    "molluscs": { "fr": "mollusques", "en": "molluscs" },
+    "sulphites": { "fr": "sulfites", "en": "sulphites" },
     "none": { "fr": "aucun allergène prioritaire dans la recette", "en": "no priority allergen in the recipe" }
   },
   "choice_groups": {
     "side": {
       "fr": "Votre accompagnement", "en": "Your side", "min": 1, "max": 1,
       "options": [
-        { "id": "plantain", "fr": "Plantains dorés", "en": "Golden plantains", "cents": 0 },
+        { "id": "plantain", "fr": "Plantains dorés", "en": "Golden plantains", "cents": 0, "allergens": ["none"] },
         { "id": "slaw", "fr": "Salade de chou", "en": "Coleslaw", "cents": 0, "allergens": ["mustard"] },
-        { "id": "fries", "fr": "Frites assaisonnées", "en": "Seasoned fries", "cents": 150 }
+        { "id": "fries", "fr": "Frites assaisonnées", "en": "Seasoned fries", "cents": 150, "allergens": ["none"] }
       ]
     },
     "spice": {
       "fr": "Niveau d’épices", "en": "Spice level", "min": 1, "max": 1,
       "options": [
-        { "id": "mild", "fr": "Doux", "en": "Mild", "cents": 0 },
-        { "id": "medium", "fr": "Moyen", "en": "Medium", "cents": 0 },
-        { "id": "hot", "fr": "Fort", "en": "Hot", "cents": 0 }
+        { "id": "mild", "fr": "Doux", "en": "Mild", "cents": 0, "allergens": ["none"] },
+        { "id": "medium", "fr": "Moyen", "en": "Medium", "cents": 0, "allergens": ["none"] },
+        { "id": "hot", "fr": "Fort", "en": "Hot", "cents": 0, "allergens": ["none"] }
       ]
     },
     "extra": {
       "fr": "Un petit plus ?", "en": "Something extra?", "min": 0, "max": 2,
       "options": [
         { "id": "sauce", "fr": "Sauce dorée à l’ail", "en": "Golden garlic sauce", "cents": 100, "allergens": ["egg"] },
-        { "id": "chicken", "fr": "Portion de poulet en plus", "en": "Extra chicken", "cents": 450 }
+        { "id": "chicken", "fr": "Portion de poulet en plus", "en": "Extra chicken", "cents": 450, "allergens": ["none"] }
       ]
     },
     "meal_1": { "fr": "Premier repas", "en": "First meal", "min": 1, "max": 1, "source": "offer_meals" },
