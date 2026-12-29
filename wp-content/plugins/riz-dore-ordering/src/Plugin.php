@@ -38,6 +38,7 @@ final class Plugin {
 		}
 		Http\Safety::register();
 		Http\Health::register();
+		Http\PageCache::register();
 		Menu\Dishes::register();
 		Choices\CartChoices::register();
 		Fulfilment\Fulfilment::register();

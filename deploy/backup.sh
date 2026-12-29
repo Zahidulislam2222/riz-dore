@@ -18,9 +18,12 @@ tar -C "$work" -czf - database.sql uploads.tar release SHA256SUMS |
 mv "$RD_BACKUPS/$name.part" "$RD_BACKUPS/$name.tar.gz.gpg"
 
 # Old copies go only after a good new one exists.
-find "$RD_BACKUPS" -maxdepth 1 -name 'riz-dore-*.tar.gz.gpg' -mtime "+$keep" -delete
+find "$RD_BACKUPS" -maxdepth 1 -name 'riz-dore-*.tar.gz.gpg' -mmin "+$((keep * 1440))" -delete
 target="$(setting BACKUP_TARGET)"
 if [ -n "$target" ]; then
+  # user@computer:/folder
   scp -q -B "$RD_BACKUPS/$name.tar.gz.gpg" "$target/" || stop "saved here, but the copy to the other place failed"
+  ssh -o BatchMode=yes "${target%%:*}" "find '${target#*:}' -maxdepth 1 -name 'riz-dore-*.tar.gz.gpg' -mmin +$((keep * 1440)) -delete" || stop "copied, but old copies in the other place were not deleted"
 fi
+site "$release" exec -T --user 33:33 web wp option update rd_backup_seen "$(date +%s)" --quiet --autoload=no
 echo "$RD_BACKUPS/$name.tar.gz.gpg"

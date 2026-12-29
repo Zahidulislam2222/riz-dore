@@ -51,7 +51,8 @@ final class Jobs {
 		self::safely( array( OrderSlots::class, 'expire' ) );
 		self::safely(
 			static function (): void {
-				foreach ( Kitchen::late() as $order_id ) {
+				Kitchen::close_old();
+				foreach ( Kitchen::late( true ) as $order_id ) {
 					Mailer::add( $order_id, 'late' );
 				}
 			}

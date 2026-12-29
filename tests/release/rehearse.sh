@@ -35,10 +35,27 @@ kept="$(order 0)"; old="$(order 40)"
 must test "$kept" -gt 0
 must test "$old" -gt "$kept"
 
+say "page cache"
+page() { site "$one" exec -T web curl -s -o /dev/null -D - -H "Host: $(setting SITE_URL | sed 's#^[a-z]*://##')" "$@" http://localhost/menu/; }
+page >/dev/null
+if ! page | grep -qi '^x-rd-page'; then echo "FAILED: the second visit was not served from the cache" >&2; exit 1; fi
+if page -H 'Cookie: woocommerce_cart_hash=1' | grep -qi '^x-rd-page'; then echo "FAILED: a visitor with a cart got a cached page" >&2; exit 1; fi
+
 say "backup"
 file="$(bash "$RD_HOME/releases/$one/backup.sh" rehearsal | tail -n 1)"
 must test -s "$file"
 if tar -tzf "$file" >/dev/null 2>&1; then echo "FAILED: the backup is readable without its key" >&2; exit 1; fi
+must test "$(wp eval 'echo time() - (int) get_option( "rd_backup_seen" ) < 300 ? 1 : 0;')" = 1
+
+say "a backup that does not load changes nothing"
+bad="$(mktemp -d "$RD_HOME/bad.XXXXXX")"
+echo "THIS IS NOT SQL;" > "$bad/database.sql"; tar -C "$bad" -cf "$bad/uploads.tar" --files-from /dev/null; echo "$one" > "$bad/release"
+(cd "$bad" && sha256sum database.sql uploads.tar release > SHA256SUMS)
+tar -C "$bad" -czf - database.sql uploads.tar release SHA256SUMS | gpg --batch --yes --quiet --symmetric --cipher-algo AES256 --pinentry-mode loopback --passphrase-fd 3 -o "$RD_HOME/bad.gpg" 3<<<"$(setting BACKUP_ENCRYPTION_KEY)"
+rm -r "$bad"
+if bash "$RD_HOME/releases/$one/restore.sh" "$RD_HOME/bad.gpg" --replace-data; then echo "FAILED: a bad backup was accepted" >&2; exit 1; fi
+must healthy
+must test "$(wp eval "echo wc_get_order( $kept ) ? 1 : 0;")" = 1
 
 say "damage: orders and pictures are gone"
 wp eval 'foreach ( wc_get_orders( array( "limit" => -1 ) ) as $order ) { $order->delete( true ); }'
@@ -49,6 +66,7 @@ say "restore"
 start="$(date +%s)"
 must bash "$RD_HOME/releases/$one/restore.sh" "$file" --replace-data
 echo "took $(( $(date +%s) - start )) seconds"
+must compgen -G "$RD_HOME/backups/riz-dore-*-before-restore.tar.gz.gpg" >/dev/null
 must healthy
 must test "$(wp eval "echo wc_get_order( $kept ) ? 1 : 0;")" = 1
 echo "the new order is back"

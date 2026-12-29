@@ -122,5 +122,5 @@ test('staff pages and files stay closed to visitors', async ({ request }) => {
 	expect(head['x-content-type-options']).toBe('nosniff');
 	expect(head['content-security-policy']).toContain("frame-ancestors 'self'");
 	expect(head['x-powered-by']).toBeUndefined();
-	expect(wp('plugin', 'list', '--field=name').split('\n').sort()).toEqual(['riz-dore-ordering', 'two-factor', 'woocommerce', 'woocommerce-gateway-stripe', 'woocommerce-paypal-payments']);
+	expect(wp('plugin', 'list', '--field=name').split('\n').sort()).toEqual(['advanced-cache.php', 'db-error.php', 'php-error.php', 'riz-dore-ordering', 'two-factor', 'woocommerce', 'woocommerce-gateway-stripe', 'woocommerce-paypal-payments']);
 });

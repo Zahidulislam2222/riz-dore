@@ -20,8 +20,11 @@ RUN set -eux; \
     unpack /tmp/languages/stripe.zip wp-content/languages/plugins; \
     rm -rf /tmp/zips /tmp/languages; \
     chown -R www-data:www-data wp-content/uploads; \
+    sed -ri 's!^(\s*CustomLog\s+\S+\s+)combined!\1rd!' /etc/apache2/sites-available/*.conf; \
+    sed -ri 's!^CustomLog.*!# replaced by the site log!' /etc/apache2/conf-available/other-vhosts-access-log.conf; \
     a2enmod headers expires >/dev/null
 COPY docker/wp-config.php ./wp-config.php
+COPY docker/page-cache.php ./wp-content/advanced-cache.php
 COPY docker/down.php ./wp-content/db-error.php
 COPY docker/down.php ./wp-content/php-error.php
 COPY docker/php.ini /usr/local/etc/php/conf.d/riz-dore.ini
@@ -32,6 +35,7 @@ ENTRYPOINT ["docker-php-entrypoint"]
 CMD ["apache2-foreground"]
 
 FROM base AS release
+RUN echo 'opcache.validate_timestamps = 0' >> /usr/local/etc/php/conf.d/riz-dore.ini
 COPY config/ /usr/src/riz-dore/config/
 COPY content/ /usr/src/riz-dore/content/
 COPY wp-content/themes/riz-dore/ wp-content/themes/riz-dore/

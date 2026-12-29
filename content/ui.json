@@ -880,12 +880,12 @@
   "en": "We do not deliver to {area}. You can pick up your order instead."
  },
  "guide.allergen_with": {
-  "fr": "Ces plats contiennent l’allergène « {allergen} » : {list}. Pour les autres plats, il n’est pas inscrit dans la recette. Confirmez toujours avec le restaurant au {phone}.",
-  "en": "These dishes list the allergen “{allergen}”: {list}. For the other dishes it is not listed in the recipe. Always confirm with the restaurant at {phone}."
+  "fr": "Ces plats contiennent l’allergène « {allergen} » : {list}. Il n’est pas inscrit dans la recette des autres plats.",
+  "en": "These dishes list the allergen “{allergen}”: {list}. It is not listed in the recipe of the other dishes."
  },
  "guide.allergen_none": {
-  "fr": "Aucun plat n’inscrit l’allergène « {allergen} ». Confirmez toujours avec le restaurant au {phone}.",
-  "en": "No dish lists the allergen “{allergen}”. Always confirm with the restaurant at {phone}."
+  "fr": "Aucun plat n’inscrit l’allergène « {allergen} » dans sa recette de base.",
+  "en": "No dish lists the allergen “{allergen}” in its basic recipe."
  },
  "guide.allergens": {
   "fr": "Les allergènes sont inscrits sur chaque plat. Pour une allergie, confirmez toujours avec le restaurant au {phone}.",
@@ -1034,5 +1034,41 @@
  "down.text": {
   "fr": "Quelque chose ne fonctionne pas de notre côté. Réessayez dans quelques minutes, ou appelez-nous au {phone}. Si vous veniez de payer, ne payez pas une deuxième fois : appelez-nous.",
   "en": "Something is not working on our side. Try again in a few minutes, or call us at {phone}. If you just paid, do not pay again: call us."
+ },
+ "error.cash_many": {
+  "fr": "Vous avez déjà plusieurs commandes à payer sur place aujourd’hui. Payez en ligne, ou appelez le {phone}.",
+  "en": "You already have several orders to pay in person today. Pay online, or call {phone}."
+ },
+ "thanks.refunded_title": {
+  "fr": "Commande remboursée",
+  "en": "Order refunded"
+ },
+ "thanks.refunded_text": {
+  "fr": "Cette commande ne sera pas préparée. Le remboursement passe par le même moyen de paiement.",
+  "en": "This order will not be prepared. The refund goes back the same way you paid."
+ },
+ "email.see_screen": {
+  "fr": "Le nom, le téléphone et l’adresse sont à l’écran de la cuisine.",
+  "en": "The name, phone and address are on the kitchen screen."
+ },
+ "email.note": {
+  "fr": "Note du client",
+  "en": "Customer’s note"
+ },
+ "kitchen.signed_out": {
+  "fr": "Votre session est terminée. Les nouvelles commandes n’arrivent pas ici. Connectez-vous de nouveau.",
+  "en": "Your session has ended. New orders are not arriving here. Sign in again."
+ },
+ "guide.allergen_options": {
+  "fr": "Ces options en contiennent aussi : {list}.",
+  "en": "These options contain it too: {list}."
+ },
+ "guide.allergen_end": {
+  "fr": "L’offre 2 repas pour 1 prix contient les allergènes des deux repas choisis. Confirmez toujours avec le restaurant au {phone}.",
+  "en": "The 2 meals for 1 price offer has the allergens of the two meals you pick. Always confirm with the restaurant at {phone}."
+ },
+ "guide.all_sold_out": {
+  "fr": "Tous les repas sont épuisés pour l’instant. Appelez le {phone} pour savoir quand ils reviennent.",
+  "en": "Every meal is sold out for now. Call {phone} to ask when they are back."
  }
 }

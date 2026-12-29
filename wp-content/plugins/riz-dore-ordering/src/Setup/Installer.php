@@ -142,14 +142,20 @@ final class Installer {
 		}
 	}
 
-	/** GST and QST for every order, both on the price before tax. */
+	/** GST and QST for every order, both on the price before tax. A changed rate in the settings is taken over. */
 	private function taxes(): void {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Setup step.
-		if ( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}woocommerce_tax_rates" ) > 0 ) {
+		$saved = $wpdb->get_results( "SELECT tax_rate_id, tax_rate, tax_rate_name FROM {$wpdb->prefix}woocommerce_tax_rates ORDER BY tax_rate_order", ARRAY_A );
+		$same  = static fn( array $a, array $b ): bool => (float) $a['tax_rate'] === (float) $b['rate'] && $a['tax_rate_name'] === $b['fr'];
+		$taxes = array_values( Config::list( 'taxes' ) );
+		if ( count( $saved ) === count( $taxes ) && array() === array_filter( $taxes, static fn( array $tax, int $number ): bool => ! $same( $saved[ $number ], $tax ), ARRAY_FILTER_USE_BOTH ) ) {
 			return;
 		}
-		foreach ( Config::list( 'taxes' ) as $number => $tax ) {
+		foreach ( $saved as $row ) {
+			\WC_Tax::_delete_tax_rate( (int) $row['tax_rate_id'] );
+		}
+		foreach ( $taxes as $number => $tax ) {
 			\WC_Tax::_insert_tax_rate(
 				array(
 					'tax_rate_country'  => 'CA',
@@ -164,7 +170,7 @@ final class Installer {
 				)
 			);
 		}
-		$this->log[] = 'Taxes created.';
+		$this->log[] = 'Taxes saved.';
 	}
 
 	/** One delivery zone; the price comes from our own method. */

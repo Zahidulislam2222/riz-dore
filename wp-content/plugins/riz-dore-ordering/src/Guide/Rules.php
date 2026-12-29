@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace RizDore\Ordering\Guide;
 
+use RizDore\Ordering\Choices\ChoiceRules;
 use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Fulfilment\Area;
 use RizDore\Ordering\Language\Text;
@@ -57,7 +58,7 @@ final class Rules {
 		$dishes = self::dishes( $text );
 		if ( array() !== $dishes ) {
 			return self::reply(
-				implode( ' ', array_map( static fn( Dish $dish ): string => Text::get( 'guide.dish', array( 'name' => $dish->name(), 'price' => Text::money( $dish->cents() ), 'text' => $dish->text(), 'allergens' => $dish->allergen_text() ) ), $dishes ) ),
+				implode( ' ', array_map( static fn( Dish $dish ): string => Text::get( 'guide.dish', array( 'name' => $dish->name(), 'price' => Text::money( $dish->cents() ), 'text' => $dish->text(), 'allergens' => $dish->allergen_text() ) ) . ( $dish->available() ? '' : ' ' . Text::get( 'dish.sold_out' ) . '.' ), $dishes ) ),
 				array_map( static fn( Dish $dish ): string => $dish->code(), $dishes )
 			);
 		}
@@ -134,32 +135,45 @@ final class Rules {
 	}
 
 	/**
-	 * Which dishes list an allergen, and which do not.
+	 * Which dishes and options list the allergens in the question, and which do not.
 	 *
 	 * @param array<string, list<string>> $words Words by allergen.
 	 * @return array{status: string, answer: string, dishes: list<string>}|null
 	 */
 	private static function allergen( string $text, array $words ): ?array {
 		// "Rice pudding" in French contains the word for milk; a dish name is not an allergy question.
-		$text = str_replace( 'riz au lait', '', $text );
-		foreach ( $words as $code => $list ) {
-			if ( ! self::matches( $text, $list ) ) {
-				continue;
-			}
-			$with = array();
+		$text  = str_replace( 'riz au lait', '', $text );
+		$codes = array_keys( array_filter( $words, static fn( array $list ): bool => self::matches( $text, $list ) ) );
+		if ( array() === $codes ) {
+			return null;
+		}
+		$parts = array();
+		foreach ( $codes as $code ) {
+			$with    = array();
+			$options = array();
 			foreach ( Dishes::all() as $dish ) {
 				if ( in_array( $code, $dish->allergens(), true ) ) {
 					$with[] = $dish->name();
 				}
+				if ( $dish->allergens_depend() ) {
+					continue;
+				}
+				foreach ( ChoiceRules::groups( $dish ) as $group ) {
+					foreach ( $group['options'] as $option ) {
+						if ( in_array( $code, $option['allergens'], true ) ) {
+							$options[] = Text::pick( $option );
+						}
+					}
+				}
 			}
-			$values = array(
-				'allergen' => Dish::allergen_names( array( $code ) ),
-				'list'     => implode( ', ', $with ),
-				'phone'    => Config::text( 'phone.display' ),
-			);
-			return self::reply( Text::get( array() === $with ? 'guide.allergen_none' : 'guide.allergen_with', $values ) );
+			$values  = array( 'allergen' => Dish::allergen_names( array( $code ) ) );
+			$parts[] = array() === $with ? Text::get( 'guide.allergen_none', $values ) : Text::get( 'guide.allergen_with', $values + array( 'list' => implode( ', ', $with ) ) );
+			if ( array() !== $options ) {
+				$parts[] = Text::get( 'guide.allergen_options', array( 'list' => implode( ', ', array_unique( $options ) ) ) );
+			}
 		}
-		return null;
+		$parts[] = Text::get( 'guide.allergen_end', array( 'phone' => Config::text( 'phone.display' ) ) );
+		return self::reply( implode( ' ', $parts ) );
 	}
 
 	/**
@@ -181,6 +195,9 @@ final class Rules {
 	/** @return array{status: string, answer: string, dishes: list<string>} */
 	private static function cheapest(): array {
 		$meals = array_values( array_filter( Dishes::all(), static fn( Dish $dish ): bool => $dish->available() && array() !== $dish->choice_ids() ) );
+		if ( array() === $meals ) {
+			return self::reply( Text::get( 'guide.all_sold_out', Facts::values() ) );
+		}
 		usort( $meals, static fn( Dish $a, Dish $b ): int => $a->cents() <=> $b->cents() );
 		return self::reply( Text::get( 'guide.cheapest', array( 'name' => $meals[0]->name(), 'price' => Text::money( $meals[0]->cents() ) ) ), array( $meals[0]->code() ) );
 	}

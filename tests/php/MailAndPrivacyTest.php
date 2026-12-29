@@ -116,4 +116,13 @@ final class MailAndPrivacyTest extends Kitchenware {
 			self::assertDoesNotMatchRegularExpression( '/\b(demo|démo|mockup|maquette|fictif|fictional|fake)\b/iu', $pair['fr'] . $pair['en'], $key );
 		}
 	}
+
+	public function test_the_restaurant_mailbox_gets_no_personal_data(): void {
+		$box = self::catch_mail();
+		$this->order();
+		Mailer::work();
+		$mail = array_values( array_filter( $box->getArrayCopy(), static fn( array $mail ): bool => 'client.essai@example.com' !== $mail['to'] ) )[0];
+		self::assertStringContainsString( 'Riz doré au poulet braisé', $mail['message'] );
+		self::assertDoesNotMatchRegularExpression( '/Alex|Essai|555-0199|client\.essai/', $mail['message'] );
+	}
 }

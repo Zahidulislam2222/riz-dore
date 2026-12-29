@@ -17,7 +17,6 @@ use RizDore\Ordering\Menu\Dish;
 use RizDore\Ordering\Menu\Dishes;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Own table, always live values.
-// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only fixed table names are inserted.
 
 /** Calls the Claude API. It has no tools, so it can change nothing. */
 final class Assistant {
@@ -153,9 +152,9 @@ final class Assistant {
 		);
 	}
 
-	/** Every price in the answer must stand in the facts. */
+	/** Every price in the answer must stand in the facts. This stops invented prices, not a real price beside the wrong dish. */
 	private static function prices_are_real( string $answer, string $facts ): bool {
-		$pattern = '/\$\s?(\d+(?:[.,]\d{2})?)|(\d+(?:[.,]\d{2})?)[\s\x{00A0}\x{202F}]?\$/u';
+		$pattern = '/\$\s?(\d+(?:[.,]\d{2})?)|(\d+(?:[.,]\d{2})?)[\s\x{00A0}\x{202F}]?(?:\$|dollars?\b|CAD\b)/iu';
 		$find    = static function ( string $text ) use ( $pattern ): array {
 			preg_match_all( $pattern, $text, $found, PREG_SET_ORDER );
 			return array_map( static fn( array $match ): float => (float) str_replace( ',', '.', '' !== $match[1] ? $match[1] : $match[2] ), $found );

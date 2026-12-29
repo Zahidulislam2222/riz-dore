@@ -154,4 +154,64 @@ final class CheckoutTest extends Kitchenware {
 		self::assertSame( 'warning', get_option( 'woocommerce_logs_level_threshold' ) );
 		self::assertSame( 7, (int) get_option( 'woocommerce_logs_retention_period_days' ) );
 	}
+
+	public function test_payment_keys_never_reach_the_database(): void {
+		global $wpdb;
+		$settings                    = (array) get_option( 'woocommerce_stripe_settings' );
+		$settings['test_secret_key'] = 'must-not-be-saved';
+		$settings['logging']         = 'yes' === ( $settings['logging'] ?? 'no' ) ? 'no' : 'yes';
+		update_option( 'woocommerce_stripe_settings', $settings );
+		$saved = (string) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name = 'woocommerce_stripe_settings'" );
+		self::assertStringContainsString( 'logging', $saved );
+		self::assertStringNotContainsString( 'must-not-be-saved', $saved );
+		self::assertStringNotContainsString( 'message-secret-for-tests', $saved );
+	}
+
+	public function test_pay_on_the_spot_is_the_first_choice(): void {
+		self::assertSame( 'cod', array_key_first( WC()->payment_gateways()->payment_gateways() ) );
+	}
+
+	/** Review of 29 December 2026: this address let an old pickup order become a delivery without its fee. */
+	public function test_an_existing_order_cannot_be_paid_past_the_rules(): void {
+		$id = $this->order()->get_id();
+		foreach ( array( '/wc/store/v1/checkout/', '/wc/store/v1/CheckOut/', '/wc/store/checkout/' ) as $path ) {
+			$answer = self::call( 'POST', $path . $id, array( 'key' => wc_get_order( $id )->get_order_key(), 'payment_method' => 'cod' ) );
+			self::assertSame( 403, $answer->get_status(), $path );
+		}
+	}
+
+	public function test_capital_letters_do_not_avoid_the_limit(): void {
+		for ( $try = 0; $try < 10; $try++ ) {
+			self::call( 'POST', '/wc/store/v1/CHECKOUT', array() );
+		}
+		self::assertSame( 429, self::call( 'POST', '/wc/store/v1/Checkout', array() )->get_status() );
+	}
+
+	public function test_one_visitor_cannot_fill_the_week_without_paying(): void {
+		global $wpdb;
+		for ( $number = 0; $number < 5; $number++ ) {
+			$this->order();
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}rd_rate WHERE bucket = %s", hash( 'sha256', 'checkout_tries|' . \RizDore\Ordering\Http\Visitor::code() ) ) );
+		}
+		$this->new_visitor();
+		self::add( 'riz-dore-poulet-braise', self::PLAIN );
+		self::choose( array( 'mode' => 'pickup', 'slot' => self::first_slot() ) );
+		$answer = self::checkout();
+		self::assertSame( 429, $answer->get_status() );
+		self::assertSame( 'rd_cash_many', $answer->get_data()['code'] );
+	}
+
+	public function test_no_device_address_is_kept_and_the_note_is_short(): void {
+		$_SERVER['HTTP_USER_AGENT'] = 'Test browser';
+		$order                      = $this->order();
+		self::assertSame( '', $order->get_customer_ip_address() );
+		self::assertSame( '', $order->get_customer_user_agent() );
+		$order->set_customer_note( str_repeat( 'é', 500 ) );
+		$order->save();
+		WC()->session->set( 'rd_fulfilment', null );
+		self::add( 'riz-dore-poulet-braise', self::PLAIN );
+		self::choose( array( 'mode' => 'pickup', 'slot' => self::first_slot() ) );
+		\RizDore\Ordering\Fulfilment\CheckoutRules::before_payment( $order );
+		self::assertSame( 200, mb_strlen( wc_get_order( $order->get_id() )->get_customer_note() ) );
+	}
 }

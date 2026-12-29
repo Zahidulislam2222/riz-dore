@@ -84,11 +84,21 @@ final class Facts {
 		return $lines;
 	}
 
+	/**
+	 * Allergens of one option, in brackets.
+	 *
+	 * @param list<string> $codes Allergen codes.
+	 */
+	private static function contains( array $codes ): string {
+		$codes = array_values( array_diff( $codes, array( 'none' ) ) );
+		return array() === $codes ? '' : ' [' . Text::get( 'dish.option_allergens', array( 'list' => Dish::allergen_names( $codes ) ) ) . ']';
+	}
+
 	/** Choice groups of a dish as one line. */
 	private static function choices( Dish $dish ): string {
 		$parts = array();
 		foreach ( \RizDore\Ordering\Choices\ChoiceRules::groups( $dish ) as $group ) {
-			$options = array_map( static fn( array $option ): string => Text::pick( $option ) . ( $option['cents'] > 0 ? ' +' . Text::money( $option['cents'] ) : '' ), $group['options'] );
+			$options = array_map( static fn( array $option ): string => Text::pick( $option ) . ( $option['cents'] > 0 ? ' +' . Text::money( $option['cents'] ) : '' ) . self::contains( $option['allergens'] ), $group['options'] );
 			$parts[] = Text::pick( $group ) . ' (' . implode( ', ', $options ) . ')';
 		}
 		return implode( '; ', $parts );

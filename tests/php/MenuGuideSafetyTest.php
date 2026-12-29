@@ -7,9 +7,11 @@ namespace RizDore\Tests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RizDore\Ordering\Config\Clock;
 use RizDore\Ordering\Config\Config;
+use RizDore\Ordering\Config\Hours;
 use RizDore\Ordering\Fulfilment\Area;
 use RizDore\Ordering\Guide\Assistant;
 use RizDore\Ordering\Guide\Facts;
+use RizDore\Ordering\Guide\Rules;
 use RizDore\Ordering\Http\RateLimit;
 use RizDore\Ordering\Http\Visitor;
 use RizDore\Ordering\Language\Text;
@@ -147,5 +149,70 @@ final class MenuGuideSafetyTest extends Kitchenware {
 
 	public function test_money_text(): void {
 		self::assertSame( "1\u{a0}234,50\u{a0}$", Text::money( 123450 ) );
+	}
+
+	public function test_a_change_by_the_owner_empties_the_page_cache(): void {
+		$file = '/tmp/rd-pages/' . hash( 'sha256', '/menu/' ) . '.json';
+		foreach (
+			array(
+				static fn() => update_option( Hours::OPTION, array( 'paused' => true ) ),
+				static fn() => update_option( Text::OPTION, array( 'home.title' => array( 'fr' => 'Autre' ) ) ),
+				static function (): void {
+					$product = Dishes::all()[0]->product;
+					$product->set_short_description( uniqid( 'text ' ) );
+					$product->save();
+				},
+			) as $number => $change
+		) {
+			wp_mkdir_p( dirname( $file ) );
+			file_put_contents( $file, '{}' );
+			$change();
+			self::assertFileDoesNotExist( $file, "Change {$number}" );
+		}
+	}
+
+	/** Every allergen of a dish and of each of its options reaches the visitor and the guide. */
+	public function test_guide_knows_the_allergens_of_options(): void {
+		$facts = Facts::text();
+		self::assertMatchesRegularExpression( '/Sauce dorée à l’ail [^\[)]*\[contient : œufs\]/u', $facts );
+		self::assertMatchesRegularExpression( '/Salade de chou \[contient : moutarde\]/u', $facts );
+		$eggs = Rules::answer( 'Quels plats contiennent des oeufs ?' )['answer'];
+		foreach ( array( 'Poulet croustillant miel et piment', 'Burger', 'Gâteau', 'Sauce dorée à l’ail', '2 repas pour 1 prix', '514 555-0142' ) as $words ) {
+			self::assertStringContainsString( $words, $eggs );
+		}
+		$two = Rules::answer( 'I am allergic to milk and sesame' )['answer'];
+		self::assertStringContainsString( 'Brochettes', $two );
+		self::assertStringContainsString( 'pois chiches', $two );
+	}
+
+	public function test_dish_text_names_every_allergen_of_the_menu_file(): void {
+		$menu = Config::file( 'content/menu.json' );
+		foreach ( $menu['dishes'] as $data ) {
+			$text = self::dish( $data['id'] )->allergen_text();
+			foreach ( array_diff( $data['allergens'], array( 'none' ) ) as $code ) {
+				self::assertStringContainsString( $menu['allergens'][ $code ]['fr'], $text, $data['id'] );
+			}
+		}
+	}
+
+	public function test_guide_survives_an_empty_menu(): void {
+		$changed = array();
+		foreach ( Dishes::all() as $dish ) {
+			if ( $dish->available() ) {
+				$dish->product->set_stock_status( 'outofstock' );
+				$dish->product->save();
+				$changed[] = $dish->id();
+			}
+		}
+		try {
+			self::assertStringContainsString( 'épuisés', Rules::answer( 'Quel est le repas le moins cher ?' )['answer'] );
+			self::assertStringContainsString( 'Épuisé', Rules::answer( 'Avez-vous le burger ?' )['answer'] );
+		} finally {
+			foreach ( $changed as $id ) {
+				$product = wc_get_product( $id );
+				$product->set_stock_status( 'instock' );
+				$product->save();
+			}
+		}
 	}
 }

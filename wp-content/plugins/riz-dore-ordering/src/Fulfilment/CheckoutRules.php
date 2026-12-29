@@ -75,7 +75,15 @@ final class CheckoutRules {
 	 * @param \WP_REST_Request $request Request.
 	 */
 	public static function limit_tries( mixed $result, \WP_REST_Server $server, \WP_REST_Request $request ): mixed {
-		if ( null === $result && 'POST' === $request->get_method() && preg_match( '#^/wc/store(/v1)?/checkout#', $request->get_route() ) && ! RateLimit::allow( 'checkout_tries', Visitor::code() ) ) {
+		// WordPress accepts any mix of capital letters in an address, so this must too.
+		if ( null !== $result || ! in_array( $request->get_method(), array( 'POST', 'PUT', 'PATCH' ), true ) || ! preg_match( '#^/wc/store(/v\d+)?/checkout(/\d+)?#i', $request->get_route(), $route ) ) {
+			return $result;
+		}
+		if ( ! empty( $route[2] ) ) {
+			// Paying an old order here would skip its delivery fee, minimum and time. Customers pay from the order page.
+			return new \WP_Error( 'rd_closed', Text::get( 'error.old_form' ), array( 'status' => 403 ) );
+		}
+		if ( ! RateLimit::allow( 'checkout_tries', Visitor::code() ) ) {
 			return new \WP_Error( 'rd_too_many_tries', Text::get( 'error.too_many_tries', array( 'phone' => Config::text( 'phone.display' ) ) ), array( 'status' => 429 ) );
 		}
 		return $result;
@@ -96,7 +104,12 @@ final class CheckoutRules {
 			throw new RouteException( 'rd_cash_limit', esc_html( Text::get( 'error.cash_limit', array( 'limit' => Text::money( Config::int( 'limits.cash_order_cents' ) ) ) ) ), 409 );
 		}
 		$visitor = Visitor::code();
-		$before  = (int) WC()->session->get( 'rd_last_order', 0 );
+		$cash    = 'cod' === $order->get_payment_method();
+		if ( $cash && RateLimit::blocked( 'cash_orders', $visitor ) ) {
+			// These orders are accepted without money, so one visitor must not fill the whole week.
+			throw new RouteException( 'rd_cash_many', esc_html( Text::get( 'error.cash_many', array( 'phone' => Config::text( 'phone.display' ) ) ) ), 429 );
+		}
+		$before = (int) WC()->session->get( 'rd_last_order', 0 );
 		if ( $before && $before !== $order->get_id() ) {
 			// The cart changed after a failed payment, so WooCommerce made a new order. Free the old place.
 			Holds::release( $before, true );
@@ -114,12 +127,19 @@ final class CheckoutRules {
 		if ( ! $reserved ) {
 			throw new RouteException( 'rd_slot_full', esc_html( Text::get( 'problem.slot_full' ) ), 409 );
 		}
+		if ( $cash ) {
+			RateLimit::allow( 'cash_orders', $visitor );
+		}
 		WC()->session->set( 'rd_last_order', $order->get_id() );
 
 		$chosen = Slots::find( $slot );
 		$order->update_meta_data( '_rd_language', Language::current() );
 		$order->update_meta_data( '_rd_mode', Selection::mode() );
 		$order->update_meta_data( '_rd_slot_at', $chosen ? $chosen['at']->format( 'Y-m-d H:i:s' ) : '' );
+		$order->set_customer_note( mb_substr( $order->get_customer_note(), 0, Config::int( 'limits.note_characters' ) ) );
+		// We promise not to keep the address of the device.
+		$order->set_customer_ip_address( '' );
+		$order->set_customer_user_agent( '' );
 		$order->save();
 	}
 

@@ -12,6 +12,7 @@ namespace RizDore\Ordering\Kitchen;
 use RizDore\Ordering\Choices\CartChoices;
 use RizDore\Ordering\Config\Clock;
 use RizDore\Ordering\Config\Config;
+use RizDore\Ordering\Config\Hours;
 use RizDore\Ordering\Language\Text;
 use RizDore\Ordering\Mail\Mailer;
 use RizDore\Ordering\Menu\Dish;
@@ -19,7 +20,6 @@ use RizDore\Ordering\Slots\Holds;
 use RizDore\Ordering\Slots\Slots;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Own tables, always live values.
-// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only fixed table names are inserted.
 
 /** The only writer of the kitchen tables. */
 final class Kitchen {
@@ -99,10 +99,10 @@ final class Kitchen {
 		return $wpdb->prefix . $name;
 	}
 
-	/** A confirmed order reaches the kitchen, once. */
+	/** A confirmed order reaches the kitchen, once. A cancelled order that is opened again starts from the beginning. */
 	public static function arrive( int $order_id ): void {
 		global $wpdb;
-		$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO %i (order_id, state, arrived_at, updated_at) VALUES (%d, 'new', %s, %s)", self::table(), $order_id, Clock::sql(), Clock::sql() ) );
+		$wpdb->query( $wpdb->prepare( "INSERT INTO %i (order_id, state, arrived_at, updated_at) VALUES (%d, 'new', %s, %s) ON DUPLICATE KEY UPDATE arrived_at = IF(state = 'cancelled', VALUES(arrived_at), arrived_at), updated_at = IF(state = 'cancelled', VALUES(updated_at), updated_at), state = IF(state = 'cancelled', 'new', state)", self::table(), $order_id, Clock::sql(), Clock::sql() ) );
 	}
 
 	/** The order was cancelled or refunded. */
@@ -149,15 +149,43 @@ final class Kitchen {
 	}
 
 	/**
-	 * Orders waiting too long for a first answer.
+	 * Orders waiting too long for a first answer. Only minutes with an open kitchen count.
 	 *
+	 * @param bool $not_warned Leave out orders for which the warning email exists.
 	 * @return list<int>
 	 */
-	public static function late(): array {
+	public static function late( bool $not_warned = false ): array {
 		global $wpdb;
-		return array_map(
-			'intval',
-			$wpdb->get_col( $wpdb->prepare( "SELECT order_id FROM %i WHERE state = 'new' AND arrived_at < %s LIMIT 50", self::table(), Clock::sql( -MINUTE_IN_SECONDS * Config::int( 'kitchen.late_accept_minutes' ) ) ) )
+		$patience = MINUTE_IN_SECONDS * Config::int( 'kitchen.late_accept_minutes' );
+		if ( ! Hours::is_open() || ! Hours::is_open( Clock::now()->modify( "-{$patience} seconds" ) ) ) {
+			return array();
+		}
+		$orders = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT k.order_id FROM %i k LEFT JOIN %i m ON m.order_id = k.order_id AND m.type = 'late'
+				WHERE k.state = 'new' AND k.arrived_at < %s AND (%d = 0 OR m.order_id IS NULL) ORDER BY k.arrived_at LIMIT 50",
+				self::table(),
+				self::table( 'rd_email_job' ),
+				Clock::sql( -$patience ),
+				$not_warned ? 1 : 0
+			)
+		);
+		return array_map( 'intval', $orders );
+	}
+
+	/** Take orders off the screen when their time passed long ago and nobody touched them. */
+	public static function close_old(): void {
+		global $wpdb;
+		$wpdb->query(
+			$wpdb->prepare(
+				"UPDATE %i k JOIN %i h ON h.order_id = k.order_id JOIN %i s ON s.id = h.slot_id
+				SET k.state = 'completed', k.updated_at = s.starts_at
+				WHERE k.state IN ('new','accepted','ready') AND s.starts_at < %s",
+				self::table(),
+				self::table( 'rd_slot_hold' ),
+				Slots::table(),
+				Clock::sql( -HOUR_IN_SECONDS * Config::int( 'kitchen.close_after_hours' ) )
+			)
 		);
 	}
 
@@ -169,7 +197,15 @@ final class Kitchen {
 	public static function board(): array {
 		global $wpdb;
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT * FROM %i WHERE state IN ('new','accepted','ready') OR (state IN ('completed','cancelled') AND updated_at > %s) ORDER BY arrived_at LIMIT 200", self::table(), Clock::sql( -30 * MINUTE_IN_SECONDS ) )
+			$wpdb->prepare(
+				"SELECT k.* FROM %i k LEFT JOIN %i h ON h.order_id = k.order_id LEFT JOIN %i s ON s.id = h.slot_id
+				WHERE k.state IN ('new','accepted','ready') OR (k.state IN ('completed','cancelled') AND k.updated_at > %s)
+				ORDER BY s.starts_at, k.order_id LIMIT 200",
+				self::table(),
+				self::table( 'rd_slot_hold' ),
+				Slots::table(),
+				Clock::sql( -30 * MINUTE_IN_SECONDS )
+			)
 		);
 		$list = array();
 		foreach ( (array) $rows as $row ) {

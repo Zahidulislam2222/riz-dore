@@ -30,10 +30,16 @@ x-app-environment: &app-environment
   PERSONAL_DATA_DAYS:
   BACKUP_KEEP_DAYS:
   JOBS_INTERVAL_SECONDS:
+  PAGE_CACHE_SECONDS:
   GUIDE_AI:
   ANTHROPIC_API_KEY:
 
+x-logs: &logs
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
 x-app: &app
+  logging: *logs
   image: riz-dore:${RELEASE:?}
   pull_policy: never
   environment: *app-environment
@@ -46,6 +52,7 @@ x-app: &app
 services:
   db:
     image: ${MARIADB_IMAGE:?}
+    logging: *logs
     environment:
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
       DB_NAME:

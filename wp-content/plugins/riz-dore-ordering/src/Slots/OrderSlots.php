@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace RizDore\Ordering\Slots;
 
+use RizDore\Ordering\Config\Config;
+
 /** Confirms and releases places when an order changes. */
 final class OrderSlots {
 
@@ -46,16 +48,24 @@ final class OrderSlots {
 		}
 	}
 
-	/** Cancel unpaid orders whose place ran out. */
+	/**
+	 * Free the places of unpaid orders. The order itself stays open for a day: a slow bank can still
+	 * confirm the payment, and then the order takes a place again or the restaurant calls the customer.
+	 */
 	public static function expire(): void {
 		foreach ( Holds::expired() as $order_id ) {
-			if ( ! Holds::release( $order_id, true ) ) {
-				continue;
-			}
-			$order = wc_get_order( $order_id );
-			if ( $order instanceof \WC_Order && $order->has_status( array( 'pending', 'failed', 'checkout-draft' ) ) ) {
-				$order->update_status( 'cancelled', 'Unpaid: the reserved time ran out.' );
-			}
+			Holds::release( $order_id, true );
+		}
+		$orders = wc_get_orders(
+			array(
+				'limit'        => 50,
+				'type'         => 'shop_order',
+				'status'       => array( 'pending', 'failed' ),
+				'date_created' => '<' . ( time() - HOUR_IN_SECONDS * Config::int( 'slots.cancel_unpaid_hours' ) ),
+			)
+		);
+		foreach ( is_array( $orders ) ? $orders : array() as $order ) {
+			$order->update_status( 'cancelled', 'Unpaid after a day.' );
 		}
 	}
 }

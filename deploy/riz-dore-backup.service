@@ -1,0 +1,9 @@
+# Goes to /etc/systemd/system/. Runs the backup of the present release.
+[Unit]
+Description=Riz Dore backup
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -c 'exec bash "/srv/apps/riz-dore/releases/$(cat /srv/apps/riz-dore/current)/backup.sh" nightly'

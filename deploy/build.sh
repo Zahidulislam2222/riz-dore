@@ -9,7 +9,7 @@ out=".local/releases/$release"
 (cd frontend && npm ci --silent && npm run -s build)
 docker build -q --target release -f docker/Dockerfile -t "riz-dore:$release" .
 mkdir -p "$out"
-cp deploy/{compose.live.yaml,lib.sh,install.sh,rollback.sh,backup.sh,restore.sh,riz-dore.caddy} docker/init-db.sh "$out/"
+cp deploy/{compose.live.yaml,lib.sh,install.sh,rollback.sh,backup.sh,restore.sh,riz-dore.caddy,riz-dore-backup.service,riz-dore-backup.timer} docker/init-db.sh "$out/"
 docker save "riz-dore:$release" | gzip -6 > "$out/image.tar.gz"
 (cd "$out" && sums="$(sha256sum -- *)" && echo "$sums" > SHA256SUMS)
 echo "$out"

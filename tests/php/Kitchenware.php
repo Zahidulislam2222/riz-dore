@@ -7,6 +7,7 @@ namespace RizDore\Tests;
 use PHPUnit\Framework\TestCase;
 use RizDore\Ordering\Config\Clock;
 use RizDore\Ordering\Config\Hours;
+use RizDore\Ordering\Language\Text;
 use RizDore\Ordering\Menu\Dish;
 use RizDore\Ordering\Menu\Dishes;
 use RizDore\Ordering\Slots\Slots;
@@ -26,6 +27,7 @@ abstract class Kitchenware extends TestCase {
 			$wpdb->query( "DELETE FROM {$wpdb->prefix}{$table}" );
 		}
 		delete_option( Hours::OPTION );
+		delete_option( Text::OPTION );
 		Clock::fix( self::NOON );
 		Slots::create_missing();
 		wp_set_current_user( 0 );

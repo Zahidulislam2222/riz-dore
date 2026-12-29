@@ -16,5 +16,24 @@ riz-dore.zahidul-islam.com {
 	request_header @cloudflare X-RD-Client-IP {http.request.header.CF-Connecting-IP}
 
 	reverse_proxy 127.0.0.1:18138
-	log
+
+	# Shortened visitor addresses, no headers, no order keys, seven days. The privacy page says so.
+	log {
+		output file /var/log/caddy/riz-dore.log {
+			roll_size 10MiB
+			roll_interval 24h
+			roll_keep 6
+			roll_keep_for 144h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip ip_mask 16 32
+				request>client_ip ip_mask 16 32
+				request>headers delete
+				resp_headers delete
+				request>uri regexp \?.* ""
+			}
+		}
+	}
 }

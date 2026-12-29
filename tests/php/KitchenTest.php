@@ -92,4 +92,51 @@ final class KitchenTest extends Kitchenware {
 		self::assertSame( 3, count( $box ), 'Confirmation, restaurant and late alarm, once each' );
 		self::assertSame( 0, Mailer::work() );
 	}
+
+	public function test_no_alarm_while_the_kitchen_is_closed(): void {
+		Clock::fix( '2026-12-29 08:00:00' );
+		$this->order();
+		Clock::fix( '2026-12-29 08:30:00' );
+		self::assertSame( array(), Kitchen::late() );
+		Clock::fix( '2026-12-29 16:03:00' );
+		self::assertSame( array(), Kitchen::late(), 'Open for three minutes only' );
+		Clock::fix( '2026-12-29 16:06:00' );
+		self::assertCount( 1, Kitchen::late() );
+	}
+
+	public function test_old_unanswered_orders_do_not_hide_a_new_one(): void {
+		global $wpdb;
+		$slot = self::first_slot();
+		for ( $id = 900001; $id <= 900060; $id++ ) {
+			$wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->prefix}rd_kitchen (order_id, state, arrived_at, updated_at) VALUES (%d, 'new', '2026-12-29 16:10:00', '2026-12-29 16:10:00')", $id ) );
+			$wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->prefix}rd_email_job (order_id, type, language, state, next_try_at, created_at) VALUES (%d, 'late', 'fr', 'sent', '2026-12-29 16:20:00', '2026-12-29 16:20:00')", $id ) );
+		}
+		$order = $this->order( $slot );
+		Clock::fix( '2026-12-29 17:06:00' );
+		self::assertSame( array( $order->get_id() ), Kitchen::late( true ) );
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}rd_kitchen WHERE order_id > 900000" );
+	}
+
+	public function test_forgotten_orders_leave_the_screen(): void {
+		$this->order();
+		Clock::fix( '2026-12-29 22:00:00' );
+		Kitchen::close_old();
+		self::assertCount( 1, Kitchen::board() );
+		Clock::fix( '2026-12-30 04:00:00' );
+		Kitchen::close_old();
+		self::assertSame( array(), Kitchen::board() );
+	}
+
+	public function test_a_cancelled_order_that_is_opened_again_comes_back(): void {
+		$box   = self::catch_mail();
+		$order = $this->order();
+		Mailer::work();
+		$order->update_status( 'cancelled' );
+		Mailer::work();
+		self::assertSame( 'cancelled', Kitchen::board()[0]['state'] );
+		wc_get_order( $order->get_id() )->update_status( 'processing' );
+		Mailer::work();
+		self::assertSame( 'new', Kitchen::board()[0]['state'] );
+		self::assertCount( 5, $box, 'Two emails, the cancellation, then two emails again' );
+	}
 }

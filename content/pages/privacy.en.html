@@ -1,13 +1,15 @@
 <p>Riz Doré is an independent project. Payments are tests and nothing is delivered. You may enter an invented name.</p>
 <h2>What we collect</h2>
-<p>For an order: your first name, last name, phone, email, your address if you ask for delivery, the dishes, the time and your notes. Your IP address is used to limit abuse; it is turned into a code and that code is deleted.</p>
+<p>For an order: your first name, last name, phone, email, your address if you ask for delivery, the dishes, the time and your notes. Your IP address is used to limit abuse: it is turned into a code, and that code is deleted. The server log keeps a shortened IP address for 7 days.</p>
 <h2>Why</h2>
 <p>To show the order to the kitchen, send you a confirmation and reach you if there is a problem. There is no advertising, no audience tracking and no newsletter.</p>
 <h2>How long</h2>
-<p>Order data is deleted after {days} days. Backup copies are kept for {backup_days} more days and are then deleted too.</p>
+<p>Order data is deleted after {days} days. Backup copies are kept for {backup_days} more days and are then deleted too. The confirmation email you receive stays in your mailbox.</p>
 <h2>Who else sees it</h2>
 <ul>
 <li>Stripe, when you choose to pay by card. Your card number goes straight to Stripe and never passes through this site.</li>
+<li>PayPal, if that way to pay is offered and you choose it.</li>
+<li>Our mail server, which sends your confirmation. The email the restaurant gets has the dishes and your note, but not your name, phone or address.</li>
 <li>Anthropic, when you ask the menu guide a question. The text of your question is sent to them in the United States. Anthropic may keep it for 30 days. We do not keep it.</li>
 <li>OpenStreetMap, only if you show the map.</li>
 <li>Cloudflare, which protects the site and sees your IP address.</li>

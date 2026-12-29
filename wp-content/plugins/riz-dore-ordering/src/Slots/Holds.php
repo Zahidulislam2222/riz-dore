@@ -13,7 +13,6 @@ use RizDore\Ordering\Config\Clock;
 use RizDore\Ordering\Config\Config;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Own tables, always live values.
-// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only fixed table names are inserted.
 
 /** The only writer of the hold table and of the reserved count. */
 final class Holds {

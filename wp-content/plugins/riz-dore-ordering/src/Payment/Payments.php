@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace RizDore\Ordering\Payment;
 
+use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Config\Environment;
 use RizDore\Ordering\Fulfilment\Selection;
 use RizDore\Ordering\Language\Text;
@@ -18,6 +19,8 @@ final class Payments {
 
 	/** Connect to the payment add-ons. The Stripe settings are connected earlier, in Plugin::boot(). */
 	public static function register(): void {
+		add_filter( 'pre_update_option_woocommerce_stripe_settings', array( self::class, 'without_keys' ) );
+		add_filter( 'pre_option_woocommerce_gateway_order', static fn(): array => array_flip( Config::list( 'payments' ) ) );
 		add_filter( 'option_woocommerce_cod_settings', array( self::class, 'cash' ) );
 		add_filter( 'woocommerce_available_payment_gateways', array( self::class, 'only_ready' ) );
 		add_filter( 'woocommerce_cod_process_payment_order_status', static fn(): string => 'processing' );
@@ -45,6 +48,16 @@ final class Payments {
 		$settings['test_webhook_secret']  = Environment::get( 'STRIPE_WEBHOOK_SECRET' );
 		$settings['publishable_key']      = '';
 		$settings['secret_key']           = '';
+		return $settings;
+	}
+
+	/** The add-on saves its settings again after updates. Keys stay out of the database and its backups. */
+	public static function without_keys( mixed $settings ): mixed {
+		if ( is_array( $settings ) ) {
+			foreach ( array( 'test_publishable_key', 'test_secret_key', 'test_webhook_secret', 'publishable_key', 'secret_key', 'webhook_secret' ) as $name ) {
+				$settings[ $name ] = '';
+			}
+		}
 		return $settings;
 	}
 

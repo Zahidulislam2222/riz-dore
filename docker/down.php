@@ -3,6 +3,10 @@
  * Shown when the database is away or a page breaks. It uses no WordPress function, because WordPress may not run.
  */
 
+// On the command line the real message matters, not a page.
+if ( 'cli' === PHP_SAPI ) {
+	return;
+}
 $rd_english = 1 === preg_match( '#^/en(/|$)#', (string) ( $_SERVER['REQUEST_URI'] ?? '' ) );
 $rd_words   = json_decode( (string) @file_get_contents( '/usr/src/riz-dore/content/ui.json' ), true );
 $rd_place   = json_decode( (string) @file_get_contents( '/usr/src/riz-dore/config/restaurant.json' ), true );
