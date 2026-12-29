@@ -1,0 +1,120 @@
+# The live site. One release is one image: riz-dore:<release>. No source folder is mounted.
+name: ${COMPOSE_NAME:-riz-dore}
+
+x-app-environment: &app-environment
+  SITE_URL:
+  SITE_ENV: production
+  DB_NAME:
+  DB_USER:
+  DB_PASSWORD:
+  WORDPRESS_AUTH_KEY:
+  WORDPRESS_SECURE_AUTH_KEY:
+  WORDPRESS_LOGGED_IN_KEY:
+  WORDPRESS_NONCE_KEY:
+  WORDPRESS_AUTH_SALT:
+  WORDPRESS_SECURE_AUTH_SALT:
+  WORDPRESS_LOGGED_IN_SALT:
+  WORDPRESS_NONCE_SALT:
+  STRIPE_PUBLISHABLE_KEY:
+  STRIPE_SECRET_KEY:
+  STRIPE_WEBHOOK_SECRET:
+  PAYPAL_MODE:
+  PAYPAL_CLIENT_ID:
+  PAYPAL_CLIENT_SECRET:
+  SMTP_HOST:
+  SMTP_PORT:
+  SMTP_USER:
+  SMTP_PASSWORD:
+  MAIL_FROM:
+  RESTAURANT_EMAIL:
+  PERSONAL_DATA_DAYS:
+  BACKUP_KEEP_DAYS:
+  JOBS_INTERVAL_SECONDS:
+  GUIDE_AI:
+  ANTHROPIC_API_KEY:
+
+x-app: &app
+  image: riz-dore:${RELEASE:?}
+  pull_policy: never
+  environment: *app-environment
+  volumes: ["uploads:/usr/src/wordpress/wp-content/uploads"]
+  networks: [inside, outside]
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 200
+
+services:
+  db:
+    image: ${MARIADB_IMAGE:?}
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+      DB_NAME:
+      DB_USER:
+      DB_PASSWORD:
+      DB_MIGRATION_USER:
+      DB_MIGRATION_PASSWORD:
+      SITE_ENV: production
+    command: --innodb-buffer-pool-size=256M --max-connections=60 --transaction-isolation=READ-COMMITTED
+    volumes:
+      - db:/var/lib/mysql
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-users.sh:ro
+    networks: [inside]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+      start_period: 60s
+
+  setup:
+    <<: *app
+    command: setup.sh
+    environment:
+      <<: *app-environment
+      RD_DB_ROLE: migration
+      DB_MIGRATION_USER:
+      DB_MIGRATION_PASSWORD:
+      ADMIN_USER:
+      ADMIN_EMAIL:
+      ADMIN_PASSWORD:
+      KITCHEN_USER:
+      KITCHEN_PASSWORD:
+    user: "33:33"
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 512m
+
+  web:
+    <<: *app
+    ports: ["127.0.0.1:${PORT:?}:80"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    mem_limit: 1g
+    cpus: 2
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/wp-json/rd/v1/health"]
+      interval: 15s
+      timeout: 8s
+      retries: 12
+
+  jobs:
+    <<: *app
+    command: jobs.sh
+    user: "33:33"
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    mem_limit: 384m
+
+networks:
+  inside:
+    internal: true
+    ipam: { config: [{ subnet: "${NETWORK_INSIDE:?}" }] }
+  outside:
+    ipam: { config: [{ subnet: "${NETWORK_OUTSIDE:?}" }] }
+
+volumes:
+  db: {}
+  uploads: {}
