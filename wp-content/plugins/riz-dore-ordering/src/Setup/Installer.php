@@ -196,21 +196,26 @@ final class Installer {
 		foreach ( Config::file( 'content/pages.json' ) as $name => $page ) {
 			$id     = (int) ( $ids[ $name ] ?? 0 );
 			$exists = $id > 0 && 'page' === get_post_type( $id );
-			if ( $exists && ! $this->refresh ) {
+			$file   = 'content/pages/' . $name;
+			$texts  = array( self::words( $file . '.fr.html' ), self::words( $file . '.en.html' ) );
+			$seed   = hash( 'sha256', implode( '|', $texts ) );
+			// New files replace an old page, except when the owner changed the page.
+			$own = $exists && self::seed( $id ) !== get_post_meta( $id, '_rd_seed', true );
+			if ( $exists && ! $this->refresh && ( $own || self::seed( $id ) === $seed ) ) {
 				continue;
 			}
-			$file         = 'content/pages/' . $name;
 			$post         = array(
 				'ID'             => $exists ? $id : 0,
 				'post_type'      => 'page',
 				'post_status'    => 'publish',
 				'post_title'     => $page['fr'],
 				'post_name'      => '' === $page['slug_fr'] ? 'accueil' : $page['slug_fr'],
-				'post_content'   => self::words( $file . '.fr.html' ),
+				'post_content'   => $texts[0],
 				'comment_status' => 'closed',
 				'meta_input'     => array(
 					'_rd_name_en'    => $page['en'],
-					'_rd_content_en' => self::words( $file . '.en.html' ),
+					'_rd_content_en' => $texts[1],
+					'_rd_seed'       => $seed,
 				),
 			);
 			$ids[ $name ] = (int) wp_insert_post( wp_slash( $post ) );
@@ -230,6 +235,11 @@ final class Installer {
 				wp_delete_post( $old->ID, true );
 			}
 		}
+	}
+
+	/** Code of the texts a page has now. */
+	private static function seed( int $page_id ): string {
+		return hash( 'sha256', get_post_field( 'post_content', $page_id, 'raw' ) . '|' . get_post_meta( $page_id, '_rd_content_en', true ) );
 	}
 
 	/** Text file of a page, empty when it has none. */

@@ -136,7 +136,7 @@ final class SlotsTest extends Kitchenware {
 
 	public function test_payment_after_the_time_ran_out_is_honoured(): void {
 		global $wpdb;
-		$slot   = self::first_slot();
+		$slot   = Slots::open( 'pickup' )[10]['id'];
 		$orders = array( wc_create_order( array( 'status' => 'pending' ) ), wc_create_order( array( 'status' => 'pending' ) ) );
 		foreach ( $orders as $order ) {
 			Holds::reserve( $order->get_id(), $slot );

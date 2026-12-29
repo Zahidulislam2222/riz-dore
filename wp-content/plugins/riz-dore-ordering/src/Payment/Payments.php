@@ -11,6 +11,7 @@ namespace RizDore\Ordering\Payment;
 
 use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Config\Environment;
+use RizDore\Ordering\Fulfilment\CheckoutRules;
 use RizDore\Ordering\Fulfilment\Selection;
 use RizDore\Ordering\Language\Text;
 
@@ -64,11 +65,20 @@ final class Payments {
 	/** One cash method with the right name for pickup or delivery. */
 	public static function cash( mixed $settings ): mixed {
 		if ( is_array( $settings ) && ! ( is_admin() && ! wp_doing_ajax() ) ) {
+			$again                   = self::order_to_pay();
 			$mode                    = did_action( 'woocommerce_init' ) && WC()->session ? Selection::mode() : 'pickup';
+			$mode                    = null !== $again && 'delivery' === $again->get_meta( '_rd_mode' ) ? 'delivery' : ( null !== $again ? 'pickup' : $mode );
 			$settings['title']       = Text::get( "pay.{$mode}_title" );
 			$settings['description'] = Text::get( "pay.{$mode}_text" );
 		}
 		return $settings;
+	}
+
+	/** The order on the page where an existing order is paid. */
+	private static function order_to_pay(): ?\WC_Order {
+		$id    = ( $GLOBALS['wp_query'] ?? null ) instanceof \WP_Query ? absint( get_query_var( 'order-pay' ) ) : 0;
+		$order = $id > 0 ? wc_get_order( $id ) : null;
+		return $order instanceof \WC_Order ? $order : null;
 	}
 
 	/**
@@ -78,6 +88,10 @@ final class Payments {
 	 * @return array<string, \WC_Payment_Gateway>
 	 */
 	public static function only_ready( array $gateways ): array {
+		$again = self::order_to_pay();
+		if ( null !== $again && ! CheckoutRules::cash_allowed( $again ) ) {
+			unset( $gateways['cod'] );
+		}
 		foreach ( array_keys( $gateways ) as $id ) {
 			$paypal = str_starts_with( $id, 'ppcp' );
 			$stripe = str_starts_with( $id, 'stripe' );

@@ -484,8 +484,8 @@
   "en": "Cash is limited to {limit}. Choose an online payment."
  },
  "error.old_form": {
-  "fr": "Passez par la page « Votre commande ».",
-  "en": "Please use the “Your order” page."
+  "fr": "Cette commande ne peut pas être payée ici. Passez par la page « Votre commande ».",
+  "en": "This order cannot be paid here. Please use the “Your order” page."
  },
  "error.sign_in": {
   "fr": "Ce nom ou ce mot de passe n’est pas bon.",
@@ -572,8 +572,8 @@
   "en": "We are waiting for the payment service. Reload this page to see the result."
  },
  "thanks.call": {
-  "fr": "Cette heure s’est remplie avant l’arrivée du paiement. Le restaurant vous appellera.",
-  "en": "That time filled up before the payment arrived. The restaurant will call you."
+  "fr": "Cette heure n’était plus libre quand le paiement est arrivé. Le restaurant vous appellera.",
+  "en": "That time was no longer free when the payment arrived. The restaurant will call you."
  },
  "order.detail": {
   "fr": "{label} : {value}",
@@ -648,8 +648,8 @@
   "en": "Paid online"
  },
  "kitchen.needs_call": {
-  "fr": "Heure pleine : appelez le client",
-  "en": "Slot full: call the customer"
+  "fr": "Heure à revoir : appelez le client",
+  "en": "Time to be agreed: call the customer"
  },
  "kitchen.email_failed": {
   "fr": "Courriel de confirmation non envoyé",
@@ -1070,5 +1070,13 @@
  "guide.all_sold_out": {
   "fr": "Tous les repas sont épuisés pour l’instant. Appelez le {phone} pour savoir quand ils reviennent.",
   "en": "Every meal is sold out for now. Call {phone} to ask when they are back."
+ },
+ "error.note_long": {
+  "fr": "La note est trop longue : {max} caractères au plus. Pour une allergie, appelez-nous.",
+  "en": "The note is too long: {max} characters at most. For an allergy, call us."
+ },
+ "kitchen.closed_note": {
+  "fr": "Retirée de l’écran de la cuisine : personne ne l’a terminée des heures après son heure.",
+  "en": "Taken off the kitchen screen: nobody finished it hours after its time."
  }
 }

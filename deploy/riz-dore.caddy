@@ -17,7 +17,8 @@ riz-dore.zahidul-islam.com {
 
 	reverse_proxy 127.0.0.1:18138
 
-	# Shortened visitor addresses, no headers, no order keys, seven days. The privacy page says so.
+	# Shortened visitor addresses, no headers, no order keys, seven days (one open file and six closed ones).
+	# The privacy page says so: keep it equal to privacy.log_days in config/restaurant.json.
 	log {
 		output file /var/log/caddy/riz-dore.log {
 			roll_size 10MiB

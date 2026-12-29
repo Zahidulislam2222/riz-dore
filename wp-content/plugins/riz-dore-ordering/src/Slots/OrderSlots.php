@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace RizDore\Ordering\Slots;
 
 use RizDore\Ordering\Config\Config;
+use RizDore\Ordering\Fulfilment\CheckoutRules;
 
 /** Confirms and releases places when an order changes. */
 final class OrderSlots {
@@ -24,7 +25,10 @@ final class OrderSlots {
 
 	/** Paid, or a pay-later order that was accepted. */
 	public static function confirm( int $order_id ): void {
-		$state = Holds::confirm( $order_id );
+		$order = wc_get_order( $order_id );
+		// The customer changed the order between our check and the payment: a person must look at it.
+		$changed = $order instanceof \WC_Order && '' !== (string) $order->get_meta( CheckoutRules::ACCEPTED ) && ! CheckoutRules::accepted( $order );
+		$state   = Holds::confirm( $order_id, $changed );
 		if ( null !== $state ) {
 			/**
 			 * An order is final for the first time: the kitchen and the emails start here.

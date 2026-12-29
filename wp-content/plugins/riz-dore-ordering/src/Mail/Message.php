@@ -14,6 +14,7 @@ use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Language\Language;
 use RizDore\Ordering\Language\Text;
 use RizDore\Ordering\Menu\Dish;
+use RizDore\Ordering\Slots\Holds;
 use RizDore\Ordering\Slots\Slots;
 
 /** Builds the HTML of an email. It is a confirmation, never an invoice. */
@@ -29,6 +30,7 @@ final class Message {
 			'type'     => $type,
 			'title'    => Text::get( "email.{$type}_title", array( 'number' => $order->get_order_number() ) ),
 			'intro'    => Text::get( "email.{$type}_intro", array( 'name' => $order->get_billing_first_name() ) ),
+			'call'     => Holds::NEEDS_CALL === ( Holds::find( $order->get_id() )['state'] ?? '' ) ? Text::get( $staff ? 'kitchen.needs_call' : 'thanks.call' ) : '',
 			'when'     => '' === $slot ? '' : Text::moment( Slots::utc( $slot ) ),
 			'mode'     => Text::get( 'mode.' . $mode ),
 			// The restaurant's mailbox is outside our deletion job, so it gets the dishes but no name, phone or address.

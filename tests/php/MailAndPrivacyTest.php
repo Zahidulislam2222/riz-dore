@@ -125,4 +125,23 @@ final class MailAndPrivacyTest extends Kitchenware {
 		self::assertStringContainsString( 'Riz doré au poulet braisé', $mail['message'] );
 		self::assertDoesNotMatchRegularExpression( '/Alex|Essai|555-0199|client\.essai/', $mail['message'] );
 	}
+
+	/** New texts reach an installed site, but never over the owner's own words. */
+	public function test_new_page_texts_reach_an_installed_site(): void {
+		$id   = (int) get_option( 'rd_pages' )['privacy'];
+		$real = trim( (string) file_get_contents( constant( 'RD_DATA_DIR' ) . '/content/pages/privacy.fr.html' ) );
+		$set  = static function ( string $text, bool $known ) use ( $id ): void {
+			wp_update_post( array( 'ID' => $id, 'post_content' => $text ) );
+			if ( $known ) {
+				update_post_meta( $id, '_rd_seed', hash( 'sha256', get_post_field( 'post_content', $id, 'raw' ) . '|' . get_post_meta( $id, '_rd_content_en', true ) ) );
+			}
+		};
+		$set( '<p>Ancien texte</p>', true );
+		( new \RizDore\Ordering\Setup\Installer() )->run();
+		self::assertSame( $real, get_post_field( 'post_content', $id, 'raw' ) );
+		$set( '<p>Mots de la patronne</p>', false );
+		( new \RizDore\Ordering\Setup\Installer() )->run();
+		self::assertSame( '<p>Mots de la patronne</p>', get_post_field( 'post_content', $id, 'raw' ) );
+		$set( $real, true );
+	}
 }

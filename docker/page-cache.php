@@ -24,7 +24,7 @@
 		}
 	}
 
-	$file = '/tmp/rd-pages/' . hash( 'sha256', $path ) . '.json';
+	$file = RD_PAGE_CACHE_DIR . '/' . hash( 'sha256', $path ) . '.json';
 	$age  = is_file( $file ) ? time() - (int) filemtime( $file ) : PHP_INT_MAX;
 	if ( $age >= $seconds && $age < 10 * $seconds ) {
 		// This visitor renews the page. The others get the present one meanwhile.

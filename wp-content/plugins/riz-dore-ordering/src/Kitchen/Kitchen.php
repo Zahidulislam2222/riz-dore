@@ -122,6 +122,17 @@ final class Kitchen {
 		if ( 1 !== $changed ) {
 			return false;
 		}
+		self::log( $order_id, $from, $to, $user_id );
+		$order = wc_get_order( $order_id );
+		if ( $order instanceof \WC_Order ) {
+			$order->update_status( $status );
+		}
+		return true;
+	}
+
+	/** Remember who moved an order. User 0 is the site itself. */
+	private static function log( int $order_id, string $from, string $to, int $user_id ): void {
+		global $wpdb;
 		$wpdb->insert(
 			self::table( 'rd_kitchen_log' ),
 			array(
@@ -133,11 +144,6 @@ final class Kitchen {
 			),
 			array( '%d', '%s', '%s', '%d', '%s' )
 		);
-		$order = wc_get_order( $order_id );
-		if ( $order instanceof \WC_Order ) {
-			$order->update_status( $status );
-		}
-		return true;
 	}
 
 	/** Note that the order was recorded in the restaurant's certified billing system. */
@@ -157,7 +163,8 @@ final class Kitchen {
 	public static function late( bool $not_warned = false ): array {
 		global $wpdb;
 		$patience = MINUTE_IN_SECONDS * Config::int( 'kitchen.late_accept_minutes' );
-		if ( ! Hours::is_open() || ! Hours::is_open( Clock::now()->modify( "-{$patience} seconds" ) ) ) {
+		// A pause stops new orders. The ones already here still wait for an answer.
+		if ( ! Hours::covers( Clock::now() ) || ! Hours::covers( Clock::now()->modify( "-{$patience} seconds" ) ) ) {
 			return array();
 		}
 		$orders = $wpdb->get_col(
@@ -173,20 +180,32 @@ final class Kitchen {
 		return array_map( 'intval', $orders );
 	}
 
-	/** Take orders off the screen when their time passed long ago and nobody touched them. */
+	/** Take orders off the screen when nobody touched them long after their time and their arrival. */
 	public static function close_old(): void {
 		global $wpdb;
-		$wpdb->query(
+		$limit = Clock::sql( -HOUR_IN_SECONDS * Config::int( 'kitchen.close_after_hours' ) );
+		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
-				"UPDATE %i k JOIN %i h ON h.order_id = k.order_id JOIN %i s ON s.id = h.slot_id
-				SET k.state = 'completed', k.updated_at = s.starts_at
-				WHERE k.state IN ('new','accepted','ready') AND s.starts_at < %s",
+				"SELECT k.order_id, k.state FROM %i k JOIN %i h ON h.order_id = k.order_id JOIN %i s ON s.id = h.slot_id
+				WHERE k.state IN ('new','accepted','ready') AND GREATEST(s.starts_at, k.arrived_at, k.updated_at) < %s LIMIT 100",
 				self::table(),
 				self::table( 'rd_slot_hold' ),
 				Slots::table(),
-				Clock::sql( -HOUR_IN_SECONDS * Config::int( 'kitchen.close_after_hours' ) )
+				$limit
 			)
 		);
+		foreach ( (array) $rows as $row ) {
+			// An old moment keeps it out of the "done" column. The log below has the real one.
+			if ( 1 !== $wpdb->query( $wpdb->prepare( "UPDATE %i SET state = 'completed', updated_at = %s WHERE order_id = %d AND state = %s", self::table(), $limit, $row->order_id, $row->state ) ) ) {
+				continue;
+			}
+			self::log( (int) $row->order_id, (string) $row->state, 'completed', 0 );
+			$order = wc_get_order( (int) $row->order_id );
+			if ( $order instanceof \WC_Order ) {
+				// The shop status stays open, so the owner sees that nobody finished this order.
+				$order->add_order_note( Text::get( 'kitchen.closed_note' ) );
+			}
+		}
 	}
 
 	/**

@@ -154,10 +154,10 @@ final class Assistant {
 
 	/** Every price in the answer must stand in the facts. This stops invented prices, not a real price beside the wrong dish. */
 	private static function prices_are_real( string $answer, string $facts ): bool {
-		$pattern = '/\$\s?(\d+(?:[.,]\d{2})?)|(\d+(?:[.,]\d{2})?)[\s\x{00A0}\x{202F}]?(?:\$|dollars?\b|CAD\b)/iu';
+		$pattern = '/\$\s?(\d+(?:[.,]\d{2})?)|(\d+(?:[.,]\d{2})?)[\s\x{00A0}\x{202F}]?(?:\$|dollars?\b|CAD\b)|(?<![\d.,])(\d{1,3}[.,]\d{2})(?![\d.,]?\d|\s?%)/iu';
 		$find    = static function ( string $text ) use ( $pattern ): array {
 			preg_match_all( $pattern, $text, $found, PREG_SET_ORDER );
-			return array_map( static fn( array $match ): float => (float) str_replace( ',', '.', '' !== $match[1] ? $match[1] : $match[2] ), $found );
+			return array_map( static fn( array $match ): float => (float) str_replace( ',', '.', (string) max( array_slice( $match, 1 ) ) ), $found );
 		};
 		return array() === array_diff( array_map( 'strval', $find( $answer ) ), array_map( 'strval', $find( $facts ) ) );
 	}

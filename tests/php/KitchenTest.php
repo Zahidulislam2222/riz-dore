@@ -125,6 +125,32 @@ final class KitchenTest extends Kitchenware {
 		Clock::fix( '2026-12-30 04:00:00' );
 		Kitchen::close_old();
 		self::assertSame( array(), Kitchen::board() );
+		global $wpdb;
+		self::assertSame( '0', $wpdb->get_var( "SELECT user_id FROM {$wpdb->prefix}rd_kitchen_log WHERE from_state = 'new' AND to_state = 'completed'" ) );
+	}
+
+	/** Second review: such an order was confirmed for a time in the past and left the screen within a minute. */
+	public function test_an_order_paid_hours_after_its_time_stays_and_asks_for_a_call(): void {
+		$box   = self::catch_mail();
+		$slot  = self::first_slot();
+		$order = $this->order( $slot );
+		$order->update_status( 'cancelled' );
+		Clock::fix( '2026-12-30 01:00:00' );
+		wc_get_order( $order->get_id() )->update_status( 'processing' );
+		Kitchen::close_old();
+		$card = Kitchen::board()[0];
+		self::assertSame( 'new', $card['state'] );
+		self::assertTrue( $card['needs_call'] );
+		Mailer::work();
+		$texts = implode( '', array_column( $box->getArrayCopy(), 'message' ) );
+		self::assertStringContainsString( 'Le restaurant vous appellera', $texts );
+	}
+
+	public function test_a_pause_does_not_silence_the_alarm(): void {
+		$this->order();
+		update_option( \RizDore\Ordering\Config\Hours::OPTION, array( 'paused' => true ) );
+		Clock::fix( '2026-12-29 17:06:00' );
+		self::assertCount( 1, Kitchen::late() );
 	}
 
 	public function test_a_cancelled_order_that_is_opened_again_comes_back(): void {

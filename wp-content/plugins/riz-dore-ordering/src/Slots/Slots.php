@@ -62,7 +62,7 @@ final class Slots {
 		}
 		$slots = $wpdb->get_results( $wpdb->prepare( 'SELECT id, starts_at, closed FROM %i WHERE starts_at > %s', $table, Clock::sql() ) );
 		foreach ( (array) $slots as $slot ) {
-			$closed = self::in_opening_hours( self::utc( $slot->starts_at ) ) ? 0 : 1;
+			$closed = Hours::covers( self::utc( $slot->starts_at ) ) ? 0 : 1;
 			if ( (int) $slot->closed !== $closed ) {
 				$wpdb->query( $wpdb->prepare( 'UPDATE %i SET closed = %d WHERE id = %d', $table, $closed, $slot->id ) );
 			}
@@ -149,16 +149,6 @@ final class Slots {
 		$lead = Config::int( "slots.lead_minutes.{$mode}" );
 		foreach ( Hours::periods( $at ) as $period ) {
 			if ( $at >= $period[0]->modify( "+{$lead} minutes" ) && $at < $period[1] ) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/** Is this moment inside the opening hours, pause ignored? */
-	private static function in_opening_hours( \DateTimeImmutable $at ): bool {
-		foreach ( Hours::periods( $at ) as $period ) {
-			if ( $at >= $period[0] && $at < $period[1] ) {
 				return true;
 			}
 		}

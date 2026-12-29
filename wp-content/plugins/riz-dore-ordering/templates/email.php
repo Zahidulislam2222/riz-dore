@@ -24,6 +24,9 @@ defined( 'ABSPATH' ) || exit;
 	<p style="margin:0 0 16px"><?php echo esc_html( $data['intro'] ); ?></p>
 	<p style="margin:0 0 4px"><strong><?php echo esc_html( $data['mode'] ); ?></strong><br><?php echo esc_html( $data['when'] ); ?><br><?php echo esc_html( $data['address'] ); ?></p>
 	<p style="margin:0 0 16px"><?php echo esc_html( $data['payment'] ); ?></p>
+	<?php if ( '' !== $data['call'] ) : ?>
+		<p style="margin:0 0 16px"><strong><?php echo esc_html( $data['call'] ); ?></strong></p>
+	<?php endif; ?>
 	<?php if ( '' !== $data['note'] ) : ?>
 		<p style="margin:0 0 16px"><strong><?php echo esc_html( Text::get( 'email.note' ) ); ?></strong><br><?php echo esc_html( $data['note'] ); ?></p>
 	<?php endif; ?>
