@@ -111,6 +111,7 @@ final class Fulfilment {
 		$next   = Hours::is_open() ? null : ( $slots[0]['at'] ?? null );
 		return array(
 			'mode'       => $mode,
+			'modes'      => Selection::modes(),
 			'postcode'   => Selection::postcode(),
 			'days'       => array_values( $days ),
 			'slot'       => $chosen,

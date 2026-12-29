@@ -12,7 +12,7 @@ export function fulfilmentPicker(data: Fulfilment, change: (values: Change) => v
 		'fieldset',
 		{ class: 'modes' },
 		h('legend', {}, word('mode.question')),
-		...(['pickup', 'delivery'] as const).map((mode) =>
+		...data.modes.map((mode) =>
 			h(
 				'label',
 				{ class: 'mode' },

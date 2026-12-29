@@ -9,20 +9,22 @@ use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Config\Hours;
 use RizDore\Ordering\Language\Pages;
 use RizDore\Ordering\Language\Text;
+use RizDore\Ordering\Media\Gallery;
 use RizDore\Ordering\Menu\Dishes;
 use RizDore\Ordering\Slots\Slots;
 
 get_header();
 $rd_now   = \RizDore\Ordering\Config\Clock::now();
 $rd_close = null;
-foreach ( Hours::is_open() ? Hours::periods( $rd_now ) : array() as $rd_period ) {
-	$rd_close = $rd_now < $rd_period[1] && null === $rd_close ? $rd_period[1] : $rd_close;
+foreach ( Hours::is_open() ? Hours::around( $rd_now ) : array() as $rd_period ) {
+	$rd_close = $rd_now >= $rd_period[0] && $rd_now < $rd_period[1] && null === $rd_close ? $rd_period[1] : $rd_close;
 }
 $rd_first   = $rd_close ? null : ( Slots::open( 'pickup' )[0]['at'] ?? null );
-$rd_hero    = Dishes::by_code( 'riz-dore-poulet-braise' );
-$rd_offer   = Dishes::by_code( 'offre-2-pour-1' );
-$rd_dishes  = array_values( array_filter( Dishes::all(), static fn( $dish ): bool => $dish->product->is_featured() && 'offre-2-pour-1' !== $dish->code() ) );
-$rd_gallery = array( 'grill', 'riz', 'table', 'herbes', 'sac' );
+$rd_offer   = Dishes::offer();
+$rd_dishes  = array_values( array_filter( Dishes::all(), static fn( $dish ): bool => $dish->product->is_featured() && Dishes::OFFER !== $dish->code() ) );
+$rd_hero    = Dishes::by_code( Config::text( 'home.hero' ) );
+$rd_hero    = $rd_hero && ! $rd_hero->hidden() && $rd_hero->product->get_image_id( 'edit' ) ? $rd_hero : ( $rd_dishes[0] ?? null );
+$rd_gallery = array_filter( Gallery::PLACES, static fn( string $place ): bool => ! Gallery::hidden( $place ) );
 ?>
 <section class="hero">
 	<div class="hero-text">
@@ -45,7 +47,7 @@ $rd_gallery = array( 'grill', 'riz', 'table', 'herbes', 'sac' );
 		<div class="hero-plate"><?php echo wp_get_attachment_image( (int) $rd_hero->product->get_image_id( 'edit' ), 'rd-plate-large', false, array( 'alt' => $rd_hero->name(), 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '(min-width: 900px) 46vw, 88vw' ) ); ?></div>
 	<?php endif; ?>
 </section>
-<?php if ( $rd_offer && $rd_offer->available() ) : ?>
+<?php if ( $rd_offer ) : ?>
 <section class="offer" aria-labelledby="offre-titre">
 	<p class="offer-price"><?php echo esc_html( Text::money( $rd_offer->cents() ) ); ?></p>
 	<div>
@@ -57,7 +59,7 @@ $rd_gallery = array( 'grill', 'riz', 'table', 'herbes', 'sac' );
 	<?php get_template_part( 'parts/dish-template', null, array( 'dish' => $rd_offer ) ); ?>
 <?php endif; ?>
 <section class="wrap" aria-labelledby="favoris-titre">
-	<h2 id="favoris-titre"><?php rd_e( 'home.favourites' ); ?></h2>
+	<h2 id="favoris-titre"><?php rd_e( array() === $rd_dishes ? 'site.menu' : 'home.favourites' ); ?></h2>
 	<ul class="dishes">
 	<?php
 	foreach ( $rd_dishes as $rd_dish ) {
@@ -77,14 +79,23 @@ $rd_gallery = array( 'grill', 'riz', 'table', 'herbes', 'sac' );
 		</dl>
 	</div>
 </section>
+<?php if ( array() !== $rd_gallery ) : ?>
 <section class="wrap" aria-labelledby="galerie-titre">
 	<h2 id="galerie-titre"><?php rd_e( 'home.gallery' ); ?></h2>
 	<ul class="gallery">
 	<?php foreach ( $rd_gallery as $rd_picture ) : ?>
+		<?php
+		$rd_own = Gallery::state( $rd_picture );
+		if ( $rd_own > 0 ) {
+			printf( '<li class="gallery-%s">%s</li>', esc_attr( $rd_picture ), wp_get_attachment_image( $rd_own, 'large', false, array( 'alt' => Text::get( 'gallery.' . $rd_picture ) ) ) );
+			continue;
+		}
+		?>
 		<li class="gallery-<?php echo esc_attr( $rd_picture ); ?>"><img src="<?php echo esc_url( rd_asset( "img/{$rd_picture}.webp" )[0] ); ?>" alt="<?php echo esc_attr( Text::get( 'gallery.' . $rd_picture ) ); ?>" loading="lazy" decoding="async" width="900" height="675"></li>
 	<?php endforeach; ?>
 	</ul>
 </section>
+<?php endif; ?>
 <section class="find" aria-labelledby="trouver-titre">
 	<div>
 		<h2 id="trouver-titre"><?php rd_e( 'site.find_us' ); ?></h2>

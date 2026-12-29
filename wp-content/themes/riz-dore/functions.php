@@ -32,6 +32,66 @@ function rd_asset( string $file ): array {
 	return array( get_theme_file_uri( 'assets/' . $file ), is_file( $path ) ? substr( (string) md5_file( $path ), 0, 10 ) : '0' );
 }
 
+/**
+ * Hidden fields of a form of the account or tracking page.
+ *
+ * @param array<string, string|int> $with Extra hidden values.
+ */
+function rd_form( string $name, array $with = array() ): void {
+	foreach ( array( '_rd' => wp_create_nonce( \RizDore\Ordering\Account\Account::FORM ), 'do' => $name ) + $with as $field => $value ) {
+		printf( '<input type="hidden" name="%s" value="%s">', esc_attr( $field ), esc_attr( (string) $value ) );
+	}
+}
+
+/**
+ * One field with its label. A refused form keeps what was typed, except passwords.
+ *
+ * @param array<string, string> $more   Attributes.
+ * @param string                $help   Help under the field.
+ * @param string                $prefix Makes the id unique when a page has several forms.
+ */
+function rd_field( string $name, string $label, array $more = array(), string $help = '', string $prefix = '' ): void {
+	$more += array( 'type' => 'text' );
+	$form  = \RizDore\Ordering\Http\Sent::form( \RizDore\Ordering\Account\Account::FORM );
+	if ( 'password' !== $more['type'] && null !== $form?->raw( $name ) ) {
+		$more['value'] = $form->text( $name );
+	}
+	$id = 'f-' . $prefix . str_replace( '_', '-', $name );
+	printf( '<div class="field"><label for="%s">%s%s</label><input id="%s" name="%s"', esc_attr( $id ), esc_html( Text::get( $label ) ), isset( $more['required'] ) ? '' : ' <small>' . esc_html( Text::get( 'account.optional' ) ) . '</small>', esc_attr( $id ), esc_attr( $name ) );
+	foreach ( $more as $attribute => $value ) {
+		printf( ' %s="%s"', esc_attr( $attribute ), esc_attr( $value ) );
+	}
+	if ( '' !== $help ) {
+		printf( ' aria-describedby="%s-help"', esc_attr( $id ) );
+	}
+	echo '>';
+	if ( '' !== $help ) {
+		printf( '<small id="%s-help">%s</small>', esc_attr( $id ), esc_html( $help ) );
+	}
+	echo '</div>';
+}
+
+/** Why the last form was refused. */
+function rd_problem(): void {
+	$problem = \RizDore\Ordering\Account\Account::problem();
+	if ( '' !== $problem ) {
+		printf( '<p class="notice is-problem" role="alert">%s</p>', esc_html( $problem ) );
+	}
+}
+
+/** Name or logo of the restaurant. */
+function rd_logo(): void {
+	$name = \RizDore\Ordering\Config\Config::text( 'name' );
+	$logo = \RizDore\Ordering\Config\Config::int( 'logo' );
+	$html = $logo ? wp_get_attachment_image( $logo, 'medium', false, array( 'alt' => $name, 'loading' => 'eager' ) ) : '';
+	echo '' === $html ? esc_html( $name ) : wp_kses_post( $html );
+}
+
+/** Pages for one person or for the team. They stay out of search results. */
+function rd_is_private(): bool {
+	return rd_is_checkout() || is_page( array_map( array( Pages::class, 'id' ), array( 'kitchen', 'manage', 'account', 'track' ) ) );
+}
+
 /** Is this the order page, including the thank-you step? */
 function rd_is_checkout(): bool {
 	return function_exists( 'is_checkout' ) && is_checkout();
@@ -52,8 +112,8 @@ add_action(
 add_action(
 	'wp_enqueue_scripts',
 	static function (): void {
-		$kitchen                   = is_page( Pages::id( 'kitchen' ) );
-		list( $css, $css_version ) = rd_asset( $kitchen ? 'built/kitchen.css' : 'built/main.css' );
+		$name                      = is_page( Pages::id( 'kitchen' ) ) ? 'kitchen' : ( is_page( Pages::id( 'manage' ) ) ? 'panel' : 'main' );
+		list( $css, $css_version ) = rd_asset( "built/{$name}.css" );
 		wp_enqueue_style( 'riz-dore', $css, array(), $css_version );
 
 		$needs_shop = rd_is_checkout();
@@ -67,9 +127,8 @@ add_action(
 			}
 		}
 
-		$name                 = $kitchen ? 'kitchen' : 'main';
 		list( $js, $version ) = rd_asset( "built/{$name}.js" );
-		if ( ! $kitchen || current_user_can( 'rd_kitchen' ) ) {
+		if ( 'kitchen' !== $name || current_user_can( 'rd_kitchen' ) ) {
 			wp_enqueue_script_module( 'riz-dore-' . $name, $js, array(), $version );
 		}
 	},
@@ -88,7 +147,7 @@ add_action(
 			'checkout' => Pages::url( 'checkout' ),
 			'menu'     => Pages::url( 'menu' ),
 			'phone'    => $config::text( 'phone.display' ),
-			'words'    => $kitchen ? Text::group( 'kitchen', 'error', 'time' ) : Text::group( 'cart', 'mode', 'time', 'error', 'dish', 'guide' ),
+			'words'    => $kitchen ? Text::group( 'kitchen', 'error', 'time', 'reason' ) : Text::group( 'cart', 'mode', 'time', 'error', 'dish', 'guide' ),
 		);
 		if ( rd_is_checkout() ) {
 			$data['shopWords'] = \RizDore\Ordering\Language\ShopWords::for_browser();
@@ -115,7 +174,7 @@ add_action(
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( $font ) );
 		list( $icon ) = rd_asset( 'img/icon.svg' );
 		printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( $icon ) );
-		if ( is_404() || is_page( Pages::id( 'kitchen' ) ) ) {
+		if ( is_404() || rd_is_private() ) {
 			return;
 		}
 		foreach ( Language::LOCALES as $language => $locale ) {
@@ -134,7 +193,7 @@ add_action(
 
 add_filter(
 	'wp_robots',
-	static fn( array $robots ): array => is_page( Pages::id( 'kitchen' ) ) || rd_is_checkout() ? array_merge( $robots, array( 'noindex' => true ) ) : $robots
+	static fn( array $robots ): array => rd_is_private() ? array_merge( $robots, array( 'noindex' => true ) ) : $robots
 );
 add_filter( 'woocommerce_enqueue_styles', static fn( array $styles ): array => rd_is_checkout() ? $styles : array() );
 add_filter( 'emoji_svg_url', '__return_false' );

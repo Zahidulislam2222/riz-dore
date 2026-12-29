@@ -9,6 +9,7 @@ export interface Slot {
 /** What the server says about pickup, delivery and time. */
 export interface Fulfilment {
 	mode: 'pickup' | 'delivery';
+	modes: ('pickup' | 'delivery')[];
 	postcode: string;
 	days: { label: string; slots: Slot[] }[];
 	slot: number;

@@ -1,5 +1,7 @@
-import { h } from './dom.ts';
+import { startQuestions } from './ask.ts';
+import { h, toast } from './dom.ts';
 import { startDishes } from './dish.ts';
+import { word } from './data.ts';
 import { openCart, startDrawer } from './drawer.ts';
 import { currentCart, readCart } from './store.ts';
 
@@ -27,6 +29,25 @@ if (shop) {
 		// The guide's code is loaded only when someone wants it.
 		button.addEventListener('click', () => void import('./guide.ts').then((guide) => guide.openGuide()));
 	});
+}
+
+startQuestions();
+
+const tracked = document.querySelector<HTMLElement>('[data-track]');
+if (tracked) {
+	void import('./track.ts').then((track) => track.followOrder(tracked));
+}
+
+// "Order again" fills the cart on the server and comes back to the menu.
+const filled = new URLSearchParams(window.location.search).get('panier');
+if (shop && filled) {
+	const address = new URL(window.location.href);
+	address.searchParams.delete('panier');
+	window.history.replaceState(null, '', address);
+	readCart()
+		.then(openCart)
+		.then(() => (filled === 'incomplet' ? toast(word('cart.again_missing')) : undefined))
+		.catch(() => undefined);
 }
 
 document.querySelector('[data-show-map]')?.addEventListener('click', (event) => {

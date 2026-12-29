@@ -3,5 +3,8 @@
   "menu": { "slug_fr": "menu", "slug_en": "menu", "fr": "Le menu", "en": "The menu" },
   "checkout": { "slug_fr": "commander", "slug_en": "checkout", "fr": "Votre commande", "en": "Your order" },
   "privacy": { "slug_fr": "confidentialite", "slug_en": "privacy", "fr": "Vos données personnelles", "en": "Your personal data" },
-  "kitchen": { "slug_fr": "cuisine", "slug_en": "kitchen", "fr": "Cuisine", "en": "Kitchen" }
+  "kitchen": { "slug_fr": "cuisine", "slug_en": "kitchen", "fr": "Cuisine", "en": "Kitchen" },
+  "account": { "slug_fr": "compte", "slug_en": "account", "fr": "Mon compte", "en": "My account" },
+  "track": { "slug_fr": "suivi", "slug_en": "track", "fr": "Suivre ma commande", "en": "Track my order" },
+  "manage": { "slug_fr": "gestion", "slug_en": "manage", "fr": "Gestion", "en": "Manage" }
 }

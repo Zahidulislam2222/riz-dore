@@ -1,1086 +1,403 @@
 {
- "site.skip": {
-  "fr": "Aller au contenu",
-  "en": "Skip to content"
- },
- "site.honest": {
-  "fr": "Projet indépendant : paiements d’essai seulement, rien n’est préparé ni livré.",
-  "en": "Independent project: test payments only, nothing is cooked or delivered."
- },
- "site.pictures": {
-  "fr": "Les images des plats sont créées par IA.",
-  "en": "The food pictures are made with AI."
- },
- "site.menu": {
-  "fr": "Menu",
-  "en": "Menu"
- },
- "site.order": {
-  "fr": "Commander",
-  "en": "Order now"
- },
- "site.other_language": {
-  "fr": "English",
-  "en": "Français"
- },
- "site.other_language_label": {
-  "fr": "View this page in English",
-  "en": "Voir cette page en français"
- },
- "site.call": {
-  "fr": "Appeler le {phone}",
-  "en": "Call {phone}"
- },
- "site.privacy": {
-  "fr": "Vos données personnelles",
-  "en": "Your personal data"
- },
- "site.staff": {
-  "fr": "Équipe",
-  "en": "Staff"
- },
- "site.find_us": {
-  "fr": "Nous trouver",
-  "en": "Find us"
- },
- "site.hours": {
-  "fr": "Heures d’ouverture",
-  "en": "Opening hours"
- },
- "site.directions": {
-  "fr": "Itinéraire",
-  "en": "Get directions"
- },
- "site.description": {
-  "fr": "Poulet et riz doré à Montréal. Commandez en ligne, à ramasser ou en livraison.",
-  "en": "Chicken and golden rice in Montréal. Order online for pickup or delivery."
- },
- "site.not_found_title": {
-  "fr": "Cette page n’existe pas",
-  "en": "This page does not exist"
- },
- "site.not_found_text": {
-  "fr": "L’adresse a peut-être changé. Le menu, lui, est toujours au même endroit.",
-  "en": "The address may have changed. The menu is still where it always was."
- },
- "site.maintenance": {
-  "fr": "Le site revient bientôt. Appelez-nous au {phone}.",
-  "en": "The site will be back soon. Call us at {phone}."
- },
- "site.main_menu": {
-  "fr": "Navigation principale",
-  "en": "Main navigation"
- },
- "site.new_tab": {
-  "fr": "(nouvel onglet)",
-  "en": "(new tab)"
- },
- "home.title": {
-  "fr": "Du poulet, du riz doré, et la soirée est réglée.",
-  "en": "Chicken, golden rice, and dinner is sorted."
- },
- "home.subtitle": {
-  "fr": "Grillé, braisé ou croustillant. À ramasser ou livré à Montréal.",
-  "en": "Grilled, braised or crispy. Pick it up, or have it delivered in Montréal."
- },
- "home.see_menu": {
-  "fr": "Voir le menu",
-  "en": "See the menu"
- },
- "home.offer_title": {
-  "fr": "2 repas pour 1 prix",
-  "en": "2 meals for 1 price"
- },
- "home.offer_text": {
-  "fr": "Choisissez deux repas de poulet et riz. Un seul prix, avant taxes.",
-  "en": "Pick two chicken and rice meals. One price, before tax."
- },
- "home.offer_button": {
-  "fr": "Choisir mes deux repas",
-  "en": "Choose my two meals"
- },
- "home.favourites": {
-  "fr": "Les plats qu’on redemande",
-  "en": "The plates people come back for"
- },
- "home.all_dishes": {
-  "fr": "Voir les {count} plats",
-  "en": "See all {count} dishes"
- },
- "home.why": {
-  "fr": "Pourquoi commander ici",
-  "en": "Why order here"
- },
- "home.gallery": {
-  "fr": "Dans la cuisine",
-  "en": "In the kitchen"
- },
- "why.1_title": {
-  "fr": "Vous choisissez l’heure",
-  "en": "You choose the time"
- },
- "why.1_text": {
-  "fr": "Prenez une plage de 15 minutes. Une fois réservée, elle est à vous.",
-  "en": "Pick a 15-minute slot. Once it is booked, it is yours."
- },
- "why.2_title": {
-  "fr": "Le prix est clair",
-  "en": "The price is clear"
- },
- "why.2_text": {
-  "fr": "La livraison est affichée avant de payer. Seules la TPS et la TVQ s’ajoutent.",
-  "en": "Delivery is shown before you pay. Only GST and QST are added."
- },
- "why.3_title": {
-  "fr": "Épicé comme vous l’aimez",
-  "en": "As spicy as you like"
- },
- "why.3_text": {
-  "fr": "Doux, moyen ou fort, et l’accompagnement de votre choix.",
-  "en": "Mild, medium or hot, with the side you want."
- },
- "why.4_title": {
-  "fr": "Ni porc ni alcool",
-  "en": "No pork, no alcohol"
- },
- "why.4_text": {
-  "fr": "Le menu n’en contient pas, dans aucun plat ni aucune sauce.",
-  "en": "The menu has neither, in any dish or sauce."
- },
- "gallery.grill": {
-  "fr": "Morceaux de poulet qu’on retourne sur le gril",
-  "en": "Chicken pieces being turned on the grill"
- },
- "gallery.riz": {
-  "fr": "Grande marmite de riz au curcuma",
-  "en": "Large pot of turmeric rice"
- },
- "gallery.table": {
-  "fr": "Table partagée avec du poulet, du riz et du thé à l’hibiscus",
-  "en": "Shared table with chicken, rice and hibiscus tea"
- },
- "gallery.herbes": {
-  "fr": "Persil et coriandre hachés à la main",
-  "en": "Parsley and coriander chopped by hand"
- },
- "gallery.sac": {
-  "fr": "Commandes prêtes à emporter sur le comptoir",
-  "en": "Takeaway orders ready on the counter"
- },
- "map.title": {
-  "fr": "Carte du quartier",
-  "en": "Map of the area"
- },
- "map.ask": {
-  "fr": "La carte vient d’OpenStreetMap, qui verra votre adresse IP.",
-  "en": "The map comes from OpenStreetMap, which will see your IP address."
- },
- "map.show": {
-  "fr": "Afficher la carte",
-  "en": "Show the map"
- },
- "menu.title": {
-  "fr": "Le menu",
-  "en": "The menu"
- },
- "menu.intro": {
-  "fr": "Prix avant taxes. Touchez un plat pour le détail. Pour une allergie, confirmez toujours avec nous au {phone}.",
-  "en": "Prices before tax. Tap a dish for details. For an allergy, always confirm with us at {phone}."
- },
- "menu.categories": {
-  "fr": "Catégories du menu",
-  "en": "Menu categories"
- },
- "dish.add": {
-  "fr": "Ajouter {dish}",
-  "en": "Add {dish}"
- },
- "dish.choose": {
-  "fr": "Choisir les options de {dish}",
-  "en": "Choose options for {dish}"
- },
- "dish.details": {
-  "fr": "Voir {dish}",
-  "en": "View {dish}"
- },
- "dish.sold_out": {
-  "fr": "Épuisé",
-  "en": "Sold out"
- },
- "dish.allergens": {
-  "fr": "Allergènes : {list}. À confirmer avec le restaurant.",
-  "en": "Allergens: {list}. Please confirm with the restaurant."
- },
- "dish.allergens_ask": {
-  "fr": "Allergènes : demandez-nous avant de commander.",
-  "en": "Allergens: ask us before you order."
- },
- "dish.allergens_depend": {
-  "fr": "Allergènes : ceux des deux repas choisis. À confirmer avec le restaurant.",
-  "en": "Allergens: those of the two meals you pick. Please confirm with the restaurant."
- },
- "dish.option_allergens": {
-  "fr": "contient : {list}",
-  "en": "contains: {list}"
- },
- "dish.halal": {
-  "fr": "Halal, certifié par {certifier}",
-  "en": "Halal, certified by {certifier}"
- },
- "dish.note": {
-  "fr": "Note pour la cuisine",
-  "en": "Note for the kitchen"
- },
- "dish.note_help": {
-  "fr": "200 caractères au plus. Pour une allergie, appelez-nous.",
-  "en": "200 characters at most. For an allergy, call us."
- },
- "dish.quantity": {
-  "fr": "Quantité",
-  "en": "Quantity"
- },
- "dish.less": {
-  "fr": "Un de moins",
-  "en": "One less"
- },
- "dish.more": {
-  "fr": "Un de plus",
-  "en": "One more"
- },
- "dish.close": {
-  "fr": "Fermer",
-  "en": "Close"
- },
- "dish.add_button": {
-  "fr": "Ajouter au panier",
-  "en": "Add to cart"
- },
- "dish.required": {
-  "fr": "Obligatoire",
-  "en": "Required"
- },
- "dish.up_to": {
-  "fr": "Jusqu’à {max}",
-  "en": "Up to {max}"
- },
- "dish.free_note": {
-  "fr": "Facultatif",
-  "en": "Optional"
- },
- "dish.back": {
-  "fr": "Retour au menu",
-  "en": "Back to the menu"
- },
- "dish.no_script": {
-  "fr": "Pour commander en ligne, activez JavaScript ou appelez le {phone}.",
-  "en": "To order online, turn on JavaScript or call {phone}."
- },
- "cart.title": {
-  "fr": "Votre panier",
-  "en": "Your cart"
- },
- "cart.close": {
-  "fr": "Fermer le panier",
-  "en": "Close the cart"
- },
- "cart.count_one": {
-  "fr": "1 article",
-  "en": "1 item"
- },
- "cart.count_many": {
-  "fr": "{count} articles",
-  "en": "{count} items"
- },
- "cart.empty_title": {
-  "fr": "Votre panier est vide",
-  "en": "Your cart is empty"
- },
- "cart.empty_text": {
-  "fr": "Commencez par l’offre de deux repas, ou choisissez un plat au menu.",
-  "en": "Start with the two-meal offer, or pick a dish from the menu."
- },
- "cart.subtotal": {
-  "fr": "Sous-total",
-  "en": "Subtotal"
- },
- "cart.taxes": {
-  "fr": "TPS et TVQ",
-  "en": "GST and QST"
- },
- "cart.total": {
-  "fr": "Total",
-  "en": "Total"
- },
- "cart.checkout": {
-  "fr": "Passer la commande",
-  "en": "Go to checkout"
- },
- "cart.remove": {
-  "fr": "Retirer {dish}",
-  "en": "Remove {dish}"
- },
- "cart.added": {
-  "fr": "{dish} est dans votre panier.",
-  "en": "{dish} is in your cart."
- },
- "cart.updated": {
-  "fr": "Panier mis à jour.",
-  "en": "Cart updated."
- },
- "cart.loading": {
-  "fr": "Chargement du panier",
-  "en": "Loading the cart"
- },
- "cart.see": {
-  "fr": "Panier",
-  "en": "Cart"
- },
- "mode.question": {
-  "fr": "Comment voulez-vous l’avoir ?",
-  "en": "How would you like it?"
- },
- "mode.pickup": {
-  "fr": "À ramasser",
-  "en": "Pickup"
- },
- "mode.delivery": {
-  "fr": "Livraison",
-  "en": "Delivery"
- },
- "mode.postcode": {
-  "fr": "Votre code postal",
-  "en": "Your postal code"
- },
- "mode.postcode_help": {
-  "fr": "Exemple : H2L 1A1",
-  "en": "Example: H2L 1A1"
- },
- "mode.check": {
-  "fr": "Vérifier",
-  "en": "Check"
- },
- "mode.zone": {
-  "fr": "Livraison {fee}, commande minimum {minimum}",
-  "en": "Delivery {fee}, minimum order {minimum}"
- },
- "mode.switch_pickup": {
-  "fr": "Passer à la commande à ramasser",
-  "en": "Switch to pickup"
- },
- "mode.bad_postcode": {
-  "fr": "Ce code postal n’est pas valide. Exemple : H2L 1A1.",
-  "en": "This postal code is not valid. Example: H2L 1A1."
- },
- "time.question": {
-  "fr": "Pour quand ?",
-  "en": "For when?"
- },
- "time.day": {
-  "fr": "Jour",
-  "en": "Day"
- },
- "time.hour": {
-  "fr": "Heure",
-  "en": "Time"
- },
- "time.choose": {
-  "fr": "Choisir une heure",
-  "en": "Choose a time"
- },
- "time.today": {
-  "fr": "Aujourd’hui",
-  "en": "Today"
- },
- "time.tomorrow": {
-  "fr": "Demain",
-  "en": "Tomorrow"
- },
- "time.closed": {
-  "fr": "La cuisine est fermée, mais vous pouvez commander pour plus tard. Première heure libre : {when}",
-  "en": "The kitchen is closed, but you can order for later. First free time: {when}"
- },
- "time.open_now": {
-  "fr": "Ouvert jusqu’à {when}",
-  "en": "Open until {when}"
- },
- "time.opens": {
-  "fr": "Fermé. Commandez dès maintenant pour {when}",
-  "en": "Closed. Order now for {when}"
- },
- "time.closed_short": {
-  "fr": "Fermé pour le moment",
-  "en": "Closed for now"
- },
- "time.closed_day": {
-  "fr": "fermé",
-  "en": "closed"
- },
- "time.closed_dates": {
-  "fr": "Fermé aussi : {dates}",
-  "en": "Also closed: {dates}"
- },
- "time.none": {
-  "fr": "Aucune heure libre pour le moment. Essayez l’autre mode ou appelez-nous.",
-  "en": "No free time right now. Try the other option or call us."
- },
- "problem.paused": {
-  "fr": "La cuisine ne prend pas de commandes pour le moment. Appelez le {phone}.",
-  "en": "The kitchen is not taking orders right now. Call {phone}."
- },
- "problem.no_postcode": {
-  "fr": "Entrez votre code postal pour la livraison.",
-  "en": "Enter your postal code for delivery."
- },
- "problem.outside": {
-  "fr": "Nous ne livrons pas dans le secteur {area}. Vous pouvez ramasser votre commande.",
-  "en": "We do not deliver to {area}. You can pick up your order instead."
- },
- "problem.minimum": {
-  "fr": "Ajoutez {missing} de plats pour atteindre le minimum de livraison, ou choisissez de ramasser.",
-  "en": "Add {missing} of food to reach the delivery minimum, or choose pickup."
- },
- "problem.no_slot": {
-  "fr": "Choisissez une heure.",
-  "en": "Choose a time."
- },
- "problem.slot_full": {
-  "fr": "Cette heure vient d’être prise. Choisissez-en une autre. Rien n’a été débité.",
-  "en": "That time was just taken. Choose another one. You were not charged."
- },
- "error.choice_unknown": {
-  "fr": "Une option choisie n’est plus offerte. Ouvrez le plat et choisissez de nouveau.",
-  "en": "One of your options is no longer offered. Open the dish and choose again."
- },
- "error.choice_too_many": {
-  "fr": "Trop d’options pour « {group} ».",
-  "en": "Too many options for “{group}”."
- },
- "error.choice_missing": {
-  "fr": "Choisissez une option pour « {group} ».",
-  "en": "Choose an option for “{group}”."
- },
- "error.item_removed": {
-  "fr": "{dish} a été retiré du panier, car une option n’est plus offerte.",
-  "en": "{dish} was removed from your cart because an option is no longer offered."
- },
- "error.network": {
-  "fr": "Pas de réponse du restaurant. Vérifiez votre connexion et réessayez.",
-  "en": "No answer from the restaurant. Check your connection and try again."
- },
- "error.general": {
-  "fr": "Cela n’a pas fonctionné. Réessayez, ou appelez le {phone}.",
-  "en": "That did not work. Try again, or call {phone}."
- },
- "error.too_many_tries": {
-  "fr": "Trop d’essais. Attendez dix minutes ou appelez le {phone}.",
-  "en": "Too many tries. Wait ten minutes or call {phone}."
- },
- "error.too_many_holds": {
-  "fr": "Vous avez déjà plusieurs commandes non payées. Payez-les ou attendez 30 minutes.",
-  "en": "You already have several unpaid orders. Pay them or wait 30 minutes."
- },
- "error.cash_limit": {
-  "fr": "Le paiement comptant est limité à {limit}. Choisissez un paiement en ligne.",
-  "en": "Cash is limited to {limit}. Choose an online payment."
- },
- "error.old_form": {
-  "fr": "Cette commande ne peut pas être payée ici. Passez par la page « Votre commande ».",
-  "en": "This order cannot be paid here. Please use the “Your order” page."
- },
- "error.sign_in": {
-  "fr": "Ce nom ou ce mot de passe n’est pas bon.",
-  "en": "That name or password is not right."
- },
- "error.sign_in_wait": {
-  "fr": "Trop d’essais. Attendez 15 minutes.",
-  "en": "Too many tries. Wait 15 minutes."
- },
- "error.not_allowed": {
-  "fr": "Vous n’avez pas accès à cette page.",
-  "en": "You do not have access to this page."
- },
- "pay.pickup_title": {
-  "fr": "Payer au comptoir",
-  "en": "Pay at pickup"
- },
- "pay.pickup_text": {
-  "fr": "Vous payez en ramassant votre commande.",
-  "en": "You pay when you pick up your order."
- },
- "pay.delivery_title": {
-  "fr": "Payer comptant à la livraison",
-  "en": "Cash on delivery"
- },
- "pay.delivery_text": {
-  "fr": "Vous payez la personne qui livre. Préparez le montant si possible.",
-  "en": "You pay the driver. Have the amount ready if you can."
- },
- "pay.card": {
-  "fr": "Carte de crédit ou de débit",
-  "en": "Credit or debit card"
- },
- "checkout.where": {
-  "fr": "Ramassage ou livraison",
-  "en": "Pickup or delivery"
- },
- "checkout.test": {
-  "fr": "Site d’essai : aucune vraie carte n’est débitée et rien n’est livré.",
-  "en": "Test site: no real card is charged and nothing is delivered."
- },
- "checkout.empty": {
-  "fr": "Votre panier est vide. Choisissez d’abord un plat.",
-  "en": "Your cart is empty. Pick a dish first."
- },
- "thanks.title": {
-  "fr": "Merci, c’est noté.",
-  "en": "Thank you, we have it."
- },
- "thanks.number": {
-  "fr": "Commande no {number}",
-  "en": "Order {number}"
- },
- "thanks.when_pickup": {
-  "fr": "À ramasser {when}",
-  "en": "Pick up {when}"
- },
- "thanks.when_delivery": {
-  "fr": "Livraison {when}",
-  "en": "Delivery {when}"
- },
- "thanks.email": {
-  "fr": "La confirmation part à {email}. Elle peut prendre quelques minutes.",
-  "en": "The confirmation is on its way to {email}. It can take a few minutes."
- },
- "thanks.failed_title": {
-  "fr": "Le paiement n’a pas passé",
-  "en": "The payment did not go through"
- },
- "thanks.failed_text": {
-  "fr": "Rien n’a été débité. Réessayez avec une autre carte ou un autre mode de paiement.",
-  "en": "You were not charged. Try another card or another way to pay."
- },
- "thanks.pay_again": {
-  "fr": "Réessayer le paiement",
-  "en": "Try the payment again"
- },
- "thanks.waiting_title": {
-  "fr": "Paiement en attente",
-  "en": "Payment pending"
- },
- "thanks.waiting_text": {
-  "fr": "Nous attendons la réponse du service de paiement. Cette page se met à jour en la rechargeant.",
-  "en": "We are waiting for the payment service. Reload this page to see the result."
- },
- "thanks.call": {
-  "fr": "Un détail de cette commande est à confirmer, souvent l’heure. Le restaurant vous appellera.",
-  "en": "A detail of this order needs confirming, usually the time. The restaurant will call you."
- },
- "order.detail": {
-  "fr": "{label} : {value}",
-  "en": "{label}: {value}"
- },
- "kitchen.title": {
-  "fr": "Commandes",
-  "en": "Orders"
- },
- "kitchen.start": {
-  "fr": "Commencer le service avec le son",
-  "en": "Start the shift with sound"
- },
- "kitchen.start_text": {
-  "fr": "Touchez une fois pour entendre les nouvelles commandes.",
-  "en": "Tap once to hear new orders."
- },
- "kitchen.sound_off": {
-  "fr": "Le son est coupé. Touchez ici pour l’activer.",
-  "en": "Sound is off. Tap here to turn it on."
- },
- "kitchen.offline": {
-  "fr": "Connexion perdue. Les nouvelles commandes n’arrivent pas ici. Vérifiez le Wi-Fi et les courriels.",
-  "en": "Connection lost. New orders are not arriving here. Check the Wi-Fi and the emails."
- },
- "kitchen.state_new": {
-  "fr": "Nouvelles",
-  "en": "New"
- },
- "kitchen.state_accepted": {
-  "fr": "En préparation",
-  "en": "In preparation"
- },
- "kitchen.state_ready": {
-  "fr": "Prêtes",
-  "en": "Ready"
- },
- "kitchen.state_done": {
-  "fr": "Terminées",
-  "en": "Done"
- },
- "kitchen.state_cancelled": {
-  "fr": "Annulée, ne pas préparer",
-  "en": "Cancelled, do not cook"
- },
- "kitchen.do_new": {
-  "fr": "Accepter",
-  "en": "Accept"
- },
- "kitchen.do_accepted": {
-  "fr": "C’est prêt",
-  "en": "It is ready"
- },
- "kitchen.do_ready": {
-  "fr": "Remise au client",
-  "en": "Handed over"
- },
- "kitchen.empty": {
-  "fr": "Aucune commande",
-  "en": "No orders"
- },
- "kitchen.taken": {
-  "fr": "Un autre écran l’a déjà fait.",
-  "en": "Another screen already did it."
- },
- "kitchen.collect": {
-  "fr": "À encaisser : {amount}",
-  "en": "Collect: {amount}"
- },
- "kitchen.paid": {
-  "fr": "Payée en ligne",
-  "en": "Paid online"
- },
- "kitchen.needs_call": {
-  "fr": "À confirmer : appelez le client",
-  "en": "To confirm: call the customer"
- },
- "kitchen.email_failed": {
-  "fr": "Courriel de confirmation non envoyé",
-  "en": "Confirmation email not sent"
- },
- "kitchen.billed": {
-  "fr": "Inscrite au système de facturation",
-  "en": "Recorded in the billing system"
- },
- "kitchen.billing_ref": {
-  "fr": "Référence de facturation",
-  "en": "Billing reference"
- },
- "kitchen.billing_save": {
-  "fr": "Inscrire",
-  "en": "Record"
- },
- "kitchen.sign_out": {
-  "fr": "Quitter",
-  "en": "Sign out"
- },
- "kitchen.updated": {
-  "fr": "Mis à jour à {time}",
-  "en": "Updated at {time}"
- },
- "kitchen.sign_in": {
-  "fr": "Connectez-vous pour voir les commandes.",
-  "en": "Sign in to see the orders."
- },
- "kitchen.sign_in_button": {
-  "fr": "Se connecter",
-  "en": "Sign in"
- },
- "email.confirmation_subject": {
-  "fr": "Riz Doré : confirmation de votre commande no {number}",
-  "en": "Riz Doré: confirmation of your order {number}"
- },
- "email.confirmation_title": {
-  "fr": "Votre commande no {number} est confirmée",
-  "en": "Your order {number} is confirmed"
- },
- "email.confirmation_intro": {
-  "fr": "Bonjour {name}, voici le détail de votre commande. Ceci est une confirmation.",
-  "en": "Hello {name}, here is your order. This message is a confirmation."
- },
- "email.restaurant_subject": {
-  "fr": "Nouvelle commande no {number}",
-  "en": "New order {number}"
- },
- "email.restaurant_title": {
-  "fr": "Nouvelle commande no {number}",
-  "en": "New order {number}"
- },
- "email.restaurant_intro": {
-  "fr": "Elle est aussi à l’écran de la cuisine.",
-  "en": "It is also on the kitchen screen."
- },
- "email.late_subject": {
-  "fr": "ATTENTION : la commande no {number} attend",
-  "en": "ATTENTION: order {number} is waiting"
- },
- "email.late_title": {
-  "fr": "La commande no {number} n’est pas encore acceptée",
-  "en": "Order {number} has not been accepted yet"
- },
- "email.late_intro": {
-  "fr": "Personne ne l’a acceptée à l’écran de la cuisine. Vérifiez la tablette.",
-  "en": "Nobody has accepted it on the kitchen screen. Check the tablet."
- },
- "email.cancelled_subject": {
-  "fr": "Riz Doré : votre commande no {number} est annulée",
-  "en": "Riz Doré: your order {number} is cancelled"
- },
- "email.cancelled_title": {
-  "fr": "Votre commande no {number} est annulée",
-  "en": "Your order {number} is cancelled"
- },
- "email.cancelled_intro": {
-  "fr": "Bonjour {name}, cette commande ne sera pas préparée. Si vous avez payé en ligne, le remboursement passe par le même moyen de paiement.",
-  "en": "Hello {name}, this order will not be prepared. If you paid online, the refund goes back the same way."
- },
- "email.paid": {
-  "fr": "Payée en ligne",
-  "en": "Paid online"
- },
- "email.question": {
-  "fr": "Une question ? Appelez le {phone}.",
-  "en": "A question? Call {phone}."
- },
- "guide.title": {
-  "fr": "Guide du menu",
-  "en": "Menu guide"
- },
- "guide.open": {
-  "fr": "Une question ?",
-  "en": "Any questions?"
- },
- "guide.close": {
-  "fr": "Fermer le guide",
-  "en": "Close the guide"
- },
- "guide.intro": {
-  "fr": "Je suis un assistant IA. Je connais le menu, les allergènes inscrits, les heures et la livraison. Je peux me tromper : pour une allergie, appelez le {phone}.",
-  "en": "I am an AI assistant. I know the menu, the listed allergens, the hours and delivery. I can be wrong: for an allergy, call {phone}."
- },
- "guide.privacy_note": {
-  "fr": "Votre question est envoyée à Anthropic pour y répondre. N’écrivez pas de renseignements personnels.",
-  "en": "Your question is sent to Anthropic to answer it. Do not include personal details."
- },
- "guide.question": {
-  "fr": "Votre question",
-  "en": "Your question"
- },
- "guide.send": {
-  "fr": "Demander",
-  "en": "Ask"
- },
- "guide.stop": {
-  "fr": "Arrêter",
-  "en": "Stop"
- },
- "guide.restart": {
-  "fr": "Recommencer",
-  "en": "Start over"
- },
- "guide.waiting": {
-  "fr": "Je cherche dans le menu.",
-  "en": "Checking the menu."
- },
- "guide.error": {
-  "fr": "Le guide ne répond pas. Le menu fonctionne, ou appelez le {phone}.",
-  "en": "The guide is not answering. The menu works, or call {phone}."
- },
- "guide.wait": {
-  "fr": "Beaucoup de questions d’un coup. Réessayez dans dix minutes ou appelez le {phone}.",
-  "en": "That is a lot of questions at once. Try again in ten minutes or call {phone}."
- },
- "guide.example_1": {
-  "fr": "Quels plats sont sans gluten ?",
-  "en": "Which dishes have no gluten?"
- },
- "guide.example_2": {
-  "fr": "Livrez-vous dans le H2J ?",
-  "en": "Do you deliver to H2J?"
- },
- "guide.example_3": {
-  "fr": "Comment marche l’offre 2 pour 1 ?",
-  "en": "How does the 2 for 1 offer work?"
- },
- "guide.source_ai": {
-  "fr": "Réponse écrite par IA",
-  "en": "Answer written by AI"
- },
- "guide.source_rules": {
-  "fr": "Réponse automatique",
-  "en": "Automatic answer"
- },
- "guide.fact_hours": {
-  "fr": "Heures d’ouverture",
-  "en": "Opening hours"
- },
- "guide.fact_delivery": {
-  "fr": "Hors de ces secteurs, il n’y a pas de livraison : la commande peut être ramassée.",
-  "en": "Outside these areas there is no delivery: the order can be picked up."
- },
- "guide.fact_other": {
-  "fr": "Bon à savoir",
-  "en": "Good to know"
- },
- "guide.zone": {
-  "fr": "{areas} : livraison {fee}, minimum {minimum}.",
-  "en": "{areas}: delivery {fee}, minimum {minimum}."
- },
- "guide.offer": {
-  "fr": "L’offre 2 repas pour 1 prix coûte {price} avant taxes. Choisissez deux repas parmi les plats admissibles et le niveau d’épices de chacun. Les accompagnements se commandent à part.",
-  "en": "The 2 meals for 1 price offer is {price} before tax. Pick two of the eligible meals and a spice level for each. Sides are ordered separately."
- },
- "guide.order": {
-  "fr": "Touchez le + d’un plat, choisissez vos options, puis ouvrez le panier. Choisissez à ramasser ou livraison, une heure, puis payez. On peut commander à toute heure pour une plage où la cuisine est ouverte.",
-  "en": "Tap the + on a dish, choose your options, then open the cart. Choose pickup or delivery, a time, then pay. You can order at any hour for a time when the kitchen is open."
- },
- "guide.payment": {
-  "fr": "Vous pouvez payer par carte en ligne, au comptoir pour une commande à ramasser, ou comptant à la livraison jusqu’à {limit}.",
-  "en": "You can pay online by card, at the counter for pickup, or in cash on delivery up to {limit}."
- },
- "guide.change": {
-  "fr": "Pour modifier, annuler, suivre ou faire rembourser une commande, appelez le {phone} avec votre numéro de commande.",
-  "en": "To change, cancel, follow or refund an order, call {phone} with your order number."
- },
- "guide.halal": {
-  "fr": "Le menu ne contient ni porc ni alcool. Aucune certification halal n’est affichée sur le site : appelez le {phone} pour en parler.",
-  "en": "The menu has no pork and no alcohol. No halal certification is shown on this site: call {phone} to ask about it."
- },
- "guide.tax": {
-  "fr": "Les prix sont avant taxes : TPS 5 % et TVQ 9,975 % s’ajoutent. Il n’y a pas de pourboire ni d’autres frais.",
-  "en": "Prices are before tax: GST 5% and QST 9.975% are added. There is no tip and no other fee."
- },
- "guide.pickup": {
-  "fr": "Pour ramasser : {place}. Téléphone : {phone}.",
-  "en": "For pickup: {place}. Phone: {phone}."
- },
- "guide.privacy": {
-  "fr": "Les données d’une commande sont effacées après {days} jours. Les questions au guide ne sont pas gardées par le restaurant.",
-  "en": "Order data is deleted after {days} days. Questions to the guide are not kept by the restaurant."
- },
- "guide.spicy": {
-  "fr": "Pour la plupart des repas, vous choisissez doux, moyen ou fort.",
-  "en": "For most meals you choose mild, medium or hot."
- },
- "guide.veggie": {
-  "fr": "Plats sans viande : {list}.",
-  "en": "Dishes without meat: {list}."
- },
- "guide.cheapest": {
-  "fr": "Le repas le moins cher est {name}, à {price} avant taxes.",
-  "en": "The lowest-priced meal is {name}, at {price} before tax."
- },
- "guide.dish": {
-  "fr": "{name} : {price} avant taxes. {text} {allergens}",
-  "en": "{name}: {price} before tax. {text} {allergens}"
- },
- "guide.area_yes": {
-  "fr": "Oui, nous livrons dans le {area} : {fee} de livraison, commande minimum {minimum}.",
-  "en": "Yes, we deliver to {area}: {fee} for delivery, minimum order {minimum}."
- },
- "guide.area_no": {
-  "fr": "Nous ne livrons pas dans le {area}. Vous pouvez ramasser votre commande.",
-  "en": "We do not deliver to {area}. You can pick up your order instead."
- },
- "guide.allergen_with": {
-  "fr": "Ces plats contiennent l’allergène « {allergen} » : {list}. Il n’est pas inscrit dans la recette des autres plats.",
-  "en": "These dishes list the allergen “{allergen}”: {list}. It is not listed in the recipe of the other dishes."
- },
- "guide.allergen_none": {
-  "fr": "Aucun plat n’inscrit l’allergène « {allergen} » dans sa recette de base.",
-  "en": "No dish lists the allergen “{allergen}” in its basic recipe."
- },
- "guide.allergens": {
-  "fr": "Les allergènes sont inscrits sur chaque plat. Pour une allergie, confirmez toujours avec le restaurant au {phone}.",
-  "en": "Allergens are listed on each dish. For an allergy, always confirm with the restaurant at {phone}."
- },
- "guide.unknown": {
-  "fr": "Je n’ai pas cette information. Appelez le restaurant au {phone}.",
-  "en": "I do not have that information. Call the restaurant at {phone}."
- },
- "admin.saved": {
-  "fr": "C’est enregistré.",
-  "en": "Saved."
- },
- "admin.bad_hours": {
-  "fr": "Certaines heures n’étaient pas valides : le jour est resté fermé. L’heure de fin doit venir après l’heure de début.",
-  "en": "Some hours were not valid, so that day is closed. The end time must come after the start time."
- },
- "admin.pause": {
-  "fr": "Pause",
-  "en": "Pause"
- },
- "admin.pause_text": {
-  "fr": "Ne plus prendre de commandes jusqu’à nouvel ordre",
-  "en": "Stop taking orders until I turn this off"
- },
- "admin.hours": {
-  "fr": "Heures d’ouverture",
-  "en": "Opening hours"
- },
- "admin.open": {
-  "fr": "Ouvert",
-  "en": "Open"
- },
- "admin.from": {
-  "fr": "de",
-  "en": "from"
- },
- "admin.to": {
-  "fr": "à",
-  "en": "to"
- },
- "admin.closed_days": {
-  "fr": "Jours de fermeture (année-mois-jour)",
-  "en": "Closed days (year-month-day)"
- },
- "admin.capacity": {
-  "fr": "Commandes par 15 minutes",
-  "en": "Orders per 15 minutes"
- },
- "admin.sold_out": {
-  "fr": "Plats épuisés",
-  "en": "Sold-out dishes"
- },
- "admin.edit": {
-  "fr": "Modifier",
-  "en": "Edit"
- },
- "admin.texts": {
-  "fr": "Textes de la page d’accueil",
-  "en": "Home page texts"
- },
- "admin.save": {
-  "fr": "Enregistrer",
-  "en": "Save"
- },
- "admin.guide_cost": {
-  "fr": "Guide IA ce mois-ci : {used} $ US sur {limit} $ US. Après cette limite, les réponses gratuites prennent le relais.",
-  "en": "AI guide this month: US${used} of US${limit}. After this limit the free answers take over."
- },
- "admin.name_en": {
-  "fr": "Nom en anglais",
-  "en": "Name in English"
- },
- "admin.text_en": {
-  "fr": "Description en anglais",
-  "en": "Description in English"
- },
- "admin.allergens": {
-  "fr": "Allergènes (aucune case : « demandez-nous »)",
-  "en": "Allergens (none ticked: “ask us”)"
- },
- "admin.choices": {
-  "fr": "Choix offerts",
-  "en": "Choices offered"
- },
- "admin.offer": {
-  "fr": "Admissible à l’offre de deux repas",
-  "en": "Can be picked in the two-meal offer"
- },
- "admin.halal": {
-  "fr": "Afficher « halal », seulement avec le nom complet du certificateur :",
-  "en": "Show “halal”, only with the certifier’s full name:"
- },
- "day.1": {
-  "fr": "Lundi",
-  "en": "Monday"
- },
- "day.2": {
-  "fr": "Mardi",
-  "en": "Tuesday"
- },
- "day.3": {
-  "fr": "Mercredi",
-  "en": "Wednesday"
- },
- "day.4": {
-  "fr": "Jeudi",
-  "en": "Thursday"
- },
- "day.5": {
-  "fr": "Vendredi",
-  "en": "Friday"
- },
- "day.6": {
-  "fr": "Samedi",
-  "en": "Saturday"
- },
- "day.7": {
-  "fr": "Dimanche",
-  "en": "Sunday"
- },
- "cart.menu": {
-  "fr": "Voir le menu",
-  "en": "See the menu"
- },
- "kitchen.note": {
-  "fr": "Note pour la cuisine",
-  "en": "Note for the kitchen"
- },
- "cart.see_count": {
-  "fr": "Panier ({count})",
-  "en": "Cart ({count})"
- },
- "dish.allergens_short": {
-  "fr": "Allergènes : {list}",
-  "en": "Allergens: {list}"
- },
- "site.quick": {
-  "fr": "Accès rapide",
-  "en": "Quick access"
- },
- "down.title": {
-  "fr": "Le site est en pause",
-  "en": "The site is taking a break"
- },
- "down.text": {
-  "fr": "Quelque chose ne fonctionne pas de notre côté. Réessayez dans quelques minutes, ou appelez-nous au {phone}. Si vous veniez de payer, ne payez pas une deuxième fois : appelez-nous.",
-  "en": "Something is not working on our side. Try again in a few minutes, or call us at {phone}. If you just paid, do not pay again: call us."
- },
- "error.cash_many": {
-  "fr": "Vous avez déjà plusieurs commandes à payer sur place aujourd’hui. Payez en ligne, ou appelez le {phone}.",
-  "en": "You already have several orders to pay in person today. Pay online, or call {phone}."
- },
- "thanks.refunded_title": {
-  "fr": "Commande remboursée",
-  "en": "Order refunded"
- },
- "thanks.refunded_text": {
-  "fr": "Cette commande ne sera pas préparée. Le remboursement passe par le même moyen de paiement.",
-  "en": "This order will not be prepared. The refund goes back the same way you paid."
- },
- "email.see_screen": {
-  "fr": "Le nom, le téléphone et l’adresse sont à l’écran de la cuisine.",
-  "en": "The name, phone and address are on the kitchen screen."
- },
- "email.note": {
-  "fr": "Note du client",
-  "en": "Customer’s note"
- },
- "kitchen.signed_out": {
-  "fr": "Votre session est terminée. Les nouvelles commandes n’arrivent pas ici. Connectez-vous de nouveau.",
-  "en": "Your session has ended. New orders are not arriving here. Sign in again."
- },
- "guide.allergen_options": {
-  "fr": "Ces options en contiennent aussi : {list}.",
-  "en": "These options contain it too: {list}."
- },
- "guide.allergen_end": {
-  "fr": "L’offre 2 repas pour 1 prix contient les allergènes des deux repas choisis. Confirmez toujours avec le restaurant au {phone}.",
-  "en": "The 2 meals for 1 price offer has the allergens of the two meals you pick. Always confirm with the restaurant at {phone}."
- },
- "guide.all_sold_out": {
-  "fr": "Tous les repas sont épuisés pour l’instant. Appelez le {phone} pour savoir quand ils reviennent.",
-  "en": "Every meal is sold out for now. Call {phone} to ask when they are back."
- },
- "error.note_long": {
-  "fr": "La note est trop longue : {max} caractères au plus. Pour une allergie, appelez-nous.",
-  "en": "The note is too long: {max} characters at most. For an allergy, call us."
- },
- "kitchen.closed_note": {
-  "fr": "Retirée de l’écran de la cuisine : personne ne l’a terminée des heures après son heure.",
-  "en": "Taken off the kitchen screen: nobody finished it hours after its time."
- },
- "kitchen.no_time_note": {
-  "fr": "Cette commande n’a pas d’heure réservée : elle n’apparaît pas à l’écran de la cuisine. Prévenez la cuisine.",
-  "en": "This order has no reserved time: it does not appear on the kitchen screen. Tell the kitchen."
- }
+  "site.skip": { "fr": "Aller au contenu", "en": "Skip to content" },
+  "site.honest": { "fr": "Projet indépendant : paiements d’essai seulement, rien n’est préparé ni livré.", "en": "Independent project: test payments only, nothing is cooked or delivered." },
+  "site.pictures": { "fr": "Les images des plats sont créées par IA.", "en": "The food pictures are made with AI." },
+  "site.menu": { "fr": "Menu", "en": "Menu" },
+  "site.order": { "fr": "Commander", "en": "Order now" },
+  "site.other_language": { "fr": "English", "en": "Français" },
+  "site.other_language_label": { "fr": "View this page in English", "en": "Voir cette page en français" },
+  "site.call": { "fr": "Appeler le {phone}", "en": "Call {phone}" },
+  "site.privacy": { "fr": "Vos données personnelles", "en": "Your personal data" },
+  "site.staff": { "fr": "Équipe", "en": "Staff" },
+  "site.find_us": { "fr": "Nous trouver", "en": "Find us" },
+  "site.hours": { "fr": "Heures d’ouverture", "en": "Opening hours" },
+  "site.directions": { "fr": "Itinéraire", "en": "Get directions" },
+  "site.description": { "fr": "Poulet et riz doré à Montréal. Commandez en ligne, à ramasser ou en livraison.", "en": "Chicken and golden rice in Montréal. Order online for pickup or delivery." },
+  "site.not_found_title": { "fr": "Cette page n’existe pas", "en": "This page does not exist" },
+  "site.not_found_text": { "fr": "L’adresse a peut-être changé. Le menu, lui, est toujours au même endroit.", "en": "The address may have changed. The menu is still where it always was." },
+  "site.maintenance": { "fr": "Le site revient bientôt. Appelez-nous au {phone}.", "en": "The site will be back soon. Call us at {phone}." },
+  "site.main_menu": { "fr": "Navigation principale", "en": "Main navigation" },
+  "site.new_tab": { "fr": "(nouvel onglet)", "en": "(new tab)" },
+  "home.title": { "fr": "Du poulet, du riz doré, et la soirée est réglée.", "en": "Chicken, golden rice, and dinner is sorted." },
+  "home.subtitle": { "fr": "Grillé, braisé ou croustillant. À ramasser ou livré à Montréal.", "en": "Grilled, braised or crispy. Pick it up, or have it delivered in Montréal." },
+  "home.see_menu": { "fr": "Voir le menu", "en": "See the menu" },
+  "home.offer_title": { "fr": "2 repas pour 1 prix", "en": "2 meals for 1 price" },
+  "home.offer_text": { "fr": "Choisissez deux repas de poulet et riz. Un seul prix, avant taxes.", "en": "Pick two chicken and rice meals. One price, before tax." },
+  "home.offer_button": { "fr": "Choisir mes deux repas", "en": "Choose my two meals" },
+  "home.favourites": { "fr": "Les plats qu’on redemande", "en": "The plates people come back for" },
+  "home.all_dishes": { "fr": "Voir les {count} plats", "en": "See all {count} dishes" },
+  "home.why": { "fr": "Pourquoi commander ici", "en": "Why order here" },
+  "home.gallery": { "fr": "Dans la cuisine", "en": "In the kitchen" },
+  "why.1_title": { "fr": "Vous choisissez l’heure", "en": "You choose the time" },
+  "why.1_text": { "fr": "Prenez une plage de 15 minutes. Une fois réservée, elle est à vous.", "en": "Pick a 15-minute slot. Once it is booked, it is yours." },
+  "why.2_title": { "fr": "Le prix est clair", "en": "The price is clear" },
+  "why.2_text": { "fr": "La livraison est affichée avant de payer. Seules la TPS et la TVQ s’ajoutent.", "en": "Delivery is shown before you pay. Only GST and QST are added." },
+  "why.3_title": { "fr": "Épicé comme vous l’aimez", "en": "As spicy as you like" },
+  "why.3_text": { "fr": "Doux, moyen ou fort, et l’accompagnement de votre choix.", "en": "Mild, medium or hot, with the side you want." },
+  "why.4_title": { "fr": "Ni porc ni alcool", "en": "No pork, no alcohol" },
+  "why.4_text": { "fr": "Le menu n’en contient pas, dans aucun plat ni aucune sauce.", "en": "The menu has neither, in any dish or sauce." },
+  "gallery.grill": { "fr": "Morceaux de poulet qu’on retourne sur le gril", "en": "Chicken pieces being turned on the grill" },
+  "gallery.riz": { "fr": "Grande marmite de riz au curcuma", "en": "Large pot of turmeric rice" },
+  "gallery.table": { "fr": "Table partagée avec du poulet, du riz et du thé à l’hibiscus", "en": "Shared table with chicken, rice and hibiscus tea" },
+  "gallery.herbes": { "fr": "Persil et coriandre hachés à la main", "en": "Parsley and coriander chopped by hand" },
+  "gallery.sac": { "fr": "Commandes prêtes à emporter sur le comptoir", "en": "Takeaway orders ready on the counter" },
+  "map.title": { "fr": "Carte du quartier", "en": "Map of the area" },
+  "map.ask": { "fr": "La carte vient d’OpenStreetMap, qui verra votre adresse IP.", "en": "The map comes from OpenStreetMap, which will see your IP address." },
+  "map.show": { "fr": "Afficher la carte", "en": "Show the map" },
+  "menu.title": { "fr": "Le menu", "en": "The menu" },
+  "menu.intro": { "fr": "Prix avant taxes. Touchez un plat pour le détail. Pour une allergie, confirmez toujours avec nous au {phone}.", "en": "Prices before tax. Tap a dish for details. For an allergy, always confirm with us at {phone}." },
+  "menu.categories": { "fr": "Catégories du menu", "en": "Menu categories" },
+  "dish.add": { "fr": "Ajouter {dish}", "en": "Add {dish}" },
+  "dish.choose": { "fr": "Choisir les options de {dish}", "en": "Choose options for {dish}" },
+  "dish.details": { "fr": "Voir {dish}", "en": "View {dish}" },
+  "dish.sold_out": { "fr": "Épuisé", "en": "Sold out" },
+  "dish.allergens": { "fr": "Allergènes : {list}. À confirmer avec le restaurant.", "en": "Allergens: {list}. Please confirm with the restaurant." },
+  "dish.allergens_ask": { "fr": "Allergènes : demandez-nous avant de commander.", "en": "Allergens: ask us before you order." },
+  "dish.allergens_depend": { "fr": "Allergènes : ceux des deux repas choisis. À confirmer avec le restaurant.", "en": "Allergens: those of the two meals you pick. Please confirm with the restaurant." },
+  "dish.option_allergens": { "fr": "contient : {list}", "en": "contains: {list}" },
+  "dish.option_ask": { "fr": "allergènes : demandez-nous", "en": "allergens: ask us" },
+  "dish.halal": { "fr": "Halal, certifié par {certifier}", "en": "Halal, certified by {certifier}" },
+  "dish.note": { "fr": "Note pour la cuisine", "en": "Note for the kitchen" },
+  "dish.note_help": { "fr": "200 caractères au plus. Pour une allergie, appelez-nous.", "en": "200 characters at most. For an allergy, call us." },
+  "dish.quantity": { "fr": "Quantité", "en": "Quantity" },
+  "dish.less": { "fr": "Un de moins", "en": "One less" },
+  "dish.more": { "fr": "Un de plus", "en": "One more" },
+  "dish.close": { "fr": "Fermer", "en": "Close" },
+  "dish.add_button": { "fr": "Ajouter au panier", "en": "Add to cart" },
+  "dish.required": { "fr": "Obligatoire", "en": "Required" },
+  "dish.up_to": { "fr": "Jusqu’à {max}", "en": "Up to {max}" },
+  "dish.free_note": { "fr": "Facultatif", "en": "Optional" },
+  "dish.back": { "fr": "Retour au menu", "en": "Back to the menu" },
+  "dish.no_script": { "fr": "Pour commander en ligne, activez JavaScript ou appelez le {phone}.", "en": "To order online, turn on JavaScript or call {phone}." },
+  "cart.title": { "fr": "Votre panier", "en": "Your cart" },
+  "cart.close": { "fr": "Fermer le panier", "en": "Close the cart" },
+  "cart.count_one": { "fr": "1 article", "en": "1 item" },
+  "cart.count_many": { "fr": "{count} articles", "en": "{count} items" },
+  "cart.empty_title": { "fr": "Votre panier est vide", "en": "Your cart is empty" },
+  "cart.empty_text": { "fr": "Commencez par l’offre de deux repas, ou choisissez un plat au menu.", "en": "Start with the two-meal offer, or pick a dish from the menu." },
+  "cart.subtotal": { "fr": "Sous-total", "en": "Subtotal" },
+  "cart.taxes": { "fr": "TPS et TVQ", "en": "GST and QST" },
+  "cart.total": { "fr": "Total", "en": "Total" },
+  "cart.checkout": { "fr": "Passer la commande", "en": "Go to checkout" },
+  "cart.remove": { "fr": "Retirer {dish}", "en": "Remove {dish}" },
+  "cart.added": { "fr": "{dish} est dans votre panier.", "en": "{dish} is in your cart." },
+  "cart.updated": { "fr": "Panier mis à jour.", "en": "Cart updated." },
+  "cart.loading": { "fr": "Chargement du panier", "en": "Loading the cart" },
+  "cart.see": { "fr": "Panier", "en": "Cart" },
+  "mode.question": { "fr": "Comment voulez-vous l’avoir ?", "en": "How would you like it?" },
+  "mode.pickup": { "fr": "À ramasser", "en": "Pickup" },
+  "mode.delivery": { "fr": "Livraison", "en": "Delivery" },
+  "mode.postcode": { "fr": "Votre code postal", "en": "Your postal code" },
+  "mode.postcode_help": { "fr": "Exemple : H2L 1A1", "en": "Example: H2L 1A1" },
+  "mode.check": { "fr": "Vérifier", "en": "Check" },
+  "mode.zone": { "fr": "Livraison {fee}, commande minimum {minimum}", "en": "Delivery {fee}, minimum order {minimum}" },
+  "mode.switch_pickup": { "fr": "Passer à la commande à ramasser", "en": "Switch to pickup" },
+  "mode.bad_postcode": { "fr": "Ce code postal n’est pas valide. Exemple : H2L 1A1.", "en": "This postal code is not valid. Example: H2L 1A1." },
+  "time.question": { "fr": "Pour quand ?", "en": "For when?" },
+  "time.day": { "fr": "Jour", "en": "Day" },
+  "time.hour": { "fr": "Heure", "en": "Time" },
+  "time.choose": { "fr": "Choisir une heure", "en": "Choose a time" },
+  "time.today": { "fr": "Aujourd’hui", "en": "Today" },
+  "time.tomorrow": { "fr": "Demain", "en": "Tomorrow" },
+  "time.closed": { "fr": "La cuisine est fermée, mais vous pouvez commander pour plus tard. Première heure libre : {when}", "en": "The kitchen is closed, but you can order for later. First free time: {when}" },
+  "time.open_now": { "fr": "Ouvert jusqu’à {when}", "en": "Open until {when}" },
+  "time.opens": { "fr": "Fermé. Commandez dès maintenant pour {when}", "en": "Closed. Order now for {when}" },
+  "time.closed_short": { "fr": "Fermé pour le moment", "en": "Closed for now" },
+  "time.closed_day": { "fr": "fermé", "en": "closed" },
+  "time.closed_dates": { "fr": "Fermé aussi : {dates}", "en": "Also closed: {dates}" },
+  "time.none": { "fr": "Aucune heure libre pour le moment. Essayez l’autre mode ou appelez-nous.", "en": "No free time right now. Try the other option or call us." },
+  "problem.paused": { "fr": "La cuisine ne prend pas de commandes pour le moment. Appelez le {phone}.", "en": "The kitchen is not taking orders right now. Call {phone}." },
+  "problem.no_postcode": { "fr": "Entrez votre code postal pour la livraison.", "en": "Enter your postal code for delivery." },
+  "problem.outside": { "fr": "Nous ne livrons pas dans le secteur {area}. Vous pouvez ramasser votre commande.", "en": "We do not deliver to {area}. You can pick up your order instead." },
+  "problem.minimum": { "fr": "Ajoutez {missing} de plats pour atteindre le minimum de livraison, ou choisissez de ramasser.", "en": "Add {missing} of food to reach the delivery minimum, or choose pickup." },
+  "problem.no_slot": { "fr": "Choisissez une heure.", "en": "Choose a time." },
+  "problem.slot_full": { "fr": "Cette heure vient d’être prise. Choisissez-en une autre. Rien n’a été débité.", "en": "That time was just taken. Choose another one. You were not charged." },
+  "error.choice_unknown": { "fr": "Une option choisie n’est plus offerte. Ouvrez le plat et choisissez de nouveau.", "en": "One of your options is no longer offered. Open the dish and choose again." },
+  "error.choice_too_many": { "fr": "Trop d’options pour « {group} ».", "en": "Too many options for “{group}”." },
+  "error.choice_missing": { "fr": "Choisissez une option pour « {group} ».", "en": "Choose an option for “{group}”." },
+  "error.item_removed": { "fr": "{dish} a été retiré du panier, car une option n’est plus offerte.", "en": "{dish} was removed from your cart because an option is no longer offered." },
+  "error.network": { "fr": "Pas de réponse du restaurant. Vérifiez votre connexion et réessayez.", "en": "No answer from the restaurant. Check your connection and try again." },
+  "error.general": { "fr": "Cela n’a pas fonctionné. Réessayez, ou appelez le {phone}.", "en": "That did not work. Try again, or call {phone}." },
+  "error.too_many_tries": { "fr": "Trop d’essais. Attendez dix minutes ou appelez le {phone}.", "en": "Too many tries. Wait ten minutes or call {phone}." },
+  "error.too_many_holds": { "fr": "Vous avez déjà plusieurs commandes non payées. Payez-les ou attendez 30 minutes.", "en": "You already have several unpaid orders. Pay them or wait 30 minutes." },
+  "error.cash_limit": { "fr": "Le paiement comptant est limité à {limit}. Choisissez un paiement en ligne.", "en": "Cash is limited to {limit}. Choose an online payment." },
+  "error.old_form": { "fr": "Cette commande ne peut pas être payée ici. Passez par la page « Votre commande ».", "en": "This order cannot be paid here. Please use the “Your order” page." },
+  "error.sign_in": { "fr": "Ce nom ou ce mot de passe n’est pas bon.", "en": "That name or password is not right." },
+  "error.sign_in_wait": { "fr": "Trop d’essais. Attendez 15 minutes.", "en": "Too many tries. Wait 15 minutes." },
+  "error.not_allowed": { "fr": "Vous n’avez pas accès à cette page.", "en": "You do not have access to this page." },
+  "pay.pickup_title": { "fr": "Payer au comptoir", "en": "Pay at pickup" },
+  "pay.pickup_text": { "fr": "Vous payez en ramassant votre commande.", "en": "You pay when you pick up your order." },
+  "pay.delivery_title": { "fr": "Payer comptant à la livraison", "en": "Cash on delivery" },
+  "pay.delivery_text": { "fr": "Vous payez la personne qui livre. Préparez le montant si possible.", "en": "You pay the driver. Have the amount ready if you can." },
+  "pay.card": { "fr": "Carte de crédit ou de débit", "en": "Credit or debit card" },
+  "checkout.where": { "fr": "Ramassage ou livraison", "en": "Pickup or delivery" },
+  "checkout.test": { "fr": "Site d’essai : aucune vraie carte n’est débitée et rien n’est livré.", "en": "Test site: no real card is charged and nothing is delivered." },
+  "checkout.empty": { "fr": "Votre panier est vide. Choisissez d’abord un plat.", "en": "Your cart is empty. Pick a dish first." },
+  "thanks.title": { "fr": "Merci, c’est noté.", "en": "Thank you, we have it." },
+  "thanks.number": { "fr": "Commande no {number}", "en": "Order {number}" },
+  "thanks.when_pickup": { "fr": "À ramasser {when}", "en": "Pick up {when}" },
+  "thanks.when_delivery": { "fr": "Livraison {when}", "en": "Delivery {when}" },
+  "thanks.email": { "fr": "La confirmation part à {email}. Elle peut prendre quelques minutes.", "en": "The confirmation is on its way to {email}. It can take a few minutes." },
+  "thanks.failed_title": { "fr": "Le paiement n’a pas passé", "en": "The payment did not go through" },
+  "thanks.failed_text": { "fr": "Rien n’a été débité. Réessayez avec une autre carte ou un autre mode de paiement.", "en": "You were not charged. Try another card or another way to pay." },
+  "thanks.pay_again": { "fr": "Réessayer le paiement", "en": "Try the payment again" },
+  "thanks.waiting_title": { "fr": "Paiement en attente", "en": "Payment pending" },
+  "thanks.waiting_text": { "fr": "Nous attendons la réponse du service de paiement. Cette page se met à jour en la rechargeant.", "en": "We are waiting for the payment service. Reload this page to see the result." },
+  "thanks.call": { "fr": "Un détail de cette commande est à confirmer, souvent l’heure. Le restaurant vous appellera.", "en": "A detail of this order needs confirming, usually the time. The restaurant will call you." },
+  "order.detail": { "fr": "{label} : {value}", "en": "{label}: {value}" },
+  "kitchen.title": { "fr": "Commandes", "en": "Orders" },
+  "kitchen.start": { "fr": "Commencer le service avec le son", "en": "Start the shift with sound" },
+  "kitchen.start_text": { "fr": "Touchez une fois pour entendre les nouvelles commandes.", "en": "Tap once to hear new orders." },
+  "kitchen.sound_off": { "fr": "Le son est coupé. Touchez ici pour l’activer.", "en": "Sound is off. Tap here to turn it on." },
+  "kitchen.offline": { "fr": "Connexion perdue. Les nouvelles commandes n’arrivent pas ici. Vérifiez le Wi-Fi et les courriels.", "en": "Connection lost. New orders are not arriving here. Check the Wi-Fi and the emails." },
+  "kitchen.state_new": { "fr": "Nouvelles", "en": "New" },
+  "kitchen.state_accepted": { "fr": "En préparation", "en": "In preparation" },
+  "kitchen.state_ready": { "fr": "Prêtes", "en": "Ready" },
+  "kitchen.state_done": { "fr": "Terminées", "en": "Done" },
+  "kitchen.state_cancelled": { "fr": "Annulée, ne pas préparer", "en": "Cancelled, do not cook" },
+  "kitchen.do_new": { "fr": "Accepter", "en": "Accept" },
+  "kitchen.do_accepted": { "fr": "C’est prêt", "en": "It is ready" },
+  "kitchen.do_ready": { "fr": "Remise au client", "en": "Handed over" },
+  "kitchen.empty": { "fr": "Aucune commande", "en": "No orders" },
+  "kitchen.taken": { "fr": "Un autre écran l’a déjà fait.", "en": "Another screen already did it." },
+  "kitchen.collect": { "fr": "À encaisser : {amount}", "en": "Collect: {amount}" },
+  "kitchen.paid": { "fr": "Payée en ligne", "en": "Paid online" },
+  "kitchen.needs_call": { "fr": "À confirmer : appelez le client", "en": "To confirm: call the customer" },
+  "kitchen.email_failed": { "fr": "Courriel de confirmation non envoyé", "en": "Confirmation email not sent" },
+  "kitchen.billed": { "fr": "Inscrite au système de facturation", "en": "Recorded in the billing system" },
+  "kitchen.billing_ref": { "fr": "Référence de facturation", "en": "Billing reference" },
+  "kitchen.billing_save": { "fr": "Inscrire", "en": "Record" },
+  "kitchen.sign_out": { "fr": "Quitter", "en": "Sign out" },
+  "kitchen.updated": { "fr": "Mis à jour à {time}", "en": "Updated at {time}" },
+  "kitchen.sign_in": { "fr": "Connectez-vous pour voir les commandes.", "en": "Sign in to see the orders." },
+  "kitchen.sign_in_button": { "fr": "Se connecter", "en": "Sign in" },
+  "email.confirmation_subject": { "fr": "{site} : confirmation de votre commande no {number}", "en": "{site}: confirmation of your order {number}" },
+  "email.confirmation_title": { "fr": "Votre commande no {number} est confirmée", "en": "Your order {number} is confirmed" },
+  "email.confirmation_intro": { "fr": "Bonjour {name}, voici le détail de votre commande. Ceci est une confirmation.", "en": "Hello {name}, here is your order. This message is a confirmation." },
+  "email.restaurant_subject": { "fr": "Nouvelle commande no {number}", "en": "New order {number}" },
+  "email.restaurant_title": { "fr": "Nouvelle commande no {number}", "en": "New order {number}" },
+  "email.restaurant_intro": { "fr": "Elle est aussi à l’écran de la cuisine.", "en": "It is also on the kitchen screen." },
+  "email.late_subject": { "fr": "ATTENTION : la commande no {number} attend", "en": "ATTENTION: order {number} is waiting" },
+  "email.late_title": { "fr": "La commande no {number} n’est pas encore acceptée", "en": "Order {number} has not been accepted yet" },
+  "email.late_intro": { "fr": "Personne ne l’a acceptée à l’écran de la cuisine. Vérifiez la tablette.", "en": "Nobody has accepted it on the kitchen screen. Check the tablet." },
+  "email.cancelled_subject": { "fr": "{site} : votre commande no {number} est annulée", "en": "{site}: your order {number} is cancelled" },
+  "email.cancelled_title": { "fr": "Votre commande no {number} est annulée", "en": "Your order {number} is cancelled" },
+  "email.cancelled_intro": { "fr": "Bonjour {name}, cette commande ne sera pas préparée. Si vous avez payé en ligne, le remboursement passe par le même moyen de paiement.", "en": "Hello {name}, this order will not be prepared. If you paid online, the refund goes back the same way." },
+  "email.paid": { "fr": "Payée en ligne", "en": "Paid online" },
+  "email.question": { "fr": "Une question ? Appelez le {phone}.", "en": "A question? Call {phone}." },
+  "guide.title": { "fr": "Guide du menu", "en": "Menu guide" },
+  "guide.open": { "fr": "Une question ?", "en": "Any questions?" },
+  "guide.close": { "fr": "Fermer le guide", "en": "Close the guide" },
+  "guide.intro": { "fr": "Je suis un assistant IA. Je connais le menu, les allergènes inscrits, les heures et la livraison. Je peux me tromper : pour une allergie, appelez le {phone}.", "en": "I am an AI assistant. I know the menu, the listed allergens, the hours and delivery. I can be wrong: for an allergy, call {phone}." },
+  "guide.privacy_note": { "fr": "Votre question est envoyée à Anthropic pour y répondre. N’écrivez pas de renseignements personnels.", "en": "Your question is sent to Anthropic to answer it. Do not include personal details." },
+  "guide.question": { "fr": "Votre question", "en": "Your question" },
+  "guide.send": { "fr": "Demander", "en": "Ask" },
+  "guide.stop": { "fr": "Arrêter", "en": "Stop" },
+  "guide.restart": { "fr": "Recommencer", "en": "Start over" },
+  "guide.waiting": { "fr": "Je cherche dans le menu.", "en": "Checking the menu." },
+  "guide.error": { "fr": "Le guide ne répond pas. Le menu fonctionne, ou appelez le {phone}.", "en": "The guide is not answering. The menu works, or call {phone}." },
+  "guide.wait": { "fr": "Beaucoup de questions d’un coup. Réessayez dans dix minutes ou appelez le {phone}.", "en": "That is a lot of questions at once. Try again in ten minutes or call {phone}." },
+  "guide.example_1": { "fr": "Quels plats sont sans gluten ?", "en": "Which dishes have no gluten?" },
+  "guide.example_2": { "fr": "Livrez-vous dans le H2J ?", "en": "Do you deliver to H2J?" },
+  "guide.example_3": { "fr": "Comment marche l’offre 2 pour 1 ?", "en": "How does the 2 for 1 offer work?" },
+  "guide.source_ai": { "fr": "Réponse écrite par IA", "en": "Answer written by AI" },
+  "guide.source_rules": { "fr": "Réponse automatique", "en": "Automatic answer" },
+  "guide.fact_hours": { "fr": "Heures d’ouverture", "en": "Opening hours" },
+  "guide.fact_delivery": { "fr": "Hors de ces secteurs, il n’y a pas de livraison : la commande peut être ramassée.", "en": "Outside these areas there is no delivery: the order can be picked up." },
+  "guide.fact_other": { "fr": "Bon à savoir", "en": "Good to know" },
+  "guide.zone": { "fr": "{areas} : livraison {fee}, minimum {minimum}.", "en": "{areas}: delivery {fee}, minimum {minimum}." },
+  "guide.offer": { "fr": "L’offre 2 repas pour 1 prix coûte {price} avant taxes. Choisissez deux repas parmi les plats admissibles et le niveau d’épices de chacun. Les accompagnements se commandent à part.", "en": "The 2 meals for 1 price offer is {price} before tax. Pick two of the eligible meals and a spice level for each. Sides are ordered separately." },
+  "guide.order": { "fr": "Touchez le + d’un plat, choisissez vos options, puis ouvrez le panier. Choisissez à ramasser ou livraison, une heure, puis payez. On peut commander à toute heure pour une plage où la cuisine est ouverte.", "en": "Tap the + on a dish, choose your options, then open the cart. Choose pickup or delivery, a time, then pay. You can order at any hour for a time when the kitchen is open." },
+  "guide.payment": { "fr": "Vous pouvez payer par carte en ligne, au comptoir pour une commande à ramasser, ou comptant à la livraison jusqu’à {limit}.", "en": "You can pay online by card, at the counter for pickup, or in cash on delivery up to {limit}." },
+  "guide.change": { "fr": "Suivez votre commande avec le lien du courriel de confirmation, ou sur la page Suivi avec le numéro et le courriel. Vous pouvez l’annuler vous-même tant que la cuisine ne l’a pas acceptée. Ensuite, ou pour la modifier, appelez le {phone}.", "en": "Follow your order with the link in the confirmation email, or on the Track order page with its number and email. You can cancel it yourself until the kitchen accepts it. After that, or to change it, call {phone}." },
+  "guide.halal": { "fr": "Le menu ne contient ni porc ni alcool. Aucune certification halal n’est affichée sur le site : appelez le {phone} pour en parler.", "en": "The menu has no pork and no alcohol. No halal certification is shown on this site: call {phone} to ask about it." },
+  "guide.tax": { "fr": "Les prix sont avant taxes : TPS 5 % et TVQ 9,975 % s’ajoutent. Il n’y a pas de pourboire ni d’autres frais.", "en": "Prices are before tax: GST 5% and QST 9.975% are added. There is no tip and no other fee." },
+  "guide.pickup": { "fr": "Pour ramasser : {place}. Téléphone : {phone}.", "en": "For pickup: {place}. Phone: {phone}." },
+  "guide.privacy": { "fr": "Les données d’une commande sont effacées après {days} jours. Les questions au guide ne sont pas gardées par le restaurant.", "en": "Order data is deleted after {days} days. Questions to the guide are not kept by the restaurant." },
+  "guide.spicy": { "fr": "Pour la plupart des repas, vous choisissez doux, moyen ou fort.", "en": "For most meals you choose mild, medium or hot." },
+  "guide.veggie": { "fr": "Plats sans viande : {list}.", "en": "Dishes without meat: {list}." },
+  "guide.cheapest": { "fr": "Le repas le moins cher est {name}, à {price} avant taxes.", "en": "The lowest-priced meal is {name}, at {price} before tax." },
+  "guide.dish": { "fr": "{name} : {price} avant taxes. {text} {allergens}", "en": "{name}: {price} before tax. {text} {allergens}" },
+  "guide.area_yes": { "fr": "Oui, nous livrons dans le {area} : {fee} de livraison, commande minimum {minimum}.", "en": "Yes, we deliver to {area}: {fee} for delivery, minimum order {minimum}." },
+  "guide.area_no": { "fr": "Nous ne livrons pas dans le {area}. Vous pouvez ramasser votre commande.", "en": "We do not deliver to {area}. You can pick up your order instead." },
+  "guide.allergen_with": { "fr": "Ces plats contiennent l’allergène « {allergen} » : {list}. Il n’est pas inscrit dans la recette des autres plats.", "en": "These dishes list the allergen “{allergen}”: {list}. It is not listed in the recipe of the other dishes." },
+  "guide.allergen_none": { "fr": "Aucun plat n’inscrit l’allergène « {allergen} » dans sa recette de base.", "en": "No dish lists the allergen “{allergen}” in its basic recipe." },
+  "guide.allergens": { "fr": "Les allergènes sont inscrits sur chaque plat. Pour une allergie, confirmez toujours avec le restaurant au {phone}.", "en": "Allergens are listed on each dish. For an allergy, always confirm with the restaurant at {phone}." },
+  "guide.unknown": { "fr": "Je n’ai pas cette information. Appelez le restaurant au {phone}.", "en": "I do not have that information. Call the restaurant at {phone}." },
+  "day.1": { "fr": "Lundi", "en": "Monday" },
+  "day.2": { "fr": "Mardi", "en": "Tuesday" },
+  "day.3": { "fr": "Mercredi", "en": "Wednesday" },
+  "day.4": { "fr": "Jeudi", "en": "Thursday" },
+  "day.5": { "fr": "Vendredi", "en": "Friday" },
+  "day.6": { "fr": "Samedi", "en": "Saturday" },
+  "day.7": { "fr": "Dimanche", "en": "Sunday" },
+  "cart.menu": { "fr": "Voir le menu", "en": "See the menu" },
+  "kitchen.note": { "fr": "Note pour la cuisine", "en": "Note for the kitchen" },
+  "cart.see_count": { "fr": "Panier ({count})", "en": "Cart ({count})" },
+  "dish.allergens_short": { "fr": "Allergènes : {list}", "en": "Allergens: {list}" },
+  "site.quick": { "fr": "Accès rapide", "en": "Quick access" },
+  "down.title": { "fr": "Le site est en pause", "en": "The site is taking a break" },
+  "down.text": { "fr": "Quelque chose ne fonctionne pas de notre côté. Réessayez dans quelques minutes, ou appelez-nous au {phone}. Si vous veniez de payer, ne payez pas une deuxième fois : appelez-nous.", "en": "Something is not working on our side. Try again in a few minutes, or call us at {phone}. If you just paid, do not pay again: call us." },
+  "error.cash_many": { "fr": "Vous avez déjà plusieurs commandes à payer sur place aujourd’hui. Payez en ligne, ou appelez le {phone}.", "en": "You already have several orders to pay in person today. Pay online, or call {phone}." },
+  "thanks.refunded_title": { "fr": "Commande remboursée", "en": "Order refunded" },
+  "thanks.refunded_text": { "fr": "Cette commande ne sera pas préparée. Le remboursement passe par le même moyen de paiement.", "en": "This order will not be prepared. The refund goes back the same way you paid." },
+  "email.see_screen": { "fr": "Le nom, le téléphone et l’adresse sont à l’écran de la cuisine.", "en": "The name, phone and address are on the kitchen screen." },
+  "email.note": { "fr": "Note du client", "en": "Customer’s note" },
+  "kitchen.signed_out": { "fr": "Votre session est terminée. Les nouvelles commandes n’arrivent pas ici. Connectez-vous de nouveau.", "en": "Your session has ended. New orders are not arriving here. Sign in again." },
+  "guide.allergen_options": { "fr": "Ces options en contiennent aussi : {list}.", "en": "These options contain it too: {list}." },
+  "guide.allergen_end": { "fr": "Confirmez toujours avec le restaurant au {phone}.", "en": "Always confirm with the restaurant at {phone}." },
+  "guide.allergen_offer": { "fr": "L’offre 2 repas pour 1 prix contient les allergènes des deux repas choisis.", "en": "The 2 meals for 1 price offer has the allergens of the two meals you pick." },
+  "guide.allergen_with_only": { "fr": "Ces plats contiennent l’allergène « {allergen} » : {list}.", "en": "These dishes list the allergen “{allergen}”: {list}." },
+  "guide.allergen_unknown": { "fr": "Attention : les allergènes ne sont pas encore inscrits pour {list}. Demandez-nous avant de commander.", "en": "Careful: allergens are not listed yet for {list}. Ask us before you order." },
+  "guide.no_offer": { "fr": "Il n’y a pas d’offre de deux repas en ce moment.", "en": "There is no two-meal offer right now." },
+  "guide.no_veggie": { "fr": "Il n’y a pas de plat sans viande au menu en ce moment. Appelez le {phone} pour en parler.", "en": "There is no dish without meat on the menu right now. Call {phone} to ask about it." },
+  "guide.no_delivery": { "fr": "Nous ne livrons pas en ce moment. Vous pouvez commander et ramasser votre repas.", "en": "We do not deliver right now. You can order and pick up your meal." },
+  "guide.no_pickup": { "fr": "On ne peut pas ramasser une commande en ce moment. Nous livrons. Téléphone : {phone}.", "en": "Pickup is not possible right now. We deliver. Phone: {phone}." },
+  "guide.fact_delivery_only": { "fr": "Hors de ces secteurs, il n’y a pas de livraison.", "en": "Outside these areas there is no delivery." },
+  "guide.area_no_only": { "fr": "Nous ne livrons pas dans le {area}.", "en": "We do not deliver to {area}." },
+  "guide.payment_pickup": { "fr": "Vous pouvez payer par carte en ligne, ou au comptoir quand vous ramassez votre commande.", "en": "You can pay online by card, or at the counter when you pick up your order." },
+  "guide.payment_delivery": { "fr": "Vous pouvez payer par carte en ligne, ou comptant à la livraison jusqu’à {limit}.", "en": "You can pay online by card, or in cash on delivery up to {limit}." },
+  "guide.order_pickup": { "fr": "Touchez le + d’un plat, choisissez vos options, puis ouvrez le panier. Choisissez une heure pour ramasser, puis payez. On peut commander à toute heure pour une plage où la cuisine est ouverte.", "en": "Tap the + on a dish, choose your options, then open the cart. Choose a pickup time, then pay. You can order at any hour for a time when the kitchen is open." },
+  "guide.order_delivery": { "fr": "Touchez le + d’un plat, choisissez vos options, puis ouvrez le panier. Choisissez une heure de livraison, puis payez. On peut commander à toute heure pour une plage où la cuisine est ouverte.", "en": "Tap the + on a dish, choose your options, then open the cart. Choose a delivery time, then pay. You can order at any hour for a time when the kitchen is open." },
+  "guide.halal_dishes": { "fr": "Le menu ne contient ni porc ni alcool. Certification affichée pour ces plats : {list} Pour les autres plats, appelez le {phone}.", "en": "The menu has no pork and no alcohol. Certification shown for these dishes: {list} For the other dishes, call {phone}." },
+  "guide.all_sold_out": { "fr": "Tous les repas sont épuisés pour l’instant. Appelez le {phone} pour savoir quand ils reviennent.", "en": "Every meal is sold out for now. Call {phone} to ask when they are back." },
+  "error.note_long": { "fr": "La note est trop longue : {max} caractères au plus. Pour une allergie, appelez-nous.", "en": "The note is too long: {max} characters at most. For an allergy, call us." },
+  "kitchen.closed_note": { "fr": "Retirée de l’écran de la cuisine : personne ne l’a terminée des heures après son heure.", "en": "Taken off the kitchen screen: nobody finished it hours after its time." },
+  "kitchen.no_time_note": { "fr": "Cette commande n’a pas d’heure réservée : elle n’apparaît pas à l’écran de la cuisine. Prévenez la cuisine.", "en": "This order has no reserved time: it does not appear on the kitchen screen. Tell the kitchen." },
+  "account.title": { "fr": "Mon compte", "en": "My account" },
+  "account.optional": { "fr": "(facultatif)", "en": "(optional)" },
+  "account.sign_in_title": { "fr": "Connexion", "en": "Sign in" },
+  "account.sign_in_text": { "fr": "Clients et équipe se connectent ici.", "en": "Customers and staff sign in here." },
+  "account.email": { "fr": "Courriel", "en": "Email" },
+  "account.password": { "fr": "Mot de passe", "en": "Password" },
+  "account.present_password": { "fr": "Mot de passe actuel", "en": "Present password" },
+  "account.new_password": { "fr": "Nouveau mot de passe", "en": "New password" },
+  "account.password_help": { "fr": "{least} caractères au moins. Une phrase courte est facile à retenir.", "en": "At least {least} characters. A short sentence is easy to remember." },
+  "account.remember": { "fr": "Rester connecté sur cet appareil", "en": "Stay signed in on this device" },
+  "account.forgotten": { "fr": "Mot de passe oublié ?", "en": "Forgotten password?" },
+  "account.forgotten_title": { "fr": "Mot de passe oublié", "en": "Forgotten password" },
+  "account.forgotten_text": { "fr": "Entrez votre courriel. Nous vous envoyons un lien pour choisir un nouveau mot de passe.", "en": "Enter your email. We will send you a link to choose a new password." },
+  "account.send_link": { "fr": "Envoyer le lien", "en": "Send the link" },
+  "account.back_sign_in": { "fr": "Retour à la connexion", "en": "Back to sign-in" },
+  "account.new_title": { "fr": "Choisissez un nouveau mot de passe", "en": "Choose a new password" },
+  "account.no_account": { "fr": "Pas encore de compte ?", "en": "No account yet?" },
+  "account.no_account_text": { "fr": "Le compte est facultatif. Il garde votre adresse et vos commandes pour aller plus vite la prochaine fois.", "en": "An account is optional. It keeps your address and orders, so the next time is faster." },
+  "account.register": { "fr": "Créer un compte", "en": "Create an account" },
+  "account.register_title": { "fr": "Créer un compte", "en": "Create an account" },
+  "account.register_text": { "fr": "Votre adresse et vos commandes au même endroit, et vos plats préférés en une touche.", "en": "Your address and orders in one place, and your favourite dishes in one tap." },
+  "account.register_privacy": { "fr": "Vous pouvez supprimer votre compte à tout moment.", "en": "You can delete your account at any time." },
+  "account.first_name": { "fr": "Prénom", "en": "First name" },
+  "account.last_name": { "fr": "Nom", "en": "Last name" },
+  "account.phone": { "fr": "Téléphone", "en": "Phone" },
+  "account.address": { "fr": "Adresse de livraison", "en": "Delivery address" },
+  "account.address_help": { "fr": "Elle sera remplie d’avance à votre prochaine commande.", "en": "It will be filled in for your next order." },
+  "account.address_2": { "fr": "Appartement", "en": "Apartment" },
+  "account.city": { "fr": "Ville", "en": "City" },
+  "account.postcode": { "fr": "Code postal", "en": "Postal code" },
+  "account.save": { "fr": "Enregistrer", "en": "Save" },
+  "account.profile": { "fr": "Mes renseignements", "en": "My details" },
+  "account.back": { "fr": "Retour", "en": "Back" },
+  "account.change_email": { "fr": "Changer le courriel", "en": "Change the email" },
+  "account.change_password": { "fr": "Changer le mot de passe", "en": "Change the password" },
+  "account.delete": { "fr": "Supprimer mon compte", "en": "Delete my account" },
+  "account.delete_text": { "fr": "Votre compte et vos renseignements sont effacés tout de suite. Une commande en cours sera quand même préparée.", "en": "Your account and details are deleted at once. An order in progress will still be prepared." },
+  "account.delete_ask": { "fr": "Supprimer votre compte ? On ne peut pas revenir en arrière.", "en": "Delete your account? This cannot be undone." },
+  "account.hello": { "fr": "Bonjour {name}", "en": "Hello {name}" },
+  "account.orders": { "fr": "Mes commandes", "en": "My orders" },
+  "account.no_orders": { "fr": "Vos commandes apparaîtront ici.", "en": "Your orders will appear here." },
+  "account.again": { "fr": "Commander de nouveau", "en": "Order again" },
+  "account.after_order": { "fr": "Créer un compte avec ces renseignements", "en": "Create an account with these details" },
+  "account.done_mail": { "fr": "Si un compte existe pour ce courriel, un lien vient de partir. Regardez aussi dans les indésirables.", "en": "If an account exists for this email, a link is on its way. Check your spam folder too." },
+  "account.done_password": { "fr": "Votre nouveau mot de passe est enregistré. Connectez-vous.", "en": "Your new password is saved. Sign in." },
+  "account.done_saved": { "fr": "C’est enregistré.", "en": "Saved." },
+  "account.done_deleted": { "fr": "Votre compte est supprimé.", "en": "Your account is deleted." },
+  "account.done_welcome": { "fr": "Votre compte est prêt.", "en": "Your account is ready." },
+  "account.too_many": { "fr": "Trop d’essais. Attendez un peu avant de recommencer.", "en": "Too many tries. Wait a while before trying again." },
+  "account.old_link": { "fr": "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.", "en": "This link has expired or was already used. Ask for a new one." },
+  "account.old_form": { "fr": "Cette page était ouverte depuis trop longtemps. Essayez encore.", "en": "This page was open for too long. Try again." },
+  "account.signed_out": { "fr": "Votre session est terminée. Connectez-vous de nouveau.", "en": "Your session has ended. Sign in again." },
+  "account.password_short": { "fr": "Le mot de passe doit avoir au moins {least} caractères.", "en": "The password needs at least {least} characters." },
+  "account.password_easy": { "fr": "Ce mot de passe est trop facile à deviner.", "en": "This password is too easy to guess." },
+  "account.wrong_password": { "fr": "Le mot de passe actuel n’est pas bon.", "en": "The present password is not right." },
+  "account.need_name": { "fr": "Écrivez un nom.", "en": "Write a name." },
+  "account.need_email": { "fr": "Écrivez une adresse courriel valide.", "en": "Write a valid email address." },
+  "account.exists": { "fr": "Ce courriel ne peut pas être utilisé. Si vous avez déjà un compte, connectez-vous ou demandez un nouveau mot de passe.", "en": "This email cannot be used. If you already have an account, sign in or ask for a new password." },
+  "account.team_delete": { "fr": "Ce compte est celui d’un membre de l’équipe. Le propriétaire peut le retirer.", "en": "This account belongs to a team member. The owner can remove it." },
+  "track.short": { "fr": "Suivi", "en": "Track order" },
+  "track.button": { "fr": "Suivre ma commande", "en": "Track my order" },
+  "track.text": { "fr": "Entrez le numéro et le courriel de votre commande. Ils sont dans le courriel de confirmation.", "en": "Enter the number and email of your order. They are in the confirmation email." },
+  "track.number": { "fr": "Numéro de commande", "en": "Order number" },
+  "track.find": { "fr": "Voir ma commande", "en": "See my order" },
+  "track.have_account": { "fr": "Vous avez un compte ? Vos commandes sont dans", "en": "Do you have an account? Your orders are in" },
+  "track.keep": { "fr": "Ouvrir la page de suivi", "en": "Open the tracking page" },
+  "track.not_found": { "fr": "Aucune commande avec ce numéro et ce courriel. Vérifiez la confirmation.", "en": "No order with this number and email. Check the confirmation." },
+  "track.too_late": { "fr": "La cuisine a déjà commencé. Appelez le {phone}.", "en": "The kitchen has already started. Call {phone}." },
+  "track.cancel": { "fr": "Annuler ma commande", "en": "Cancel my order" },
+  "track.cancel_text": { "fr": "Vous pouvez annuler tant que la cuisine n’a pas accepté.", "en": "You can cancel until the kitchen accepts the order." },
+  "track.cancel_ask": { "fr": "Annuler cette commande ?", "en": "Cancel this order?" },
+  "track.delay": { "fr": "La cuisine a besoin de {minutes} minutes de plus.", "en": "The kitchen needs {minutes} more minutes." },
+  "track.waiting": { "fr": "Nous attendons le paiement", "en": "We are waiting for the payment" },
+  "track.cancelled": { "fr": "Cette commande est annulée", "en": "This order is cancelled" },
+  "track.pickup_new": { "fr": "Commande reçue", "en": "Order received" },
+  "track.pickup_accepted": { "fr": "En préparation", "en": "In preparation" },
+  "track.pickup_ready": { "fr": "Prête à ramasser", "en": "Ready for pickup" },
+  "track.pickup_completed": { "fr": "Remise", "en": "Picked up" },
+  "track.delivery_new": { "fr": "Commande reçue", "en": "Order received" },
+  "track.delivery_accepted": { "fr": "En préparation", "en": "In preparation" },
+  "track.delivery_on_way": { "fr": "En route", "en": "On its way" },
+  "track.delivery_completed": { "fr": "Livrée", "en": "Delivered" },
+  "track.pickup_new_title": { "fr": "Le restaurant a votre commande", "en": "The restaurant has your order" },
+  "track.pickup_accepted_title": { "fr": "La cuisine prépare votre commande", "en": "The kitchen is preparing your order" },
+  "track.pickup_ready_title": { "fr": "Votre commande est prête", "en": "Your order is ready" },
+  "track.pickup_completed_title": { "fr": "Commande remise. Bon appétit !", "en": "Order picked up. Enjoy!" },
+  "track.delivery_new_title": { "fr": "Le restaurant a votre commande", "en": "The restaurant has your order" },
+  "track.delivery_accepted_title": { "fr": "La cuisine prépare votre commande", "en": "The kitchen is preparing your order" },
+  "track.delivery_on_way_title": { "fr": "Votre commande est en route", "en": "Your order is on its way" },
+  "track.delivery_completed_title": { "fr": "Commande livrée. Bon appétit !", "en": "Order delivered. Enjoy!" },
+  "reason.sold_out": { "fr": "Il nous manque un ingrédient pour cette commande.", "en": "We have run out of something for this order." },
+  "reason.busy": { "fr": "La cuisine est trop occupée pour la préparer à temps.", "en": "The kitchen is too busy to prepare it on time." },
+  "reason.closing": { "fr": "Le restaurant ferme plus tôt.", "en": "The restaurant is closing early." },
+  "reason.address": { "fr": "Nous ne pouvons pas livrer à cette adresse.", "en": "We cannot deliver to this address." },
+  "reason.customer": { "fr": "Annulée à la demande du client.", "en": "Cancelled at the customer’s request." },
+  "reason.other": { "fr": "Le restaurant ne peut pas la préparer.", "en": "The restaurant cannot prepare it." },
+  "cart.discount": { "fr": "Rabais {code}", "en": "Discount {code}" },
+  "cart.again_missing": { "fr": "Certains plats ne sont plus offerts ou ont changé. Choisissez-les au menu.", "en": "Some dishes are no longer offered or have changed. Pick them from the menu." },
+  "order.refunded": { "fr": "Remboursé", "en": "Refunded" },
+  "kitchen.state_on_way": { "fr": "En livraison", "en": "On its way" },
+  "kitchen.do_ready_delivery": { "fr": "Partie en livraison", "en": "Out for delivery" },
+  "kitchen.do_on_way": { "fr": "Livrée", "en": "Delivered" },
+  "kitchen.delay": { "fr": "+ 10 minutes", "en": "+ 10 minutes" },
+  "kitchen.print": { "fr": "Imprimer", "en": "Print" },
+  "kitchen.refuse": { "fr": "Refuser la commande", "en": "Refuse the order" },
+  "kitchen.refuse_reason": { "fr": "Raison donnée au client", "en": "Reason given to the customer" },
+  "kitchen.refund_failed": { "fr": "Remboursement non fait : prévenez le gérant", "en": "Refund not done: tell the manager" },
+  "email.ready_subject": { "fr": "{site} : votre commande no {number} est prête", "en": "{site}: your order {number} is ready" },
+  "email.ready_title": { "fr": "Votre commande no {number} est prête", "en": "Your order {number} is ready" },
+  "email.ready_intro": { "fr": "Bonjour {name}, vous pouvez venir la chercher.", "en": "Hello {name}, you can come and pick it up." },
+  "email.on_way_subject": { "fr": "{site} : votre commande no {number} est en route", "en": "{site}: your order {number} is on its way" },
+  "email.on_way_title": { "fr": "Votre commande no {number} est en route", "en": "Your order {number} is on its way" },
+  "email.on_way_intro": { "fr": "Bonjour {name}, elle vient de quitter le restaurant.", "en": "Hello {name}, it has just left the restaurant." },
+  "email.refund_subject": { "fr": "{site} : remboursement de votre commande no {number}", "en": "{site}: refund for your order {number}" },
+  "email.refund_title": { "fr": "Nous vous avons remboursé", "en": "You have been refunded" },
+  "email.refund_intro": { "fr": "Bonjour {name}, un montant de {amount} a été remboursé pour votre commande no {number}. Une carte peut prendre de 5 à 10 jours.", "en": "Hello {name}, {amount} was refunded for your order {number}. A card can take 5 to 10 days." },
+  "notice.reset_subject": { "fr": "{site} : votre nouveau mot de passe", "en": "{site}: your new password" },
+  "notice.reset_title": { "fr": "Choisissez un nouveau mot de passe", "en": "Choose a new password" },
+  "notice.reset_text": { "fr": "Bonjour {name}, ce lien sert une seule fois et expire dans 24 heures. Si vous n’avez rien demandé, ignorez ce courriel : votre mot de passe ne change pas.", "en": "Hello {name}, this link works once and expires in 24 hours. If you did not ask for it, ignore this email: your password stays the same." },
+  "notice.reset_button": { "fr": "Choisir mon mot de passe", "en": "Choose my password" },
+  "notice.invite_subject": { "fr": "{site} : votre accès à l’équipe", "en": "{site}: your team access" },
+  "notice.invite_title": { "fr": "Bienvenue dans l’équipe", "en": "Welcome to the team" },
+  "notice.invite_text": { "fr": "Bonjour {name}, vous avez maintenant accès aux outils de {site}. Choisissez votre mot de passe. Le lien expire dans 24 heures ; ensuite, utilisez « Mot de passe oublié ».", "en": "Hello {name}, you now have access to the {site} tools. Choose your password. The link expires in 24 hours; after that, use “Forgotten password”." },
+  "notice.invite_button": { "fr": "Choisir mon mot de passe", "en": "Choose my password" },
+  "notice.welcome_subject": { "fr": "{site} : votre compte est prêt", "en": "{site}: your account is ready" },
+  "notice.welcome_title": { "fr": "Votre compte est prêt", "en": "Your account is ready" },
+  "notice.welcome_text": { "fr": "Bonjour {name}, vos prochaines commandes et votre adresse seront dans votre compte.", "en": "Hello {name}, your next orders and your address will be in your account." },
+  "notice.welcome_button": { "fr": "Ouvrir mon compte", "en": "Open my account" },
+  "notice.changed_subject": { "fr": "{site} : votre mot de passe a changé", "en": "{site}: your password was changed" },
+  "notice.changed_title": { "fr": "Votre mot de passe a changé", "en": "Your password was changed" },
+  "notice.changed_text": { "fr": "Bonjour {name}, si ce n’est pas vous, demandez tout de suite un nouveau mot de passe et appelez-nous.", "en": "Hello {name}, if this was not you, ask for a new password right away and call us." },
+  "notice.changed_button": { "fr": "Ouvrir mon compte", "en": "Open my account" },
+  "notice.moved_subject": { "fr": "{site} : votre compte a une nouvelle adresse courriel", "en": "{site}: your account has a new email address" },
+  "notice.moved_title": { "fr": "Votre adresse courriel a changé", "en": "Your email address was changed" },
+  "notice.moved_text": { "fr": "Bonjour {name}, votre compte utilise maintenant une autre adresse courriel. Si ce n’est pas vous, appelez-nous tout de suite au {phone}.", "en": "Hello {name}, your account now uses another email address. If this was not you, call us right away at {phone}." },
+  "notice.moved_button": { "fr": "Ouvrir la page du compte", "en": "Open the account page" }
 }

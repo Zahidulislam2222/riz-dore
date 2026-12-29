@@ -11,6 +11,7 @@ namespace RizDore\Ordering\Slots;
 
 use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Fulfilment\CheckoutRules;
+use RizDore\Ordering\Kitchen\Kitchen;
 use RizDore\Ordering\Language\Text;
 
 /** Confirms and releases places when an order changes. */
@@ -20,8 +21,19 @@ final class OrderSlots {
 	public static function register(): void {
 		add_action( 'woocommerce_order_status_processing', array( self::class, 'confirm' ), 5 );
 		add_action( 'woocommerce_order_status_completed', array( self::class, 'confirm' ), 5 );
+		foreach ( Kitchen::between() as $status ) {
+			// Normally confirmed long before. This is for a cancelled order that somebody opens again in the dashboard.
+			add_action( 'woocommerce_order_status_' . $status, array( self::class, 'reopen' ), 5 );
+		}
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'release' ), 5 );
 		add_action( 'woocommerce_order_status_refunded', array( self::class, 'release' ), 5 );
+	}
+
+	/** Opened again by hand. A tablet that is a moment late must not bring back an order that was just cancelled and refunded. */
+	public static function reopen( int $order_id ): void {
+		if ( ! Kitchen::is_moving() ) {
+			self::confirm( $order_id );
+		}
 	}
 
 	/** Paid, or a pay-later order that was accepted. */

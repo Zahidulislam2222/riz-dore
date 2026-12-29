@@ -30,6 +30,6 @@
 	<!-- Hooks and templates receive values they do not always need. -->
 	<rule ref="Generic.CodeAnalysis.UnusedFunctionParameter"><severity>0</severity></rule>
 	<rule ref="WordPress.WP.Capabilities">
-		<properties><property name="custom_capabilities" type="array"><element value="rd_kitchen"/><element value="manage_woocommerce"/><element value="edit_product"/></property></properties>
+		<properties><property name="custom_capabilities" type="array"><element value="rd_kitchen"/><element value="rd_orders"/><element value="rd_menu"/><element value="rd_manage"/><element value="rd_team"/><element value="manage_woocommerce"/><element value="edit_product"/></property></properties>
 	</rule>
 </ruleset>

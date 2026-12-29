@@ -34,9 +34,10 @@ final class Slots {
 		$today    = Clock::now()->setTimezone( Clock::zone() );
 		$rows     = array();
 		$ahead    = Config::int( 'slots.days_ahead' );
-		for ( $day = 0; $day <= $ahead; $day++ ) {
-			foreach ( Hours::periods( $today->modify( "+{$day} days" ) ) as $period ) {
-				for ( $at = $period[0]; $at < $period[1]; $at = $at->modify( "+{$minutes} minutes" ) ) {
+		// Yesterday too: its evening can last until after midnight.
+		for ( $day = -1; $day <= $ahead; $day++ ) {
+			foreach ( Hours::periods( $today->modify( "{$day} days" ) ) as $period ) {
+				for ( $at = self::on_grid( $period[0] ); $at < $period[1]; $at = $at->modify( "+{$minutes} minutes" ) ) {
 					foreach ( self::MODES as $mode ) {
 						$rows[] = array( $mode, $at->format( 'Y-m-d H:i:s' ), $settings['capacity'][ $mode ] );
 					}
@@ -51,6 +52,22 @@ final class Slots {
 		return $created;
 	}
 
+	/** This moment, or the next one on the fixed quarter-hours. Otherwise a new opening time would add slots between the old ones and double the places. */
+	private static function on_grid( \DateTimeImmutable $at ): \DateTimeImmutable {
+		$step = MINUTE_IN_SECONDS * Config::int( 'slots.minutes' );
+		return $at->setTimestamp( (int) ceil( $at->getTimestamp() / $step ) * $step );
+	}
+
+	/**
+	 * Coming slots that are closed now but have orders. Somebody has to call these customers.
+	 *
+	 * @return list<int>
+	 */
+	public static function closed_with_orders(): array {
+		global $wpdb;
+		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE closed = 1 AND reserved > 0 AND starts_at > %s', self::table(), Clock::sql() ) ) );
+	}
+
 	/** After a change of hours or capacity: update future slots. Orders already taken stay. */
 	public static function apply_settings(): void {
 		global $wpdb;
@@ -62,7 +79,8 @@ final class Slots {
 		}
 		$slots = $wpdb->get_results( $wpdb->prepare( 'SELECT id, starts_at, closed FROM %i WHERE starts_at > %s', $table, Clock::sql() ) );
 		foreach ( (array) $slots as $slot ) {
-			$closed = Hours::covers( self::utc( $slot->starts_at ) ) ? 0 : 1;
+			$at     = self::utc( $slot->starts_at );
+			$closed = Hours::covers( $at ) && self::on_grid( $at ) == $at ? 0 : 1; // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- Compares two moments.
 			if ( (int) $slot->closed !== $closed ) {
 				$wpdb->query( $wpdb->prepare( 'UPDATE %i SET closed = %d WHERE id = %d', $table, $closed, $slot->id ) );
 			}
@@ -147,7 +165,7 @@ final class Slots {
 	/** Open at this moment, and open long enough before it to prepare an order. */
 	private static function kitchen_can( \DateTimeImmutable $at, string $mode ): bool {
 		$lead = Config::int( "slots.lead_minutes.{$mode}" );
-		foreach ( Hours::periods( $at ) as $period ) {
+		foreach ( Hours::around( $at ) as $period ) {
 			if ( $at >= $period[0]->modify( "+{$lead} minutes" ) && $at < $period[1] ) {
 				return true;
 			}

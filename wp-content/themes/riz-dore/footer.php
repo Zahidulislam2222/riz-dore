@@ -16,8 +16,16 @@ $rd_shop = ! rd_is_checkout();
 <footer class="bottom">
 	<div class="bottom-grid">
 		<div>
-			<p class="logo">Riz Doré</p>
+			<p class="logo"><?php echo esc_html( Config::text( 'name' ) ); ?></p>
 			<p><?php echo esc_html( Text::pick( Config::list( 'place' ) ) ); ?><br><a href="tel:<?php echo esc_attr( Config::text( 'phone.link' ) ); ?>"><?php echo esc_html( Config::text( 'phone.display' ) ); ?></a></p>
+			<?php $rd_links = array_filter( array( 'Facebook' => Config::text( 'links.facebook' ), 'Instagram' => Config::text( 'links.instagram' ) ) ); ?>
+			<?php if ( array() !== $rd_links ) : ?>
+				<p>
+				<?php foreach ( $rd_links as $rd_name => $rd_link ) : ?>
+					<a href="<?php echo esc_url( $rd_link ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $rd_name ); ?> <span class="hidden"><?php rd_e( 'site.new_tab' ); ?></span></a>
+				<?php endforeach; ?>
+				</p>
+			<?php endif; ?>
 		</div>
 		<div>
 			<h2><?php rd_e( 'site.hours' ); ?></h2>
@@ -29,8 +37,10 @@ $rd_shop = ! rd_is_checkout();
 		</div>
 		<div>
 			<p class="honest"><?php rd_e( 'site.honest' ); ?></p>
-			<p><?php rd_e( 'site.pictures' ); ?></p>
-			<p><a href="<?php echo esc_url( Pages::url( 'privacy' ) ); ?>"><?php rd_e( 'site.privacy' ); ?></a> <a href="<?php echo esc_url( Pages::url( 'kitchen' ) ); ?>" rel="nofollow"><?php rd_e( 'site.staff' ); ?></a></p>
+			<?php if ( Config::flag( 'pictures.ai_note' ) ) : ?>
+				<p><?php rd_e( 'site.pictures' ); ?></p>
+			<?php endif; ?>
+			<p><a href="<?php echo esc_url( Pages::url( 'privacy' ) ); ?>"><?php rd_e( 'site.privacy' ); ?></a> <a href="<?php echo esc_url( Pages::url( 'account' ) ); ?>" rel="nofollow"><?php rd_e( 'site.staff' ); ?></a></p>
 		</div>
 	</div>
 </footer>

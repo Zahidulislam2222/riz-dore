@@ -5,10 +5,13 @@
  * @package RizDore
  */
 
+use RizDore\Ordering\Language\Language;
+use RizDore\Ordering\Language\Pages;
 use RizDore\Ordering\Language\Text;
 
 nocache_headers();
 $rd_allowed = current_user_can( 'rd_kitchen' );
+$rd_other   = Language::ENGLISH === Language::current() ? Language::FRENCH : Language::ENGLISH;
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -22,6 +25,10 @@ $rd_allowed = current_user_can( 'rd_kitchen' );
 	<h1><?php rd_e( 'kitchen.title' ); ?></h1>
 	<?php if ( $rd_allowed ) : ?>
 		<p data-updated></p>
+		<a href="<?php echo esc_url( Pages::translate_current( $rd_other ) ); ?>" lang="<?php echo esc_attr( $rd_other ); ?>"><?php rd_e( 'site.other_language' ); ?></a>
+		<?php if ( current_user_can( 'rd_orders' ) ) : ?>
+			<a href="<?php echo esc_url( Pages::url( 'manage' ) ); ?>"><?php rd_e( 'panel.title' ); ?></a>
+		<?php endif; ?>
 		<a href="<?php echo esc_url( wp_logout_url( (string) get_permalink() ) ); ?>"><?php rd_e( 'kitchen.sign_out' ); ?></a>
 	<?php endif; ?>
 </header>

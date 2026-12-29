@@ -79,13 +79,18 @@ final class CheckoutRules {
 	 * @param \WP_REST_Request $request Request.
 	 */
 	public static function limit_tries( mixed $result, \WP_REST_Server $server, \WP_REST_Request $request ): mixed {
-		// WordPress accepts any mix of capital letters in an address, so this must too.
-		if ( null !== $result || ! in_array( $request->get_method(), array( 'POST', 'PUT', 'PATCH' ), true ) || ! preg_match( '#^/wc/store(/v\d+)?/checkout(/\d+)?#i', $request->get_route(), $route ) ) {
-			return $result;
+		if ( null === $result && 'POST' === $request->get_method() && preg_match( '#/(apply-coupon|cart/coupons)$#i', $request->get_route() ) && ! RateLimit::allow( 'coupon_tries', Visitor::code() ) ) {
+			// Nobody may guess promo codes.
+			return new \WP_Error( 'rd_too_many_tries', Text::get( 'error.too_many_tries', array( 'phone' => Config::text( 'phone.display' ) ) ), array( 'status' => 429 ) );
 		}
-		if ( ! empty( $route[2] ) ) {
-			// Paying an old order here would skip its delivery fee, minimum and time. Customers pay from the order page.
+		if ( null === $result && preg_match( '#^/wc/store(/v\d+)?/(order|checkout)/#i', $request->get_route() ) ) {
+			// These show or pay an order from outside our pages. One of them gives phone and address to whoever has the
+			// tracking link and the email; the other skips fee, minimum and time.
 			return new \WP_Error( 'rd_closed', Text::get( 'error.old_form' ), array( 'status' => 403 ) );
+		}
+		// WordPress accepts any mix of capital letters in an address, so this must too.
+		if ( null !== $result || ! in_array( $request->get_method(), array( 'POST', 'PUT', 'PATCH' ), true ) || ! preg_match( '#^/wc/store(/v\d+)?/checkout#i', $request->get_route() ) ) {
+			return $result;
 		}
 		// WooCommerce saves the note and the payment method while the customer types. That is not a try to order.
 		if ( ! RateLimit::allow( 'POST' === $request->get_method() ? 'checkout_tries' : 'checkout_edits', Visitor::code() ) ) {

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { addMeal, clearLimits, openCart, say, setting, settled, wp } from './site.ts';
+import { addMeal, clearLimits, openCart, say, sendForm, setting, settled, wp } from './site.ts';
 
 const total = (page: Page) => page.evaluate(async () => ((await (await fetch('/wp-json/wc/store/v1/cart')).json()) as { totals: { total_price: string } }).totals.total_price);
 
@@ -135,9 +135,9 @@ test('kitchen: sign in, sound for a new order, stages, and a warning when the co
 	await page.goto('/cuisine/');
 	await expect(page.locator('[data-board]')).toHaveCount(0);
 	await page.locator('main a').first().click();
-	await page.locator('#user_login').fill('cuisine');
-	await page.locator('#user_pass').fill(password);
-	await page.locator('#wp-submit').click();
+	await page.locator('#f-name').fill('cuisine');
+	await page.locator('#f-password').fill(password);
+	await sendForm(page, page.locator('form:has(#f-password) [type=submit]'));
 	await expect(page).toHaveURL('/cuisine/');
 	await page.locator('[data-start] button').click();
 	await expect(page.locator('[data-board]')).toBeVisible();

@@ -29,7 +29,7 @@ final class CartChoices {
 		add_filter( 'woocommerce_get_item_data', array( self::class, 'show_in_cart' ), 10, 2 );
 		add_action( 'woocommerce_checkout_create_order_line_item', array( self::class, 'save_to_order' ), 10, 3 );
 		add_filter( 'woocommerce_order_item_get_formatted_meta_data', array( self::class, 'show_in_order' ), 10, 2 );
-		add_filter( 'woocommerce_hidden_order_itemmeta', static fn( array $keys ): array => array_merge( $keys, array( '_rd_choices', '_rd_note', '_rd_names' ) ) );
+		add_filter( 'woocommerce_hidden_order_itemmeta', static fn( array $keys ): array => array_merge( $keys, array( '_rd_choices', '_rd_chosen', '_rd_note', '_rd_names' ) ) );
 		add_filter( 'woocommerce_order_item_get_name', array( self::class, 'order_name' ), 10, 2 );
 		add_filter( 'woocommerce_quantity_input_max', static fn(): int => Config::int( 'limits.item_quantity' ) );
 		add_filter( 'woocommerce_store_api_product_quantity_maximum', static fn(): int => Config::int( 'limits.item_quantity' ) );
@@ -149,6 +149,7 @@ final class CartChoices {
 		}
 		$dish = new Dish( $product );
 		$line->update_meta_data( '_rd_choices', ChoiceRules::snapshot( $dish, $item[ self::KEY ]['choices'] ?? array() ) );
+		$line->update_meta_data( '_rd_chosen', $item[ self::KEY ]['choices'] ?? array() );
 		$line->update_meta_data( '_rd_note', (string) ( $item[ self::KEY ]['note'] ?? '' ) );
 		$line->update_meta_data(
 			'_rd_names',

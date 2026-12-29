@@ -12,6 +12,7 @@ namespace RizDore\Ordering\Mail;
 use RizDore\Ordering\Config\Clock;
 use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Config\Environment;
+use RizDore\Ordering\Kitchen\Kitchen;
 use RizDore\Ordering\Language\Language;
 use RizDore\Ordering\Language\Text;
 
@@ -26,7 +27,8 @@ final class Mailer {
 	/** Connect to orders and to WordPress mail. */
 	public static function register(): void {
 		add_action( 'rd_order_confirmed', array( self::class, 'after_confirmed' ), 20 );
-		add_action( 'rd_order_released', static fn( int $order_id ) => self::add( $order_id, 'cancelled' ), 20 );
+		add_action( 'rd_order_released', array( self::class, 'after_release' ), 20 );
+		add_action( 'rd_order_moved', array( self::class, 'after_move' ), 10, 2 );
 		add_action( 'phpmailer_init', array( self::class, 'use_smtp' ) );
 		add_filter( 'wp_mail_from', static fn(): string => Environment::get( 'MAIL_FROM' ) );
 		add_filter( 'wp_mail_from_name', static fn(): string => Config::text( 'name' ) );
@@ -48,6 +50,38 @@ final class Mailer {
 		self::forget( $order_id );
 		self::add( $order_id, 'confirmation' );
 		self::add( $order_id, 'restaurant' );
+	}
+
+	/** Cancelled before it was handed over: tell the customer. */
+	public static function after_release( int $order_id ): void {
+		if ( 'completed' !== Kitchen::state( $order_id ) ) {
+			self::add( $order_id, 'cancelled' );
+		}
+	}
+
+	/** The two moments a customer waits for. The owner can turn these emails off. */
+	public static function after_move( int $order_id, string $to ): void {
+		$order = wc_get_order( $order_id );
+		if ( ! $order instanceof \WC_Order || ! Config::flag( 'mail.progress' ) ) {
+			return;
+		}
+		if ( 'on_way' === $to || ( 'ready' === $to && 'delivery' !== $order->get_meta( '_rd_mode' ) ) ) {
+			self::add( $order_id, $to );
+		}
+	}
+
+	/** Send an email of this type once more, for example the confirmation or a second refund. */
+	public static function again( int $order_id, string $type ): void {
+		global $wpdb;
+		$wpdb->delete(
+			self::table(),
+			array(
+				'order_id' => $order_id,
+				'type'     => $type,
+			),
+			array( '%d', '%s' )
+		);
+		self::add( $order_id, $type );
 	}
 
 	/** Save a job. The same job twice is ignored. */
@@ -79,12 +113,13 @@ final class Mailer {
 			$wpdb->prepare( "SELECT order_id, type, language, tries, next_try_at, state FROM %i WHERE state IN ('waiting','sending') AND next_try_at <= %s ORDER BY next_try_at LIMIT 20", self::table(), Clock::sql() )
 		);
 		foreach ( (array) $jobs as $job ) {
+			$lease = Clock::sql( self::LEASE );
 			// Take the job only if nobody else changed it since we read it.
 			$mine = $wpdb->query(
 				$wpdb->prepare(
 					"UPDATE %i SET state = 'sending', tries = tries + 1, next_try_at = %s WHERE order_id = %d AND type = %s AND state = %s AND next_try_at = %s",
 					self::table(),
-					Clock::sql( self::LEASE ),
+					$lease,
 					$job->order_id,
 					$job->type,
 					$job->state,
@@ -100,9 +135,9 @@ final class Mailer {
 			$state = $done ? 'sent' : ( $tries >= Config::int( 'mail.tries' ) ? 'failed' : 'waiting' );
 			$wait  = (int) ( $waits[ min( $tries, count( $waits ) ) - 1 ] ?? 1 );
 			$wpdb->query(
-				$wpdb->prepare( 'UPDATE %i SET state = %s, next_try_at = %s WHERE order_id = %d AND type = %s', self::table(), $state, Clock::sql( $wait * MINUTE_IN_SECONDS ), $job->order_id, $job->type )
+				$wpdb->prepare( "UPDATE %i SET state = %s, next_try_at = %s WHERE order_id = %d AND type = %s AND state = 'sending' AND next_try_at = %s", self::table(), $state, Clock::sql( $wait * MINUTE_IN_SECONDS ), $job->order_id, $job->type, $lease )
 			);
-			$sent += $done ? 1 : 0;
+			$sent += $done ? 1 : 0; // A job asked for again in the meantime keeps its own state.
 		}
 		return $sent;
 	}
@@ -113,7 +148,11 @@ final class Mailer {
 		if ( ! $order instanceof \WC_Order ) {
 			return true;
 		}
-		$to = in_array( $type, array( 'restaurant', 'late' ), true ) ? Environment::get( 'RESTAURANT_EMAIL' ) : $order->get_billing_email();
+		if ( 'cancelled' === Kitchen::state( $order_id ) && in_array( $type, array( 'restaurant', 'late', 'confirmation', 'ready', 'on_way' ), true ) ) {
+			// It waited while mail was down. After a cancellation it would only confuse.
+			return true;
+		}
+		$to = in_array( $type, array( 'restaurant', 'late' ), true ) ? self::restaurant() : $order->get_billing_email();
 		if ( ! is_email( $to ) ) {
 			return false;
 		}
@@ -122,7 +161,7 @@ final class Mailer {
 				$language,
 				static fn(): bool => wp_mail(
 					$to,
-					Text::get( "email.{$type}_subject", array( 'number' => $order->get_order_number() ) ),
+					Text::get( "email.{$type}_subject", array( 'number' => $order->get_order_number(), 'site' => Config::text( 'name' ) ) ),
 					Message::html( $order, $type ),
 					array( 'Content-Type: text/html; charset=UTF-8' )
 				)
@@ -131,6 +170,12 @@ final class Mailer {
 			wc_get_logger()->error( "Email {$type} for order {$order_id}: " . $problem->getMessage(), array( 'source' => 'riz-dore' ) );
 			return false;
 		}
+	}
+
+	/** Where new orders are announced: the owner's address, or the one from the server settings. */
+	public static function restaurant(): string {
+		$own = Config::text( 'order_email' );
+		return '' === $own ? Environment::get( 'RESTAURANT_EMAIL' ) : $own;
 	}
 
 	/** Did an email of this order fail for good? */

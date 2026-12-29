@@ -1,15 +1,8 @@
-import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
-import { addMeal, chooseTime, clearLimits, openCart, say, wp } from './site.ts';
+import { addMeal, axe, chooseTime, clearLimits, openCart, say, wp } from './site.ts';
 
-const pages = { fr: ['/', '/menu/', '/confidentialite/', '/plat/burger-croustillant/', '/cuisine/', '/introuvable'], en: ['/en/', '/en/menu/', '/en/privacy/', '/en/plat/burger-croustillant/', '/en/kitchen/', '/en/missing'] };
+const pages = { fr: ['/', '/menu/', '/confidentialite/', '/plat/burger-croustillant/', '/cuisine/', '/compte/', '/compte/?vue=inscription', '/compte/?vue=oubli', '/compte/?vue=nouveau', '/suivi/', '/introuvable'], en: ['/en/', '/en/menu/', '/en/privacy/', '/en/plat/burger-croustillant/', '/en/kitchen/', '/en/account/', '/en/account/?vue=inscription', '/en/account/?vue=oubli', '/en/account/?vue=nouveau', '/en/track/', '/en/missing'] };
 const honest = { fr: 'Projet indépendant', en: 'Independent project' };
-
-async function axe(page: Page, name: string): Promise<void> {
-	const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).exclude('iframe').analyze();
-	expect(result.violations.map((item) => `${name}: ${item.id} ${item.nodes.map((node) => node.target.join(' ')).join(' | ')}`)).toEqual([]);
-}
 
 for (const language of ['fr', 'en'] as const) {
 	for (const width of [360, 1280]) {

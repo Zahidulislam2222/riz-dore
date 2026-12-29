@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
@@ -21,6 +23,46 @@ export function wp(...command: string[]): string {
 
 export const setClock = (seconds: number): string => wp('option', 'update', 'rd_clock_offset', String(seconds));
 export const clearLimits = (): string => wp('eval', 'global $wpdb; $wpdb->query( "DELETE FROM {$wpdb->prefix}rd_rate" ); $wpdb->query( "DELETE FROM {$wpdb->prefix}rd_slot_hold WHERE state = \'held\'" );');
+
+/** A test person with a role and a new random password. Deletes the one before. */
+export function person(role: string, name = role.replace(/^rd_/, '')): { email: string; password: string } {
+	const email = `test-${name}@example.com`;
+	const password = randomBytes(18).toString('base64url');
+	wp('eval', `require_once ABSPATH . 'wp-admin/includes/user.php'; $old = get_user_by( 'email', '${email}' ); if ( $old ) { wp_delete_user( $old->ID ); } wp_insert_user( array( 'user_login' => '${email}', 'user_email' => '${email}', 'user_pass' => '${password}', 'display_name' => 'Test ${name}', 'first_name' => 'Test ${name}', 'role' => '${role}' ) );`);
+	return { email, password };
+}
+
+/** Press a button that sends a form, and wait for the page after it. */
+export async function sendForm(page: Page, button: Locator): Promise<void> {
+	const answer = page.waitForResponse((response) => response.request().method() === 'POST' && response.request().isNavigationRequest());
+	await button.click();
+	await answer;
+	await page.waitForLoadState('load');
+}
+
+/** Sign in on our own page. */
+export async function signIn(page: Page, who: { email: string; password: string }, address = '/compte/'): Promise<void> {
+	await page.goto(address);
+	await page.locator('#f-name').fill(who.email);
+	await page.locator('#f-password').fill(who.password);
+	await sendForm(page, page.locator('form:has(#f-password) [type=submit]'));
+}
+
+/** Every finding of the accessibility check, as text. */
+export async function axe(page: Page, name: string): Promise<void> {
+	const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).exclude('iframe').analyze();
+	expect(result.violations.map((item) => `${name}: ${item.id} ${item.nodes.map((node) => node.target.join(' ')).join(' | ')}`)).toEqual([]);
+}
+
+/** Order one meal for pickup and pay at the counter. Gives the number of the order. */
+export async function orderMeal(page: Page, language: Language, email?: string, index = 1): Promise<string> {
+	await addMeal(page, language);
+	await chooseTime(await openCart(page), index);
+	await page.goto(language === 'en' ? '/en/checkout/' : '/commander/');
+	await fillCheckout(page, 'pickup', email);
+	await send(page);
+	return arrived(page, language);
+}
 
 export async function settled(place: Locator): Promise<void> {
 	await expect(place).not.toHaveAttribute('aria-busy', 'true');
@@ -95,12 +137,22 @@ interface Mail {
 	To: { Address: string }[];
 }
 
-/** Wait until the background job has sent the email of an order. */
-export async function mailFor(order: string, to: string): Promise<{ subject: string; html: string }> {
-	wp('eval', 'do_action( "rd_minute" );');
-	const list = (await (await fetch(`${setting('MAILBOX_URL')}/api/v1/messages?limit=50`)).json()) as { messages: Mail[] };
-	const mail = list.messages.find((item) => item.Subject.includes(order) && item.To[0]?.Address === to);
-	expect(mail, `Email for order ${order}`).toBeTruthy();
+/** Remove old emails to a test person, so that only a new one can be found. */
+export async function emptyMailbox(to: string): Promise<void> {
+	await fetch(`${setting('MAILBOX_URL')}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`, { method: 'DELETE' });
+}
+
+/** Newest email to a person with some words in its subject. The waiting jobs run first. */
+export async function mailFor(words: string, to: string): Promise<{ subject: string; html: string }> {
+	wp('eval', 'do_action( "rd_minute" ); ActionScheduler::runner()->run( "test" );');
+	let mail: Mail | undefined;
+	await expect
+		.poll(async () => {
+			const list = (await (await fetch(`${setting('MAILBOX_URL')}/api/v1/messages?limit=50`)).json()) as { messages: Mail[] };
+			mail = list.messages.find((item) => item.Subject.includes(words) && item.To[0]?.Address === to);
+			return mail !== undefined;
+		}, { message: `Email "${words}"`, timeout: 15_000 })
+		.toBe(true);
 	const body = (await (await fetch(`${setting('MAILBOX_URL')}/api/v1/message/${mail?.ID ?? ''}`)).json()) as { HTML: string };
 	return { subject: mail?.Subject ?? '', html: body.HTML.replaceAll('&nbsp;', ' ').replaceAll('\u00a0', ' ') };
 }

@@ -32,13 +32,30 @@ final class Dish {
 	/** Name in a language. */
 	public function name( ?string $language = null ): string {
 		$english = (string) $this->product->get_meta( '_rd_name_en' );
-		return Language::ENGLISH === ( $language ?? Language::current() ) && '' !== $english ? $english : (string) $this->product->get_name( 'edit' );
+		return self::plain( Language::ENGLISH === ( $language ?? Language::current() ) && '' !== $english ? $english : (string) $this->product->get_name( 'edit' ) );
 	}
 
 	/** Description in the present language, as plain text. */
 	public function text(): string {
 		$english = (string) $this->product->get_meta( '_rd_text_en' );
-		return wp_strip_all_tags( Language::ENGLISH === Language::current() && '' !== $english ? $english : (string) $this->product->get_short_description( 'edit' ) );
+		return self::plain( Language::ENGLISH === Language::current() && '' !== $english ? $english : (string) $this->product->get_short_description( 'edit' ) );
+	}
+
+	/** Is it hidden from the menu? */
+	public function hidden(): bool {
+		return 'publish' !== $this->product->get_status( 'edit' );
+	}
+
+	/** Name of its category in the present language. */
+	public function category(): string {
+		$term    = get_term( $this->product->get_category_ids( 'edit' )[0] ?? 0, 'product_cat' );
+		$english = $term instanceof \WP_Term ? (string) get_term_meta( $term->term_id, '_rd_name_en', true ) : '';
+		return $term instanceof \WP_Term ? self::plain( Language::ENGLISH === Language::current() && '' !== $english ? $english : $term->name ) : '';
+	}
+
+	/** WordPress saves "&" of most people as "&amp;". Scripts, emails and the guide need the letter itself; pages escape it again. */
+	public static function plain( string $text ): string {
+		return html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	}
 
 	/** Price before tax, in whole cents. */
@@ -83,7 +100,8 @@ final class Dish {
 
 	/** Do the allergens come from the meals chosen inside this offer? */
 	public function allergens_depend(): bool {
-		return 'yes' === $this->product->get_meta( '_rd_allergens_depend' );
+		$library = Library::groups();
+		return array() !== array_filter( $this->choice_ids(), static fn( string $id ): bool => 'offer_meals' === ( $library[ $id ]['source'] ?? '' ) );
 	}
 
 	/** Short allergen line for lists. The dish itself shows the full line. */

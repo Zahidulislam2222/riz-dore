@@ -16,6 +16,7 @@ use RizDore\Ordering\Http\RateLimit;
 use RizDore\Ordering\Http\Visitor;
 use RizDore\Ordering\Language\Text;
 use RizDore\Ordering\Menu\Dishes;
+use RizDore\Ordering\Menu\Library;
 
 /** A25, A28 (technical part) and protection. */
 final class MenuGuideSafetyTest extends Kitchenware {
@@ -165,6 +166,9 @@ final class MenuGuideSafetyTest extends Kitchenware {
 					$product->set_short_description( uniqid( 'text ' ) );
 					$product->save();
 				},
+				static fn() => update_term_meta( \RizDore\Ordering\Menu\Editor::categories()[0]->term_id, 'rd_test', uniqid() ),
+				static fn() => update_option( Library::OPTION, array_reverse( Library::groups(), true ) ),
+				static fn() => Config::save( array( 'modes' => array( 'pickup' => true, 'delivery' => false ) ) ),
 			) as $number => $change
 		) {
 			wp_mkdir_p( dirname( $file ) );
@@ -177,8 +181,8 @@ final class MenuGuideSafetyTest extends Kitchenware {
 	/** Every allergen of a dish and of each of its options reaches the visitor and the guide. */
 	public function test_guide_knows_the_allergens_of_options(): void {
 		$facts = Facts::text();
-		self::assertMatchesRegularExpression( '/Sauce dorée à l’ail [^\[)]*\[contient : œufs\]/u', $facts );
-		self::assertMatchesRegularExpression( '/Salade de chou \[contient : moutarde\]/u', $facts );
+		self::assertMatchesRegularExpression( '/Sauce dorée à l’ail [^\[)]*\[contient\x{A0}: œufs\]/u', $facts );
+		self::assertMatchesRegularExpression( '/Salade de chou \[contient\x{A0}: moutarde\]/u', $facts );
 		$eggs = Rules::answer( 'Quels plats contiennent des oeufs ?' )['answer'];
 		foreach ( array( 'Poulet croustillant miel et piment', 'Burger', 'Gâteau', 'Sauce dorée à l’ail', '2 repas pour 1 prix', '514 555-0142' ) as $words ) {
 			self::assertStringContainsString( $words, $eggs );
@@ -217,5 +221,87 @@ final class MenuGuideSafetyTest extends Kitchenware {
 				$product->save();
 			}
 		}
+	}
+
+	public function test_an_allergen_nobody_filled_in_never_looks_like_none(): void {
+		$dish = self::dish( 'poulet-miel-piment' );
+		$old  = $dish->allergens();
+		$dish->product->update_meta_data( '_rd_allergens', array() );
+		$dish->product->save();
+		$groups = Library::groups();
+		unset( $groups['extra']['options'][0]['allergens'] );
+		update_option( Library::OPTION, $groups );
+		try {
+			$html = '';
+			foreach ( array( 'offre-2-pour-1', 'riz-dore-poulet-braise' ) as $code ) {
+				ob_start();
+				require_once get_theme_file_path( 'functions.php' );
+				load_template( get_theme_file_path( 'parts/dish-form.php' ), false, array( 'dish' => self::dish( $code ), 'heading' => 'h2' ) );
+				$html .= (string) ob_get_clean();
+			}
+			self::assertMatchesRegularExpression( '/miel et piment\s*<small>allergènes\x{A0}: demandez-nous/u', $html );
+			self::assertMatchesRegularExpression( '/Sauce dorée à l’ail\s*<small>allergènes\x{A0}: demandez-nous/u', $html );
+			self::assertDoesNotMatchRegularExpression( '/Doux\s*<small>/u', $html, 'Filled in with "none"' );
+			$answer = Rules::answer( 'Quels plats contiennent du sésame ?' )['answer'];
+			self::assertMatchesRegularExpression( '/pas encore inscrits pour [^.]*Sauce dorée à l’ail[^.]*Poulet croustillant miel et piment\./u', $answer );
+			self::assertStringNotContainsString( 'autres plats', $answer );
+			self::assertMatchesRegularExpression( '/Sauce dorée à l’ail [^\[)]*\[allergènes\x{A0}: demandez-nous\]/u', Facts::text() );
+		} finally {
+			$dish->product->update_meta_data( '_rd_allergens', $old );
+			$dish->product->save();
+		}
+	}
+
+	public function test_every_priority_allergen_of_canada_can_be_ticked_and_asked(): void {
+		$known = Config::file( 'content/menu.json' )['allergens'];
+		$words = Config::file( 'content/guide.json' )['synonyms']['allergen_words'];
+		foreach ( array( 'milk', 'egg', 'wheat', 'soy', 'sesame', 'mustard', 'peanut', 'nuts', 'fish', 'crustaceans', 'molluscs', 'sulphites' ) as $code ) {
+			self::assertArrayHasKey( $code, $known );
+			self::assertArrayHasKey( $code, $words );
+		}
+		self::assertStringContainsString( 'crustacés', Rules::answer( 'Je suis allergique aux crevettes' )['answer'] );
+	}
+
+	public function test_guide_follows_what_the_restaurant_offers(): void {
+		Config::save( array( 'modes' => array( 'pickup' => true, 'delivery' => false ) ) );
+		foreach ( array( 'Livrez-vous ?', 'Livrez-vous dans le H2J ?' ) as $question ) {
+			self::assertStringContainsString( 'ne livrons pas', Rules::answer( $question )['answer'] );
+		}
+		self::assertStringNotContainsString( 'H2J', Facts::text() );
+		self::assertStringNotContainsString( 'livraison jusqu', Facts::text() );
+		Config::save( array( 'modes' => array( 'pickup' => false, 'delivery' => true ) ) );
+		self::assertStringNotContainsString( 'comptoir', Facts::text() );
+		self::assertStringNotContainsString( 'ramasser votre commande', Rules::answer( 'Livrez-vous dans le H9X ?' )['answer'] );
+	}
+
+	public function test_guide_names_a_certifier_and_a_missing_offer(): void {
+		$dish  = self::dish( 'brochettes-poulet' );
+		$offer = self::dish( 'offre-2-pour-1' );
+		$dish->product->update_meta_data( '_rd_halal_claim', 'yes' );
+		$dish->product->update_meta_data( '_rd_halal_certifier', 'Organisme d’essai' );
+		$dish->product->save();
+		$offer->product->set_status( 'draft' );
+		$offer->product->save();
+		try {
+			$halal = Rules::answer( 'Est-ce halal ?' )['answer'];
+			self::assertStringContainsString( 'Brochettes de poulet', $halal );
+			self::assertStringContainsString( 'Organisme d’essai', $halal );
+			self::assertStringNotContainsString( 'Aucune certification', $halal . Facts::text() );
+			self::assertStringContainsString( 'pas d’offre', Rules::answer( 'Comment marche l’offre 2 pour 1 ?' )['answer'] );
+			self::assertStringNotContainsString( '2 repas pour 1 prix', Rules::answer( 'Quels plats contiennent du lait ?' )['answer'] . Facts::text() );
+		} finally {
+			$dish->product->update_meta_data( '_rd_halal_claim', 'no' );
+			$dish->product->update_meta_data( '_rd_halal_certifier', '' );
+			$dish->product->save();
+			$offer->product->set_status( 'publish' );
+			$offer->product->save();
+		}
+	}
+
+	public function test_hours_show_coming_holidays_in_words(): void {
+		update_option( Hours::OPTION, array( 'closed_days' => array( '2020-01-01', '2027-01-01' ) ) );
+		$last = Facts::hours()[7];
+		self::assertStringContainsString( '1er janvier 2027', $last );
+		self::assertStringNotContainsString( '2020', $last );
 	}
 }

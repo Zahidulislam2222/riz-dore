@@ -1,6 +1,6 @@
 # Riz Doré
 
-An ordering website for a small chicken and rice restaurant in Montréal: menu, cart, pickup, delivery, payment and a kitchen screen, in French and English.
+An ordering website for a small chicken and rice restaurant in Montréal: menu, cart, pickup, delivery, payment, order tracking, customer accounts, an owner and staff panel, and a kitchen screen, in French and English.
 
 Independent project. Test payments only, nothing is prepared or delivered. Riz Doré is an example restaurant, not a business. The food pictures are made with AI.
 
@@ -10,18 +10,34 @@ Independent project. Test payments only, nothing is prepared or delivered. Riz D
 - **A real time for each order.** Every 15 minutes has a fixed number of places. The place is reserved before payment, so two people never get the last one.
 - **The server owns every price.** Dish, choices, offer, delivery fee, minimum and both taxes are calculated again on the server at each step.
 - **Three ways to pay.** Card through Stripe (test mode), PayPal sandbox (built, not tested yet), and cash at pickup or at the door.
-- **Kitchen screen.** New orders appear by themselves with sound, large buttons for each stage, and a warning when the connection is lost.
+- **Order tracking.** Each order has its own page that updates by itself, without an account. Customers can cancel until the kitchen accepts.
+- **Accounts, if you want one.** Saved address, orders, "order again", and a password reset by email. Ordering as a guest always works.
+- **Panel for the owner and the team.** At `/gestion/` (`/en/manage/`), made for a phone: orders, refunds, dishes, photos, choices, promo codes, hours, holidays, delivery areas, texts, sales and team. Phone photos are made smaller before they are sent, and a deleted dish can come back. No WordPress screens needed.
+- **Allergens that never guess.** Every dish and option lists them. One that nobody has filled in says "ask us", never "none".
+- **Kitchen screen.** New orders appear by themselves with sound, large buttons for each stage, more time or a refusal with a reason, printing, and a warning when the connection is lost.
 - **Menu guide.** An AI assistant answers questions about dishes, allergens, hours and delivery from the site's own facts. It takes no actions, has a spending limit, and a free rule-based guide takes over when it is off.
 - **French first.** `/` is French and `/en/` is English: pages, checkout, errors and emails.
 - **Privacy.** Order data is deleted after 30 days, again after every restored backup. No tracking, and no outside request before it is needed.
 
+## Who can do what
+
+| Role | Place | Rights |
+|---|---|---|
+| Customer | `/compte/` | own orders and details |
+| Kitchen | `/cuisine/` | accept, finish, delay and refuse orders |
+| Staff | `/gestion/` | kitchen, orders, dishes, photos, choices, sold out, pause |
+| Manager | `/gestion/` | staff, and refunds, codes, hours, delivery, texts, sales, customers |
+| Owner | `/gestion/` | everything, and the team |
+
+Everybody signs in at `/compte/`. On a live site managers and owners also get a code by email.
+
 ## How it is built
 
-WordPress and WooCommerce, with a theme (`wp-content/themes/riz-dore`) that only shows, and a plugin (`wp-content/plugins/riz-dore-ordering`) that holds every restaurant rule. No page builder and no paid plugin. MariaDB, Docker Compose, a little TypeScript (4.5 KB compressed on public pages).
+WordPress and WooCommerce, with a theme (`wp-content/themes/riz-dore`) that only shows, and a plugin (`wp-content/plugins/riz-dore-ordering`) that holds every restaurant rule. No page builder and no paid plugin. MariaDB, Docker Compose, a little TypeScript (under 5 KB compressed on public pages).
 
 | Folder | Holds |
 |---|---|
-| `config/` | hours, delivery areas, taxes, places per slot, limits |
+| `config/` | first values for hours, delivery areas and texts (the owner changes them in the panel), taxes, limits |
 | `content/` | every text in both languages, dishes, pictures |
 | `frontend/` | TypeScript, CSS, design values (`tokens.json`), browser tests |
 | `tests/` | PHP tests on a real database, guide questions, load test, release rehearsal |

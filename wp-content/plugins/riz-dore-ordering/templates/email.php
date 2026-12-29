@@ -8,6 +8,7 @@
 
 declare( strict_types=1 );
 
+use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Language\Text;
 
 defined( 'ABSPATH' ) || exit;
@@ -19,11 +20,17 @@ defined( 'ABSPATH' ) || exit;
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px">
 <tr><td style="padding:28px 24px 8px">
-	<p style="margin:0 0 8px;font-weight:bold;color:#8a4b00">Riz Doré</p>
+	<p style="margin:0 0 8px;font-weight:bold;color:#8a4b00"><?php echo esc_html( Config::text( 'name' ) ); ?></p>
 	<h1 style="margin:0 0 12px;font-size:24px;line-height:1.25"><?php echo esc_html( $data['title'] ); ?></h1>
 	<p style="margin:0 0 16px"><?php echo esc_html( $data['intro'] ); ?></p>
 	<p style="margin:0 0 4px"><strong><?php echo esc_html( $data['mode'] ); ?></strong><br><?php echo esc_html( $data['when'] ); ?><br><?php echo esc_html( $data['address'] ); ?></p>
 	<p style="margin:0 0 16px"><?php echo esc_html( $data['payment'] ); ?></p>
+	<?php if ( '' !== $data['reason'] ) : ?>
+		<p style="margin:0 0 16px"><?php echo esc_html( $data['reason'] ); ?></p>
+	<?php endif; ?>
+	<?php if ( '' !== $data['track'] ) : ?>
+		<p style="margin:0 0 20px"><a href="<?php echo esc_url( $data['track'] ); ?>" style="display:inline-block;padding:12px 20px;border-radius:12px;background:#0a6238;color:#ffffff;font-weight:bold;text-decoration:none"><?php echo esc_html( Text::get( 'track.button' ) ); ?></a></p>
+	<?php endif; ?>
 	<?php if ( '' !== $data['call'] ) : ?>
 		<p style="margin:0 0 16px"><strong><?php echo esc_html( $data['call'] ); ?></strong></p>
 	<?php endif; ?>
