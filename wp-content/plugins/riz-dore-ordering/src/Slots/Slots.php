@@ -14,7 +14,6 @@ use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Config\Hours;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Own tables, always live values.
-// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only fixed table names are inserted.
 
 /** Reads and creates slots. */
 final class Slots {
@@ -47,7 +46,7 @@ final class Slots {
 		$created = 0;
 		foreach ( array_chunk( $rows, 200 ) as $chunk ) {
 			$places   = implode( ',', array_fill( 0, count( $chunk ), '(%s, %s, %d)' ) );
-			$created += (int) $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO %i (mode, starts_at, capacity) VALUES {$places}", self::table(), ...array_merge( ...$chunk ) ) ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders -- One group of placeholders per row.
+			$created += (int) $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO %i (mode, starts_at, capacity) VALUES {$places}", self::table(), ...array_merge( ...$chunk ) ) ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $places holds placeholders only, one group per row.
 		}
 		return $created;
 	}
@@ -63,7 +62,7 @@ final class Slots {
 		}
 		$slots = $wpdb->get_results( $wpdb->prepare( 'SELECT id, starts_at, closed FROM %i WHERE starts_at > %s', $table, Clock::sql() ) );
 		foreach ( (array) $slots as $slot ) {
-			$closed = self::in_opening_hours( self::utc( $slot->starts_at ) ) ? 0 : 1;
+			$closed = Hours::covers( self::utc( $slot->starts_at ) ) ? 0 : 1;
 			if ( (int) $slot->closed !== $closed ) {
 				$wpdb->query( $wpdb->prepare( 'UPDATE %i SET closed = %d WHERE id = %d', $table, $closed, $slot->id ) );
 			}
@@ -97,7 +96,7 @@ final class Slots {
 		$list = array();
 		foreach ( $rows as $row ) {
 			$at = self::utc( $row->starts_at );
-			if ( self::in_opening_hours( $at ) ) {
+			if ( self::kitchen_can( $at, $mode ) ) {
 				$list[] = array(
 					'id' => (int) $row->id,
 					'at' => $at,
@@ -131,7 +130,7 @@ final class Slots {
 			&& ! Hours::settings()['paused']
 			&& $slot['at'] >= self::earliest( $mode )
 			&& $slot['at'] < Clock::now()->modify( '+' . Config::int( 'slots.days_ahead' ) . ' days' )
-			&& self::in_opening_hours( $slot['at'] );
+			&& self::kitchen_can( $slot['at'], $mode );
 	}
 
 	/** First moment the kitchen can have an order ready. */
@@ -145,10 +144,11 @@ final class Slots {
 		return ( $opening ?? $now )->modify( "+{$lead} minutes" );
 	}
 
-	/** Is this moment inside the opening hours, pause ignored? */
-	private static function in_opening_hours( \DateTimeImmutable $at ): bool {
+	/** Open at this moment, and open long enough before it to prepare an order. */
+	private static function kitchen_can( \DateTimeImmutable $at, string $mode ): bool {
+		$lead = Config::int( "slots.lead_minutes.{$mode}" );
 		foreach ( Hours::periods( $at ) as $period ) {
-			if ( $at >= $period[0] && $at < $period[1] ) {
+			if ( $at >= $period[0]->modify( "+{$lead} minutes" ) && $at < $period[1] ) {
 				return true;
 			}
 		}

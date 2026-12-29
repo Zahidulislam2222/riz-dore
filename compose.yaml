@@ -30,6 +30,7 @@ x-app-environment: &app-environment
   RESTAURANT_EMAIL:
   PERSONAL_DATA_DAYS:
   JOBS_INTERVAL_SECONDS:
+  PAGE_CACHE_SECONDS:
   GUIDE_AI:
   ANTHROPIC_API_KEY:
 
@@ -117,6 +118,7 @@ services:
       DB_NAME: "${DB_NAME}_test"
       GUIDE_AI: "off"
       PAYPAL_CLIENT_ID: ""
+      STRIPE_WEBHOOK_SECRET: message-secret-for-tests
     user: "33:33"
     working_dir: /app
     command: sh -c "setup.sh >/tmp/setup.log 2>&1 || { cat /tmp/setup.log; exit 1; }; vendor/bin/phpunit"

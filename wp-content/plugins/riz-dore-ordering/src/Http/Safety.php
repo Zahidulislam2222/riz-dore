@@ -84,9 +84,12 @@ final class Safety {
 		}
 	}
 
-	/** Outside the local copy, staff with settings rights must turn on a second factor first. */
+	/**
+	 * Outside the local copy, staff with settings rights must turn on a second factor first.
+	 * The command line has no sign-in; a redirect there would end setup half-way without an error.
+	 */
 	public static function require_second_factor(): void {
-		if ( Environment::is_local() || wp_doing_ajax() || ! current_user_can( 'manage_woocommerce' ) || ! class_exists( \Two_Factor_Core::class ) || \Two_Factor_Core::is_user_using_two_factor() ) {
+		if ( 'cli' === PHP_SAPI || Environment::is_local() || wp_doing_ajax() || ! current_user_can( 'manage_woocommerce' ) || ! class_exists( \Two_Factor_Core::class ) || \Two_Factor_Core::is_user_using_two_factor() ) {
 			return;
 		}
 		global $pagenow;

@@ -91,6 +91,9 @@ final class Installer {
 			'woocommerce_show_marketplace_suggestions'   => 'no',
 			'woocommerce_task_list_hidden'               => 'yes',
 			'woocommerce_coming_soon'                    => 'no',
+			// Shop logs can name a customer, so they hold problems only and are deleted soon.
+			'woocommerce_logs_level_threshold'           => 'warning',
+			'woocommerce_logs_retention_period_days'     => Config::int( 'privacy.log_days' ),
 			'woocommerce_feature_order_attribution_enabled' => 'no',
 			'woocommerce_permalinks'                     => array(
 				'product_base'           => '/plat',
@@ -139,14 +142,20 @@ final class Installer {
 		}
 	}
 
-	/** GST and QST for every order, both on the price before tax. */
+	/** GST and QST for every order, both on the price before tax. A changed rate in the settings is taken over. */
 	private function taxes(): void {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Setup step.
-		if ( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}woocommerce_tax_rates" ) > 0 ) {
+		$saved = $wpdb->get_results( "SELECT tax_rate_id, tax_rate, tax_rate_name FROM {$wpdb->prefix}woocommerce_tax_rates ORDER BY tax_rate_order", ARRAY_A );
+		$same  = static fn( array $a, array $b ): bool => (float) $a['tax_rate'] === (float) $b['rate'] && $a['tax_rate_name'] === $b['fr'];
+		$taxes = array_values( Config::list( 'taxes' ) );
+		if ( count( $saved ) === count( $taxes ) && array() === array_filter( $taxes, static fn( array $tax, int $number ): bool => ! $same( $saved[ $number ], $tax ), ARRAY_FILTER_USE_BOTH ) ) {
 			return;
 		}
-		foreach ( Config::list( 'taxes' ) as $number => $tax ) {
+		foreach ( $saved as $row ) {
+			\WC_Tax::_delete_tax_rate( (int) $row['tax_rate_id'] );
+		}
+		foreach ( $taxes as $number => $tax ) {
 			\WC_Tax::_insert_tax_rate(
 				array(
 					'tax_rate_country'  => 'CA',
@@ -161,7 +170,7 @@ final class Installer {
 				)
 			);
 		}
-		$this->log[] = 'Taxes created.';
+		$this->log[] = 'Taxes saved.';
 	}
 
 	/** One delivery zone; the price comes from our own method. */
@@ -187,24 +196,33 @@ final class Installer {
 		foreach ( Config::file( 'content/pages.json' ) as $name => $page ) {
 			$id     = (int) ( $ids[ $name ] ?? 0 );
 			$exists = $id > 0 && 'page' === get_post_type( $id );
-			if ( $exists && ! $this->refresh ) {
+			$file   = 'content/pages/' . $name;
+			$texts  = array( self::words( $file . '.fr.html' ), self::words( $file . '.en.html' ) );
+			$seed   = hash( 'sha256', implode( '|', $texts ) );
+			// New files replace an old page, except when the owner changed the page.
+			$own = $exists && self::seed( $id ) !== get_post_meta( $id, '_rd_seed', true );
+			if ( $exists && ! $this->refresh && ( $own || self::seed( $id ) === $seed ) ) {
 				continue;
 			}
-			$file         = 'content/pages/' . $name;
-			$post         = array(
+			$post = array(
 				'ID'             => $exists ? $id : 0,
 				'post_type'      => 'page',
 				'post_status'    => 'publish',
 				'post_title'     => $page['fr'],
 				'post_name'      => '' === $page['slug_fr'] ? 'accueil' : $page['slug_fr'],
-				'post_content'   => self::words( $file . '.fr.html' ),
+				'post_content'   => $texts[0],
 				'comment_status' => 'closed',
 				'meta_input'     => array(
 					'_rd_name_en'    => $page['en'],
-					'_rd_content_en' => self::words( $file . '.en.html' ),
+					'_rd_content_en' => $texts[1],
+					'_rd_seed'       => $seed,
 				),
 			);
-			$ids[ $name ] = (int) wp_insert_post( wp_slash( $post ) );
+			if ( $exists && ! $this->refresh ) {
+				// Only the texts are new. Names and addresses may be the owner's.
+				unset( $post['post_title'], $post['post_name'], $post['meta_input']['_rd_name_en'] );
+			}
+			$ids[ $name ] = (int) ( $exists ? wp_update_post( wp_slash( $post ) ) : wp_insert_post( wp_slash( $post ) ) );
 			$this->log[]  = "Page {$name} saved.";
 		}
 		update_option( 'rd_pages', $ids );
@@ -221,6 +239,11 @@ final class Installer {
 				wp_delete_post( $old->ID, true );
 			}
 		}
+	}
+
+	/** Code of the texts a page has now. */
+	private static function seed( int $page_id ): string {
+		return hash( 'sha256', get_post_field( 'post_content', $page_id, 'raw' ) . '|' . get_post_meta( $page_id, '_rd_content_en', true ) );
 	}
 
 	/** Text file of a page, empty when it has none. */

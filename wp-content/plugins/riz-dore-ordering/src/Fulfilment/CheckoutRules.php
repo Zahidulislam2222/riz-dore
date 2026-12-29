@@ -23,6 +23,8 @@ use RizDore\Ordering\Slots\Slots;
 /** Refuses an order that breaks a restaurant rule, before any charge. */
 final class CheckoutRules {
 
+	public const ACCEPTED = '_rd_accepted';
+
 	/** Connect to the checkout. */
 	public static function register(): void {
 		add_filter( 'rest_pre_dispatch', array( self::class, 'limit_tries' ), 10, 3 );
@@ -30,6 +32,8 @@ final class CheckoutRules {
 		// The old checkout form would skip our time slots, so it is closed.
 		add_action( 'woocommerce_after_checkout_validation', array( self::class, 'refuse_old_form' ), 1, 2 );
 		add_action( 'woocommerce_before_pay_action', array( self::class, 'before_paying_again' ) );
+		add_action( 'woocommerce_before_order_object_save', array( self::class, 'forget_device' ) );
+		add_filter( 'woocommerce_cod_process_payment_order_status', array( self::class, 'count_cash' ), 20 );
 	}
 
 	/**
@@ -75,7 +79,16 @@ final class CheckoutRules {
 	 * @param \WP_REST_Request $request Request.
 	 */
 	public static function limit_tries( mixed $result, \WP_REST_Server $server, \WP_REST_Request $request ): mixed {
-		if ( null === $result && 'POST' === $request->get_method() && preg_match( '#^/wc/store(/v1)?/checkout#', $request->get_route() ) && ! RateLimit::allow( 'checkout_tries', Visitor::code() ) ) {
+		// WordPress accepts any mix of capital letters in an address, so this must too.
+		if ( null !== $result || ! in_array( $request->get_method(), array( 'POST', 'PUT', 'PATCH' ), true ) || ! preg_match( '#^/wc/store(/v\d+)?/checkout(/\d+)?#i', $request->get_route(), $route ) ) {
+			return $result;
+		}
+		if ( ! empty( $route[2] ) ) {
+			// Paying an old order here would skip its delivery fee, minimum and time. Customers pay from the order page.
+			return new \WP_Error( 'rd_closed', Text::get( 'error.old_form' ), array( 'status' => 403 ) );
+		}
+		// WooCommerce saves the note and the payment method while the customer types. That is not a try to order.
+		if ( ! RateLimit::allow( 'POST' === $request->get_method() ? 'checkout_tries' : 'checkout_edits', Visitor::code() ) ) {
 			return new \WP_Error( 'rd_too_many_tries', Text::get( 'error.too_many_tries', array( 'phone' => Config::text( 'phone.display' ) ) ), array( 'status' => 429 ) );
 		}
 		return $result;
@@ -92,11 +105,19 @@ final class CheckoutRules {
 		if ( array() !== $problems ) {
 			throw new RouteException( 'rd_' . esc_html( $problems[0]['code'] ), esc_html( $problems[0]['text'] ), 409 );
 		}
-		if ( 'cod' === $order->get_payment_method() && Dish::to_cents( $order->get_total() ) > Config::int( 'limits.cash_order_cents' ) ) {
+		$length = Config::int( 'limits.note_characters' );
+		if ( mb_strlen( $order->get_customer_note() ) > $length ) {
+			throw new RouteException( 'rd_note_long', esc_html( Text::get( 'error.note_long', array( 'max' => $length ) ) ), 409 );
+		}
+		if ( 'cod' === $order->get_payment_method() && self::too_much_cash( $order ) ) {
 			throw new RouteException( 'rd_cash_limit', esc_html( Text::get( 'error.cash_limit', array( 'limit' => Text::money( Config::int( 'limits.cash_order_cents' ) ) ) ) ), 409 );
 		}
 		$visitor = Visitor::code();
-		$before  = (int) WC()->session->get( 'rd_last_order', 0 );
+		if ( 'cod' === $order->get_payment_method() && RateLimit::blocked( 'cash_orders', $visitor ) ) {
+			// These orders are accepted without money, so one visitor must not fill the whole week.
+			throw new RouteException( 'rd_cash_many', esc_html( Text::get( 'error.cash_many', array( 'phone' => Config::text( 'phone.display' ) ) ) ), 429 );
+		}
+		$before = (int) WC()->session->get( 'rd_last_order', 0 );
 		if ( $before && $before !== $order->get_id() ) {
 			// The cart changed after a failed payment, so WooCommerce made a new order. Free the old place.
 			Holds::release( $before, true );
@@ -120,7 +141,44 @@ final class CheckoutRules {
 		$order->update_meta_data( '_rd_language', Language::current() );
 		$order->update_meta_data( '_rd_mode', Selection::mode() );
 		$order->update_meta_data( '_rd_slot_at', $chosen ? $chosen['at']->format( 'Y-m-d H:i:s' ) : '' );
+		$order->update_meta_data( self::ACCEPTED, self::fingerprint( $order ) );
 		$order->save();
+	}
+
+	/** We promise not to keep the address of the device, also for orders that were refused or never finished. */
+	public static function forget_device( \WC_Order $order ): void {
+		$order->set_customer_ip_address( '' );
+		$order->set_customer_user_agent( '' );
+	}
+
+	/** Every order that is accepted without money counts, from the order page and from its own link. */
+	public static function count_cash( string $status ): string {
+		RateLimit::allow( 'cash_orders', Visitor::code() );
+		return $status;
+	}
+
+	/** Is this order too large to pay on the spot? */
+	private static function too_much_cash( \WC_Order $order ): bool {
+		return Dish::to_cents( $order->get_total() ) > Config::int( 'limits.cash_order_cents' );
+	}
+
+	/** May this existing order still be paid on the spot? */
+	public static function cash_allowed( \WC_Order $order ): bool {
+		return ! self::too_much_cash( $order ) && ! RateLimit::blocked( 'cash_orders', Visitor::code() );
+	}
+
+	/** Dishes, amounts, address and note of an order in one code. WooCommerce rewrites the order before we can refuse it. */
+	private static function fingerprint( \WC_Order $order ): string {
+		$parts = array( Dish::to_cents( $order->get_total() ), Dish::to_cents( $order->get_shipping_total() ), $order->get_shipping_address_1(), $order->get_shipping_address_2(), $order->get_shipping_city(), $order->get_shipping_postcode(), $order->get_customer_note() );
+		foreach ( $order->get_items() as $item ) {
+			$parts[] = array( $item instanceof \WC_Order_Item_Product ? $item->get_product_id() : 0, $item->get_quantity(), Dish::to_cents( $order->get_line_total( $item ) ) );
+		}
+		return hash( 'sha256', (string) wp_json_encode( $parts ) );
+	}
+
+	/** Was this order accepted by our rules, and is it still the same order? */
+	public static function accepted( \WC_Order $order ): bool {
+		return hash_equals( self::fingerprint( $order ), (string) $order->get_meta( self::ACCEPTED ) );
 	}
 
 	/**
@@ -133,10 +191,11 @@ final class CheckoutRules {
 		$errors->add( 'rd_old_form', Text::get( 'error.old_form' ) );
 	}
 
-	/** Paying an existing order from its link: it needs its place back first. */
+	/** Paying an existing order from its link: our rules accepted it before, and it needs its place back first. */
 	public static function before_paying_again( \WC_Order $order ): void {
 		$hold = Holds::find( $order->get_id() );
-		if ( null === $hold ) {
+		if ( null === $hold || ! self::accepted( $order ) ) {
+			wc_add_notice( Text::get( 'error.old_form' ), 'error' );
 			return;
 		}
 		$slot = Slots::find( $hold['slot_id'] );

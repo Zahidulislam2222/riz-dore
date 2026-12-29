@@ -16,7 +16,6 @@ use RizDore\Ordering\Language\Language;
 use RizDore\Ordering\Language\Text;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Own table, always live values.
-// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only fixed table names are inserted.
 
 /** The only writer of the email table. */
 final class Mailer {
@@ -45,6 +44,8 @@ final class Mailer {
 
 	/** Customer confirmation and the restaurant's second alarm. */
 	public static function after_confirmed( int $order_id ): void {
+		// An order opened again after a cancellation is announced again.
+		self::forget( $order_id );
 		self::add( $order_id, 'confirmation' );
 		self::add( $order_id, 'restaurant' );
 	}

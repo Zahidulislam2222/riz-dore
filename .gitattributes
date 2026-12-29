@@ -5,3 +5,4 @@
 *.woff2 binary
 *.zip binary
 docker/*.sh text eol=lf
+deploy/* text eol=lf

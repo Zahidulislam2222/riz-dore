@@ -1,0 +1,10 @@
+# Goes to /etc/systemd/system/. Then: systemctl enable --now riz-dore-backup.timer
+[Unit]
+Description=Riz Dore backup every night
+
+[Timer]
+OnCalendar=*-*-* 08:30:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

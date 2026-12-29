@@ -104,6 +104,11 @@ final class Hours {
 		if ( self::settings()['paused'] ) {
 			return false;
 		}
+		return self::covers( $at );
+	}
+
+	/** Is this moment inside the opening hours, pause ignored? */
+	public static function covers( \DateTimeImmutable $at ): bool {
 		foreach ( self::periods( $at ) as $period ) {
 			if ( $at >= $period[0] && $at < $period[1] ) {
 				return true;

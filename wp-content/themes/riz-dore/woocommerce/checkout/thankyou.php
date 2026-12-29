@@ -28,7 +28,7 @@ $rd_mode  = 'delivery' === $order->get_meta( '_rd_mode' ) ? 'delivery' : 'pickup
 $rd_slot  = (string) $order->get_meta( '_rd_slot_at' );
 $rd_when  = '' === $rd_slot ? '' : Text::moment_inside( Slots::utc( $rd_slot ) );
 $rd_hold  = Holds::find( $order->get_id() );
-$rd_state = $order->has_status( array( 'failed', 'cancelled' ) ) ? 'failed' : ( $order->has_status( array( 'pending', 'on-hold' ) ) ? 'waiting' : 'done' );
+$rd_state = $order->has_status( 'refunded' ) || ( $order->has_status( 'cancelled' ) && (float) $order->get_total_refunded() > 0 ) ? 'refunded' : ( $order->has_status( array( 'failed', 'cancelled' ) ) ? 'failed' : ( $order->has_status( array( 'pending', 'on-hold' ) ) ? 'waiting' : 'done' ) );
 ?>
 <div class="thanks" data-order-state="<?php echo esc_attr( $rd_state ); ?>">
 	<h1><?php rd_e( 'done' === $rd_state ? 'thanks.title' : "thanks.{$rd_state}_title" ); ?></h1>
@@ -61,6 +61,6 @@ $rd_state = $order->has_status( array( 'failed', 'cancelled' ) ) ? 'failed' : ( 
 		<?php endforeach; ?>
 		</tfoot>
 	</table>
-	<p><?php echo esc_html( 'cod' === $order->get_payment_method() ? Text::get( "pay.{$rd_mode}_title" ) : Text::get( 'done' === $rd_state ? 'email.paid' : 'pay.card' ) ); ?></p>
+	<p><?php echo esc_html( 'cod' === $order->get_payment_method() ? Text::get( "pay.{$rd_mode}_title" ) : Text::get( in_array( $rd_state, array( 'done', 'refunded' ), true ) ? ( 'done' === $rd_state ? 'email.paid' : 'thanks.refunded_title' ) : 'pay.card' ) ); ?></p>
 	<p><?php rd_e( 'email.question', array( 'phone' => Config::text( 'phone.display' ) ) ); ?></p>
 </div>

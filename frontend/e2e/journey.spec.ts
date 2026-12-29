@@ -105,3 +105,29 @@ test('a time that fills while the page is open is refused before payment', async
 	await send(page);
 	await arrived(page, 'fr');
 });
+
+test('the link of an unpaid order: an accepted order can be paid at the counter, a refused one cannot', async ({ page }) => {
+	test.skip(!wp('eval', 'echo \\RizDore\\Ordering\\Payment\\Payments::stripe_ready() ? "yes" : "";'), 'No Stripe test keys');
+	await addMeal(page, 'fr');
+	const cart = await openCart(page);
+	await chooseTime(cart, 6);
+	await cart.locator('[data-checkout]').click();
+	await fillCheckout(page, 'pickup', 'lien.essai@example.com');
+	await fillCard(page, '4000000000000002');
+	await send(page);
+	await expect(page.locator('.wc-block-components-notice-banner.is-error')).toBeVisible({ timeout: 45_000 });
+	const [id, link, code] = wp('eval', '$o = wc_get_orders( array( "billing_email" => "lien.essai@example.com", "status" => array( "pending", "failed" ), "limit" => 1 ) )[0]; echo $o->get_id(), " ", $o->get_checkout_payment_url(), " ", $o->get_meta( "_rd_accepted" );').split(' ');
+	const mark = (value: string): string => wp('eval', `$o = wc_get_order( ${id ?? ''} ); $o->update_meta_data( "_rd_accepted", "${value}" ); $o->save(); echo $o->get_status();`);
+	const pay = async (): Promise<void> => {
+		await page.goto(link ?? '');
+		await page.locator('label[for=payment_method_cod]').click();
+		await page.locator('#place_order').click();
+	};
+	mark('refused');
+	await pay();
+	await expect(page.locator('.woocommerce-error, .wc-block-components-notice-banner.is-error')).toContainText('Votre commande');
+	expect(mark(code ?? '')).not.toBe('processing');
+	await pay();
+	expect(await arrived(page, 'fr')).toBe(id);
+	expect(wp('eval', `global $wpdb; echo wc_get_order( ${id ?? ''} )->get_status(), $wpdb->get_var( "SELECT state FROM {$wpdb->prefix}rd_kitchen WHERE order_id = ${id ?? ''}" );`)).toBe('processingnew');
+});

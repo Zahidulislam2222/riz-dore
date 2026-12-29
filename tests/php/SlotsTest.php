@@ -43,17 +43,17 @@ final class SlotsTest extends Kitchenware {
 	public function test_spring_change_keeps_local_opening_time(): void {
 		self::at( '2027-03-13 17:00:00' ); // The day before clocks jump forward.
 		$sunday = array_values( array_filter( Slots::open( 'pickup' ), static fn( array $slot ): bool => str_starts_with( self::local( $slot['at'] ), '2027-03-14' ) ) );
-		self::assertSame( '2027-03-14 12:00', self::local( $sunday[0]['at'] ) );
-		self::assertSame( '16:00', $sunday[0]['at']->format( 'H:i' ), 'Noon is 16:00 UTC in summer time' );
-		self::assertCount( 36, $sunday, 'Noon to 21:00 is still nine hours' );
+		self::assertSame( '2027-03-14 12:30', self::local( $sunday[0]['at'] ) );
+		self::assertSame( '16:30', $sunday[0]['at']->format( 'H:i' ), 'Half past noon is 16:30 UTC in summer time' );
+		self::assertCount( 34, $sunday, 'Half past noon to 21:00 is 34 quarters' );
 	}
 
 	public function test_autumn_change_keeps_local_opening_time(): void {
 		self::at( '2026-10-31 16:00:00' );
 		$sunday = array_values( array_filter( Slots::open( 'pickup' ), static fn( array $slot ): bool => str_starts_with( self::local( $slot['at'] ), '2026-11-01' ) ) );
-		self::assertSame( '2026-11-01 12:00', self::local( $sunday[0]['at'] ) );
-		self::assertSame( '17:00', $sunday[0]['at']->format( 'H:i' ), 'Noon is 17:00 UTC in winter time' );
-		self::assertCount( 36, $sunday );
+		self::assertSame( '2026-11-01 12:30', self::local( $sunday[0]['at'] ) );
+		self::assertSame( '17:30', $sunday[0]['at']->format( 'H:i' ), 'Half past noon is 17:30 UTC in winter time' );
+		self::assertCount( 34, $sunday );
 	}
 
 	public function test_pause_and_closed_day_stop_orders(): void {
@@ -127,7 +127,37 @@ final class SlotsTest extends Kitchenware {
 		Clock::fix( '2026-12-29 17:31:00' );
 		OrderSlots::expire();
 		self::assertSame( 0, self::reserved( $slot ) );
+		self::assertSame( 'pending', wc_get_order( $order->get_id() )->get_status(), 'A slow bank may still confirm' );
+		$order->set_date_created( time() - 25 * HOUR_IN_SECONDS );
+		$order->save();
+		OrderSlots::expire();
 		self::assertSame( 'cancelled', wc_get_order( $order->get_id() )->get_status() );
+	}
+
+	public function test_payment_after_the_time_ran_out_is_honoured(): void {
+		global $wpdb;
+		$slot   = Slots::open( 'pickup' )[10]['id'];
+		$orders = array( wc_create_order( array( 'status' => 'pending' ) ), wc_create_order( array( 'status' => 'pending' ) ) );
+		foreach ( $orders as $order ) {
+			Holds::reserve( $order->get_id(), $slot );
+		}
+		Clock::fix( '2026-12-29 17:31:00' );
+		OrderSlots::expire();
+		self::assertSame( 0, self::reserved( $slot ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}rd_slot SET reserved = capacity - 1 WHERE id = %d", $slot ) );
+		foreach ( $orders as $order ) {
+			wc_get_order( $order->get_id() )->payment_complete( 'pi_slow_bank' );
+		}
+		self::assertSame( Holds::CONFIRMED, Holds::find( $orders[0]->get_id() )['state'] );
+		self::assertSame( Holds::NEEDS_CALL, Holds::find( $orders[1]->get_id() )['state'], 'The time is full: the restaurant calls' );
+		self::assertCount( 2, \RizDore\Ordering\Kitchen\Kitchen::board() );
+	}
+
+	public function test_the_next_morning_also_needs_preparation_time(): void {
+		foreach ( array( 'pickup' => '11:30', 'delivery' => '11:45' ) as $mode => $first ) {
+			$next = array_values( array_filter( Slots::open( $mode ), static fn( array $slot ): bool => str_starts_with( self::local( $slot['at'] ), '2026-12-30' ) ) );
+			self::assertSame( '2026-12-30 ' . $first, self::local( $next[0]['at'] ) );
+		}
 	}
 
 	public function test_late_payment_for_a_full_time_asks_the_kitchen_to_call(): void {

@@ -9,6 +9,10 @@ declare( strict_types=1 );
 
 namespace RizDore\Ordering\Slots;
 
+use RizDore\Ordering\Config\Config;
+use RizDore\Ordering\Fulfilment\CheckoutRules;
+use RizDore\Ordering\Language\Text;
+
 /** Confirms and releases places when an order changes. */
 final class OrderSlots {
 
@@ -22,7 +26,15 @@ final class OrderSlots {
 
 	/** Paid, or a pay-later order that was accepted. */
 	public static function confirm( int $order_id ): void {
-		$state = Holds::confirm( $order_id );
+		$order = wc_get_order( $order_id );
+		// The customer changed the order between our check and the payment: a person must look at it.
+		$changed = $order instanceof \WC_Order && '' !== (string) $order->get_meta( CheckoutRules::ACCEPTED ) && ! CheckoutRules::accepted( $order );
+		if ( $order instanceof \WC_Order && null === Holds::find( $order_id ) ) {
+			// Typed in by hand in the dashboard: it has no time, so the kitchen cannot plan it.
+			$order->add_order_note( Text::get( 'kitchen.no_time_note' ) );
+			return;
+		}
+		$state = Holds::confirm( $order_id, $changed );
 		if ( null !== $state ) {
 			/**
 			 * An order is final for the first time: the kitchen and the emails start here.
@@ -46,16 +58,24 @@ final class OrderSlots {
 		}
 	}
 
-	/** Cancel unpaid orders whose place ran out. */
+	/**
+	 * Free the places of unpaid orders. The order itself stays open for a day: a slow bank can still
+	 * confirm the payment, and then the order takes a place again or the restaurant calls the customer.
+	 */
 	public static function expire(): void {
 		foreach ( Holds::expired() as $order_id ) {
-			if ( ! Holds::release( $order_id, true ) ) {
-				continue;
-			}
-			$order = wc_get_order( $order_id );
-			if ( $order instanceof \WC_Order && $order->has_status( array( 'pending', 'failed', 'checkout-draft' ) ) ) {
-				$order->update_status( 'cancelled', 'Unpaid: the reserved time ran out.' );
-			}
+			Holds::release( $order_id, true );
+		}
+		$orders = wc_get_orders(
+			array(
+				'limit'        => 50,
+				'type'         => 'shop_order',
+				'status'       => array( 'pending', 'failed' ),
+				'date_created' => '<' . ( time() - HOUR_IN_SECONDS * Config::int( 'slots.cancel_unpaid_hours' ) ),
+			)
+		);
+		foreach ( is_array( $orders ) ? $orders : array() as $order ) {
+			$order->update_status( 'cancelled', 'Unpaid after a day.' );
 		}
 	}
 }

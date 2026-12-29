@@ -44,6 +44,8 @@ define( 'DISALLOW_FILE_MODS', true );
 define( 'AUTOMATIC_UPDATER_DISABLED', true );
 define( 'DISABLE_WP_CRON', true );
 define( 'WP_POST_REVISIONS', 5 );
+define( 'RD_PAGE_CACHE_DIR', '/tmp/rd-pages' );
+define( 'WP_CACHE', (int) rd_env( 'PAGE_CACHE_SECONDS', '0' ) > 0 );
 define( 'WP_MEMORY_LIMIT', '192M' );
 define( 'WP_DEBUG', 'local' === WP_ENVIRONMENT_TYPE );
 define( 'WP_DEBUG_DISPLAY', false );

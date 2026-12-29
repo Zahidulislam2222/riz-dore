@@ -113,17 +113,92 @@ final class CheckoutTest extends Kitchenware {
 		self::assertTrue( $errors->has_errors() );
 	}
 
+	/** Errors the page for paying an existing order gives. */
+	private static function pay_errors( int $id ): int {
+		wc_clear_notices();
+		do_action( 'woocommerce_before_pay_action', wc_get_order( $id ) );
+		$errors = wc_notice_count( 'error' );
+		wc_clear_notices();
+		return $errors;
+	}
+
 	public function test_paying_again_needs_a_free_place(): void {
 		global $wpdb;
-		$slot  = self::first_slot();
-		$order = wc_create_order( array( 'status' => 'failed' ) );
-		Holds::reserve( $order->get_id(), $slot );
-		Holds::release( $order->get_id() );
+		$slot = self::first_slot();
+		$id   = $this->order( $slot )->get_id();
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}rd_slot_hold SET state = 'held' WHERE order_id = %d", $id ) );
+		self::assertSame( 0, self::pay_errors( $id ) );
+		Holds::release( $id );
 		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}rd_slot SET reserved = capacity WHERE id = %d", $slot ) );
-		wc_clear_notices();
-		do_action( 'woocommerce_before_pay_action', $order );
-		self::assertSame( 1, wc_notice_count( 'error' ) );
-		wc_clear_notices();
+		self::assertSame( 1, self::pay_errors( $id ) );
+	}
+
+	/** Second review: WooCommerce keeps the order we refused, and its own link would have taken the money. */
+	public function test_a_refused_order_cannot_be_paid_from_its_link(): void {
+		self::add( 'limonade-gingembre' );
+		self::choose( array( 'mode' => 'delivery', 'postcode' => 'H2L 1A1' ) );
+		self::choose( array( 'slot' => self::first_slot( 'delivery' ) ) );
+		$address = array( 'address_1' => '100 rue Rachel Est', 'city' => 'Montréal', 'postcode' => 'H2L 1A1' );
+		self::assertSame( 409, self::checkout( 'cod', $address )->get_status(), 'Under the minimum' );
+		$orders = wc_get_orders( array( 'limit' => -1, 'status' => array( 'pending', 'checkout-draft' ) ) );
+		self::assertNotEmpty( $orders );
+		self::assertSame( 1, self::pay_errors( $orders[0]->get_id() ) );
+	}
+
+	public function test_an_accepted_order_that_changed_cannot_be_paid_from_its_link(): void {
+		$order = $this->order();
+		self::assertSame( 0, self::pay_errors( $order->get_id() ) );
+		$order->set_customer_note( str_repeat( 'é', 5000 ) );
+		$order->save();
+		self::assertSame( 1, self::pay_errors( $order->get_id() ), 'The note we refused' );
+		$order->set_customer_note( '' );
+		$order->save();
+		self::assertSame( 0, self::pay_errors( $order->get_id() ) );
+		$order->set_shipping_postcode( 'H4B 1R6' );
+		$order->save();
+		self::assertSame( 1, self::pay_errors( $order->get_id() ) );
+	}
+
+	public function test_the_link_of_an_order_does_not_avoid_the_cash_limits(): void {
+		$order = $this->order();
+		set_query_var( 'order-pay', $order->get_id() );
+		try {
+			self::assertArrayHasKey( 'cod', WC()->payment_gateways()->get_available_payment_gateways() );
+			for ( $number = 1; $number < 5; $number++ ) {
+				apply_filters( 'woocommerce_cod_process_payment_order_status', 'processing', $order );
+			}
+			self::assertArrayNotHasKey( 'cod', WC()->payment_gateways()->get_available_payment_gateways(), 'Five orders today, this one included' );
+			$_SERVER['REMOTE_ADDR'] = '203.0.113.12';
+			self::assertArrayHasKey( 'cod', WC()->payment_gateways()->get_available_payment_gateways() );
+			$order->set_total( 151 );
+			$order->save();
+			self::assertArrayNotHasKey( 'cod', WC()->payment_gateways()->get_available_payment_gateways(), 'Over 150 $' );
+		} finally {
+			set_query_var( 'order-pay', '' );
+		}
+	}
+
+	/** The amount paid may belong to the order before the change, so a person must look. */
+	public function test_a_payment_for_a_changed_order_asks_for_a_call(): void {
+		global $wpdb;
+		$slot  = self::first_slot();
+		$order = $this->order( $slot );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}rd_slot_hold SET state = 'held' WHERE order_id = %d", $order->get_id() ) );
+		$order->set_shipping_address_1( 'Ailleurs' );
+		$order->set_status( 'pending' );
+		$order->save();
+		wc_get_order( $order->get_id() )->payment_complete( 'pi_old_amount' );
+		self::assertSame( Holds::NEEDS_CALL, Holds::find( $order->get_id() )['state'] );
+		self::assertSame( 0, self::reserved( $slot ) );
+	}
+
+	public function test_typing_a_note_is_not_a_try_to_order(): void {
+		for ( $edit = 0; $edit < 30; $edit++ ) {
+			self::call( 'PUT', '/wc/store/v1/checkout', array( 'order_notes' => 'a' ) );
+		}
+		self::add( 'riz-dore-poulet-braise', self::PLAIN );
+		self::choose( array( 'mode' => 'pickup', 'slot' => self::first_slot() ) );
+		self::assertSame( 200, self::checkout()->get_status() );
 	}
 
 	public function test_time_that_passed_is_refused(): void {
@@ -132,5 +207,97 @@ final class CheckoutTest extends Kitchenware {
 		Clock::fix( '2026-12-29 18:00:00' );
 		self::assertSame( 409, self::checkout()->get_status() );
 		self::assertGreaterThan( Clock::now(), Slots::open( 'pickup' )[0]['at'] );
+	}
+
+	/** Found on 29 December 2026: the add-on had read an empty secret and refused every genuine message. */
+	public function test_payment_messages_are_checked_with_our_secret(): void {
+		$handler = null;
+		foreach ( $GLOBALS['wp_filter']['woocommerce_api_wc_stripe']->callbacks as $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				if ( is_array( $callback['function'] ) && $callback['function'][0] instanceof \WC_Stripe_Webhook_Handler ) {
+					$handler = $callback['function'][0];
+				}
+			}
+		}
+		self::assertNotNull( $handler );
+		$expected = (string) getenv( 'STRIPE_WEBHOOK_SECRET' );
+		self::assertNotSame( '', $expected );
+		self::assertSame( $expected, ( new \ReflectionProperty( $handler, 'secret' ) )->getValue( $handler ) );
+	}
+
+	public function test_shop_logs_are_short_and_hold_problems_only(): void {
+		self::assertSame( 'warning', get_option( 'woocommerce_logs_level_threshold' ) );
+		self::assertSame( 7, (int) get_option( 'woocommerce_logs_retention_period_days' ) );
+	}
+
+	public function test_payment_keys_never_reach_the_database(): void {
+		global $wpdb;
+		$settings                    = (array) get_option( 'woocommerce_stripe_settings' );
+		$settings['test_secret_key'] = 'must-not-be-saved';
+		$settings['logging']         = 'yes' === ( $settings['logging'] ?? 'no' ) ? 'no' : 'yes';
+		update_option( 'woocommerce_stripe_settings', $settings );
+		$saved = (string) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name = 'woocommerce_stripe_settings'" );
+		self::assertStringContainsString( 'logging', $saved );
+		self::assertStringNotContainsString( 'must-not-be-saved', $saved );
+		self::assertStringNotContainsString( 'message-secret-for-tests', $saved );
+	}
+
+	public function test_pay_on_the_spot_is_the_first_choice(): void {
+		self::assertSame( 'cod', array_key_first( WC()->payment_gateways()->payment_gateways() ) );
+	}
+
+	/** Review of 29 December 2026: this address let an old pickup order become a delivery without its fee. */
+	public function test_an_existing_order_cannot_be_paid_past_the_rules(): void {
+		$id = $this->order()->get_id();
+		foreach ( array( '/wc/store/v1/checkout/', '/wc/store/v1/CheckOut/', '/wc/store/checkout/' ) as $path ) {
+			$answer = self::call( 'POST', $path . $id, array( 'key' => wc_get_order( $id )->get_order_key(), 'payment_method' => 'cod' ) );
+			self::assertSame( 403, $answer->get_status(), $path );
+		}
+	}
+
+	public function test_capital_letters_do_not_avoid_the_limit(): void {
+		for ( $try = 0; $try < 10; $try++ ) {
+			self::call( 'POST', '/wc/store/v1/CHECKOUT', array() );
+		}
+		self::assertSame( 429, self::call( 'POST', '/wc/store/v1/Checkout', array() )->get_status() );
+	}
+
+	public function test_one_visitor_cannot_fill_the_week_without_paying(): void {
+		global $wpdb;
+		for ( $number = 0; $number < 5; $number++ ) {
+			$this->order();
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}rd_rate WHERE bucket = %s", hash( 'sha256', 'checkout_tries|' . \RizDore\Ordering\Http\Visitor::code() ) ) );
+		}
+		$this->new_visitor();
+		self::add( 'riz-dore-poulet-braise', self::PLAIN );
+		self::choose( array( 'mode' => 'pickup', 'slot' => self::first_slot() ) );
+		$answer = self::checkout();
+		self::assertSame( 429, $answer->get_status() );
+		self::assertSame( 'rd_cash_many', $answer->get_data()['code'] );
+	}
+
+	public function test_no_device_address_is_kept(): void {
+		$_SERVER['HTTP_USER_AGENT'] = 'Test browser';
+		$this->order();
+		$this->new_visitor();
+		self::add( 'riz-dore-poulet-braise', self::PLAIN );
+		self::assertSame( 409, self::checkout()->get_status(), 'Refused, no time chosen' );
+		$orders = wc_get_orders( array( 'limit' => -1, 'status' => array( 'pending', 'processing', 'checkout-draft' ) ) );
+		self::assertGreaterThanOrEqual( 2, count( $orders ) );
+		foreach ( $orders as $order ) {
+			self::assertSame( '', $order->get_customer_ip_address(), $order->get_status() );
+			self::assertSame( '', $order->get_customer_user_agent(), $order->get_status() );
+		}
+	}
+
+	public function test_a_long_note_is_refused_and_not_cut(): void {
+		self::add( 'riz-dore-poulet-braise', self::PLAIN );
+		self::choose( array( 'mode' => 'pickup', 'slot' => self::first_slot() ) );
+		$order = $this->order();
+		$order->set_customer_note( str_repeat( 'é', 201 ) );
+		self::add( 'riz-dore-poulet-braise', self::PLAIN );
+		self::choose( array( 'mode' => 'pickup', 'slot' => self::first_slot() ) );
+		$this->expectExceptionMessage( '200' );
+		\RizDore\Ordering\Fulfilment\CheckoutRules::before_payment( $order );
 	}
 }

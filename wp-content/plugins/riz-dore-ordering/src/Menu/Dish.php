@@ -76,9 +76,14 @@ final class Dish {
 	public function allergen_text(): string {
 		$codes = $this->allergens();
 		if ( array() === $codes ) {
-			return Text::get( 'yes' === $this->product->get_meta( '_rd_allergens_depend' ) ? 'dish.allergens_depend' : 'dish.allergens_ask' );
+			return Text::get( $this->allergens_depend() ? 'dish.allergens_depend' : 'dish.allergens_ask' );
 		}
 		return Text::get( 'dish.allergens', array( 'list' => self::allergen_names( $codes ) ) );
+	}
+
+	/** Do the allergens come from the meals chosen inside this offer? */
+	public function allergens_depend(): bool {
+		return 'yes' === $this->product->get_meta( '_rd_allergens_depend' );
 	}
 
 	/** Short allergen line for lists. The dish itself shows the full line. */

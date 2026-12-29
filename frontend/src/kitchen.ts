@@ -65,7 +65,25 @@ async function startSound(): Promise<void> {
 	checkSound();
 }
 
-async function call(path: string, body?: object): Promise<void> {
+/** The security code of a long shift runs out before the sign-in does. Take a new one without losing the screen. */
+async function renew(): Promise<boolean> {
+	const response = await fetch(window.location.href, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+	const fresh = new DOMParser().parseFromString(await response.text(), 'text/html');
+	const signedIn = fresh.querySelector('[data-board]') !== null;
+	if (signedIn) {
+		page().nonce = (JSON.parse(fresh.getElementById('rd-data')?.textContent ?? '{}') as { nonce?: string }).nonce;
+	}
+	const alarm = find('[data-signed-out]');
+	if (alarm) {
+		alarm.hidden = signedIn;
+	}
+	if (!signedIn) {
+		ring();
+	}
+	return signedIn;
+}
+
+async function call(path: string, body?: object, again = true): Promise<void> {
 	const response = await fetch(`${page().api}rd/v1/kitchen/${path}`, {
 		method: body ? 'POST' : 'GET',
 		headers: { 'X-WP-Nonce': page().nonce ?? '', ...(body ? { 'Content-Type': 'application/json' } : {}) },
@@ -74,8 +92,9 @@ async function call(path: string, body?: object): Promise<void> {
 		signal: AbortSignal.timeout(8000),
 	});
 	if (response.status === 401 || response.status === 403) {
-		// The sign-in ran out: the page shows the sign-in button.
-		window.location.reload();
+		if (again && (await renew())) {
+			await call(path, body, false);
+		}
 		return;
 	}
 	if (!response.ok && response.status !== 409) {
@@ -206,3 +225,5 @@ find('[data-start] button')?.addEventListener('click', () => {
 	}
 });
 find('[data-sound]')?.addEventListener('click', () => void startSound());
+// A tap before this point would do nothing, so the button starts inactive.
+find('[data-start] button')?.removeAttribute('disabled');

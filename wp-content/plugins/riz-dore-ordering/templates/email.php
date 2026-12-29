@@ -22,11 +22,14 @@ defined( 'ABSPATH' ) || exit;
 	<p style="margin:0 0 8px;font-weight:bold;color:#8a4b00">Riz Doré</p>
 	<h1 style="margin:0 0 12px;font-size:24px;line-height:1.25"><?php echo esc_html( $data['title'] ); ?></h1>
 	<p style="margin:0 0 16px"><?php echo esc_html( $data['intro'] ); ?></p>
-	<?php if ( '' !== $data['customer'] ) : ?>
-		<p style="margin:0 0 16px"><strong><?php echo esc_html( $data['customer'] ); ?></strong></p>
-	<?php endif; ?>
 	<p style="margin:0 0 4px"><strong><?php echo esc_html( $data['mode'] ); ?></strong><br><?php echo esc_html( $data['when'] ); ?><br><?php echo esc_html( $data['address'] ); ?></p>
 	<p style="margin:0 0 16px"><?php echo esc_html( $data['payment'] ); ?></p>
+	<?php if ( '' !== $data['call'] ) : ?>
+		<p style="margin:0 0 16px"><strong><?php echo esc_html( $data['call'] ); ?></strong></p>
+	<?php endif; ?>
+	<?php if ( '' !== $data['note'] ) : ?>
+		<p style="margin:0 0 16px"><strong><?php echo esc_html( Text::get( 'email.note' ) ); ?></strong><br><?php echo esc_html( $data['note'] ); ?></p>
+	<?php endif; ?>
 </td></tr>
 <tr><td style="padding:0 24px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 	<?php foreach ( $data['lines'] as $line ) : ?>

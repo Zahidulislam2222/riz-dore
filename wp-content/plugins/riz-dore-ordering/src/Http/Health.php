@@ -9,14 +9,16 @@ declare( strict_types=1 );
 
 namespace RizDore\Ordering\Http;
 
+use RizDore\Ordering\Config\Environment;
 use RizDore\Ordering\Kitchen\Kitchen;
 use RizDore\Ordering\Mail\Mailer;
 
 /** Says whether the site works, without any private value. */
 final class Health {
 
-	private const JOBS_LATE_SECONDS  = 300;
-	private const EMAIL_LATE_SECONDS = 900;
+	private const JOBS_LATE_SECONDS   = 300;
+	private const EMAIL_LATE_SECONDS  = 900;
+	private const BACKUP_LATE_SECONDS = 26 * HOUR_IN_SECONDS;
 
 	/** Connect the address /wp-json/rd/v1/health. */
 	public static function register(): void {
@@ -49,6 +51,7 @@ final class Health {
 			'jobs'        => time() - (int) get_option( 'rd_jobs_seen', 0 ) < self::JOBS_LATE_SECONDS,
 			'emails'      => $database && Mailer::oldest_wait() < self::EMAIL_LATE_SECONDS,
 			'orders_seen' => $database && array() === Kitchen::late(),
+			'backup'      => Environment::is_local() || time() - (int) get_option( 'rd_backup_seen', 0 ) < self::BACKUP_LATE_SECONDS,
 			'disk'        => false !== $free && $free > GB_IN_BYTES,
 		);
 		$response = new \WP_REST_Response(

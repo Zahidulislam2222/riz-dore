@@ -35,9 +35,13 @@
   "We could not initialize the payment session. Please refresh the page and try again.": "Le paiement n’a pas pu démarrer. Rechargez la page et réessayez.",
   "We couldn't update your order total. Please refresh the page and try again.": "Le total n’a pas pu être mis à jour. Rechargez la page et réessayez.",
   "Your payment information is incomplete.": "Vos renseignements de paiement sont incomplets.",
-  "Your session could not be verified. Please refresh the page and try again.": "Votre session n’a pas pu être vérifiée. Rechargez la page et réessayez."
+  "Your session could not be verified. Please refresh the page and try again.": "Votre session n’a pas pu être vérifiée. Rechargez la page et réessayez.",
+  "Use card %1$s4242 4242 4242 4242%2$s with any expiry and CVC. %3$sMore test cards%4$s.": "Pour un essai, entrez 4242 4242 4242 4242, une date future et trois chiffres. %3$sAutres cartes d’essai%4$s.",
+  "Copy to clipboard": "Copier"
  },
- "en": {},
+ "en": {
+  "Use card %1$s4242 4242 4242 4242%2$s with any expiry and CVC. %3$sMore test cards%4$s.": "For a test, enter 4242 4242 4242 4242, a future date and any three digits. %3$sMore test cards%4$s."
+ },
  "not_shown_here": [
   "%1$s may not be compatible with the %2$s block.",
   "(Only administrators see this notice)",

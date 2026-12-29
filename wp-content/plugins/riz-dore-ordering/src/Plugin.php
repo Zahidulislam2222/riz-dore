@@ -26,6 +26,8 @@ final class Plugin {
 			\WP_CLI::add_command( 'rizdore', Setup\Command::class );
 		}
 
+		// The Stripe add-on reads its message secret while plugins load. Any later is too late.
+		add_filter( 'option_woocommerce_stripe_settings', array( Payment\Payments::class, 'stripe' ) );
 		add_action( 'plugins_loaded', array( self::class, 'start' ), 20 );
 	}
 
@@ -36,6 +38,7 @@ final class Plugin {
 		}
 		Http\Safety::register();
 		Http\Health::register();
+		Http\PageCache::register();
 		Menu\Dishes::register();
 		Choices\CartChoices::register();
 		Fulfilment\Fulfilment::register();

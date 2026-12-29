@@ -14,6 +14,7 @@ use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Language\Language;
 use RizDore\Ordering\Language\Text;
 use RizDore\Ordering\Menu\Dish;
+use RizDore\Ordering\Slots\Holds;
 use RizDore\Ordering\Slots\Slots;
 
 /** Builds the HTML of an email. It is a confirmation, never an invoice. */
@@ -24,18 +25,21 @@ final class Message {
 		$mode  = 'delivery' === $order->get_meta( '_rd_mode' ) ? 'delivery' : 'pickup';
 		$slot  = (string) $order->get_meta( '_rd_slot_at' );
 		$later = 'cod' === $order->get_payment_method();
+		$staff = in_array( $type, array( 'restaurant', 'late' ), true );
 		$data  = array(
 			'type'     => $type,
 			'title'    => Text::get( "email.{$type}_title", array( 'number' => $order->get_order_number() ) ),
 			'intro'    => Text::get( "email.{$type}_intro", array( 'name' => $order->get_billing_first_name() ) ),
+			'call'     => Holds::NEEDS_CALL === ( Holds::find( $order->get_id() )['state'] ?? '' ) ? Text::get( $staff ? 'kitchen.needs_call' : 'thanks.call' ) : '',
 			'when'     => '' === $slot ? '' : Text::moment( Slots::utc( $slot ) ),
 			'mode'     => Text::get( 'mode.' . $mode ),
-			'address'  => 'delivery' === $mode ? trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() . ', ' . $order->get_billing_city() . ', ' . $order->get_billing_postcode(), ' ,' ) : Text::pick( Config::list( 'place' ) ),
+			// The restaurant's mailbox is outside our deletion job, so it gets the dishes but no name, phone or address.
+			'address'  => $staff ? Text::get( 'email.see_screen' ) : ( 'delivery' === $mode ? trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() . ', ' . $order->get_billing_city() . ', ' . $order->get_billing_postcode(), ' ,' ) : Text::pick( Config::list( 'place' ) ) ),
 			'lines'    => self::lines( $order ),
 			'totals'   => self::totals( $order ),
 			'payment'  => $later ? Text::get( "pay.{$mode}_title" ) . ' : ' . Text::money( Dish::to_cents( $order->get_total() ) ) : Text::get( 'email.paid' ),
 			'phone'    => Config::text( 'phone.display' ),
-			'customer' => in_array( $type, array( 'restaurant', 'late' ), true ) ? trim( $order->get_formatted_billing_full_name() . ', ' . $order->get_billing_phone(), ' ,' ) : '',
+			'note'     => $order->get_customer_note(),
 			'language' => Language::LOCALES[ Language::current() ],
 		);
 		ob_start();

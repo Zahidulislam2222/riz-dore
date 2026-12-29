@@ -76,9 +76,9 @@ final class DeliveryAndTaxTest extends Kitchenware {
 		$far = self::checkout( 'cod', array( 'address_1' => '1 rue Loin', 'city' => 'Montréal', 'postcode' => 'H4B 1R6' ) );
 		self::assertGreaterThanOrEqual( 400, $far->get_status() );
 		$city = self::checkout( 'cod', array( 'address_1' => '1 rue Bélanger', 'city' => 'Montréal', 'postcode' => 'H2G 1A1' ) );
-		if ( 200 === $city->get_status() ) {
-			self::assertSame( '5.99', wc_format_decimal( wc_get_order( $city->get_data()['order_id'] )->get_shipping_total(), 2 ) );
-		}
+		// 33.98 $ of food is over the minimum of the dearer area, so the order goes through at that area's price.
+		self::assertSame( 200, $city->get_status(), (string) wp_json_encode( $city->get_data() ) );
+		self::assertSame( '5.99', wc_format_decimal( wc_get_order( $city->get_data()['order_id'] )->get_shipping_total(), 2 ) );
 	}
 
 	public function test_minimum_counts_food_without_tax_and_delivery(): void {

@@ -20,8 +20,13 @@ RUN set -eux; \
     unpack /tmp/languages/stripe.zip wp-content/languages/plugins; \
     rm -rf /tmp/zips /tmp/languages; \
     chown -R www-data:www-data wp-content/uploads; \
+    sed -ri 's!^(\s*CustomLog\s+\S+\s+)combined!\1rd!' /etc/apache2/sites-available/*.conf; \
+    sed -ri 's!^CustomLog.*!# replaced by the site log!' /etc/apache2/conf-available/other-vhosts-access-log.conf; \
     a2enmod headers expires >/dev/null
 COPY docker/wp-config.php ./wp-config.php
+COPY docker/page-cache.php ./wp-content/advanced-cache.php
+COPY docker/down.php ./wp-content/db-error.php
+COPY docker/down.php ./wp-content/php-error.php
 COPY docker/php.ini /usr/local/etc/php/conf.d/riz-dore.ini
 COPY docker/apache.conf /etc/apache2/conf-enabled/riz-dore.conf
 COPY docker/setup.sh docker/jobs.sh /usr/local/bin/
@@ -30,6 +35,13 @@ ENTRYPOINT ["docker-php-entrypoint"]
 CMD ["apache2-foreground"]
 
 FROM base AS release
+# No compilers or kernel headers on the live site. The check stops the build if PHP lost a library with them.
+RUN set -eux; \
+    echo 'opcache.validate_timestamps = 0' >> /usr/local/etc/php/conf.d/riz-dore.ini; \
+    apt-get purge -y --auto-remove $PHPIZE_DEPS linux-libc-dev; \
+    if find /usr/local/lib/php/extensions /usr/local/bin /usr/lib/apache2/modules -type f -exec ldd '{}' ';' 2>/dev/null | grep 'not found'; then exit 1; fi; \
+    test "$(php -m 2>&1 | grep -icE '^(gd|imagick|intl|mysqli|zip|exif|bcmath|curl|mbstring|openssl)$')" -eq 10; \
+    curl --version >/dev/null
 COPY config/ /usr/src/riz-dore/config/
 COPY content/ /usr/src/riz-dore/content/
 COPY wp-content/themes/riz-dore/ wp-content/themes/riz-dore/

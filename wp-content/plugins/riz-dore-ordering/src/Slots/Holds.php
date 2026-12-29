@@ -13,7 +13,6 @@ use RizDore\Ordering\Config\Clock;
 use RizDore\Ordering\Config\Config;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Own tables, always live values.
-// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only fixed table names are inserted.
 
 /** The only writer of the hold table and of the reserved count. */
 final class Holds {
@@ -75,16 +74,23 @@ final class Holds {
 
 	/**
 	 * The order is paid or accepted. Returns the new state, or null when nothing changed.
+	 * A payment that comes after the time itself gets no place: the restaurant calls the customer.
+	 *
+	 * @param int  $order_id Order id.
+	 * @param bool $call     The restaurant must call in any case.
 	 */
-	public static function confirm( int $order_id ): ?string {
+	public static function confirm( int $order_id, bool $call = false ): ?string {
 		return self::transaction(
-			static function () use ( $order_id ): ?string {
+			static function () use ( $order_id, $call ): ?string {
 				$hold = self::lock( $order_id );
 				if ( ! $hold || ! in_array( $hold->state, array( self::HELD, self::RELEASED ), true ) ) {
 					return null;
 				}
 				$state = self::CONFIRMED;
-				if ( self::RELEASED === $hold->state && ! self::count_up( (int) $hold->slot_id ) ) {
+				if ( self::HELD === $hold->state && $call ) {
+					self::count_down( (int) $hold->slot_id );
+					$state = self::NEEDS_CALL;
+				} elseif ( self::RELEASED === $hold->state && ( $call || ! self::count_up( (int) $hold->slot_id, true ) ) ) {
 					$state = self::NEEDS_CALL;
 				}
 				self::set_state( $order_id, $state );
@@ -174,10 +180,10 @@ final class Holds {
 		return $wpdb->last_result[0] ?? null;
 	}
 
-	/** One more order in the slot, only while there is room. */
-	private static function count_up( int $slot_id ): bool {
+	/** One more order in the slot, only while there is room, and on request only while the time has not passed. */
+	private static function count_up( int $slot_id, bool $not_passed = false ): bool {
 		global $wpdb;
-		return 1 === self::run( $wpdb->prepare( 'UPDATE %i SET reserved = reserved + 1 WHERE id = %d AND closed = 0 AND reserved < capacity', Slots::table(), $slot_id ) );
+		return 1 === self::run( $wpdb->prepare( 'UPDATE %i SET reserved = reserved + 1 WHERE id = %d AND closed = 0 AND reserved < capacity AND ( %d = 0 OR starts_at > %s )', Slots::table(), $slot_id, $not_passed ? 1 : 0, Clock::sql() ) );
 	}
 
 	/** One order less in the slot. */

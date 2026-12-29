@@ -1,13 +1,15 @@
 <p>Riz Doré est un projet indépendant. Les paiements sont des essais et rien n’est livré. Vous pouvez entrer un nom inventé.</p>
 <h2>Ce que nous recueillons</h2>
-<p>Pour une commande : votre prénom, votre nom, votre téléphone, votre courriel, votre adresse si vous demandez la livraison, les plats, l’heure et vos notes. Votre adresse IP sert à limiter les abus ; elle est transformée en code et ce code est effacé.</p>
+<p>Pour une commande : votre prénom, votre nom, votre téléphone, votre courriel, votre adresse si vous demandez la livraison, les plats, l’heure et vos notes. Votre adresse IP sert à limiter les abus : elle est transformée en code, et ce code est effacé. Le journal du serveur garde une adresse IP raccourcie pendant {log_days} jours.</p>
 <h2>Pourquoi</h2>
 <p>Pour montrer la commande à la cuisine, vous envoyer une confirmation et vous joindre en cas de problème. Il n’y a ni publicité, ni mesure d’audience, ni infolettre.</p>
 <h2>Combien de temps</h2>
-<p>Les données d’une commande sont effacées après {days} jours. Les copies de sauvegarde sont gardées {backup_days} jours de plus, puis effacées à leur tour.</p>
+<p>Les données d’une commande sont effacées après {days} jours. Les copies de sauvegarde sont gardées {backup_days} jours de plus, puis effacées à leur tour. Le courriel de confirmation que vous recevez reste dans votre boîte.</p>
 <h2>Qui d’autre les voit</h2>
 <ul>
 <li>Stripe, quand vous choisissez la carte. Votre numéro de carte va directement chez Stripe et ne passe jamais par ce site.</li>
+<li>PayPal, si ce mode de paiement est offert et que vous le choisissez.</li>
+<li>Notre serveur de courriel, qui envoie votre confirmation. Le courriel reçu par le restaurant contient les plats et votre note, mais ni votre nom, ni votre téléphone, ni votre adresse.</li>
 <li>Anthropic, quand vous posez une question au guide du menu. Le texte de la question lui est envoyé, aux États-Unis. Anthropic peut le garder 30 jours. Nous ne le gardons pas.</li>
 <li>OpenStreetMap, seulement si vous affichez la carte.</li>
 <li>Cloudflare, qui protège le site et voit votre adresse IP.</li>

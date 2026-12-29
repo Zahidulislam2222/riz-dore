@@ -159,6 +159,18 @@ test('kitchen: sign in, sound for a new order, stages, and a warning when the co
 	await expect(page.locator('[data-offline]')).toBeVisible({ timeout: 45_000 });
 	await page.unroute('**/kitchen/**');
 	await expect(page.locator('[data-offline]')).toBeHidden({ timeout: 15_000 });
+
+	// The security code of a long shift runs out: the screen takes a new one and stays open.
+	let refused = 0;
+	await page.route('**/kitchen/orders', (route) => (refused++ === 0 ? route.fulfill({ status: 403, contentType: 'application/json', body: '{}' }) : route.continue()));
+	await expect.poll(() => refused, { timeout: 30_000 }).toBeGreaterThan(1);
+	await page.unroute('**/kitchen/orders');
+	await expect(page.locator('[data-board]')).toBeVisible();
+	await expect(page.locator('[data-signed-out]')).toBeHidden();
+
+	// The sign-in itself is gone: a clear alarm instead of a silent screen.
+	await page.context().clearCookies();
+	await expect(page.locator('[data-signed-out]')).toBeVisible({ timeout: 30_000 });
 	await browser.contexts()[0]?.clearCookies();
 });
 
