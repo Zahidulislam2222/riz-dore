@@ -54,10 +54,10 @@ The owner of the project signed in for every role and typed the test cards; a sc
 |---|---|---|
 | Largest picture or text visible, slow phone simulated | 2.1 to 2.3 s | 2.5 s |
 | Jumping of the page (CLS) | 0 | 0.1 |
-| Own script on public pages, compressed | 4.5 KB | 60 KB, stops the build |
+| Own script on public pages, compressed, 31 December | 4.7 KB | 60 KB, stops the build |
 | Lighthouse, middle of 3 | home 99, menu 100; accessibility, best practice and search engines 100 | - |
 
-Measured on one PC on 29 December 2026. The load test is in [scale and uptime](scale-and-uptime.md#measured).
+Measured on one PC on 29 December 2026, unless another day is named. The load test is in [scale and uptime](scale-and-uptime.md#measured).
 
 ## Repeat it
 

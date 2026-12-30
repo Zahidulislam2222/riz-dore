@@ -20,7 +20,7 @@ All on one PC with invented visitors; load and page times with the release image
 | Menu page with 20 visitors who never pause, middle value | 31 ms with the page cache, 1,484 ms without it |
 | Last place in a time slot, 20 processes at the same moment | given once |
 | Home page on a slow phone, simulated (Lighthouse, middle of 3) | 99 of 100 points; largest picture or text after 2.1 to 2.3 s |
-| Own script on public pages | 4.5 KB compressed |
+| Own script on public pages, 31 December 2026 | 4.7 KB compressed |
 | Restore of a backup in the rehearsal, 30 December 2026 | 132 seconds |
 
 There has been no load test on the live server. That is part of stage 1.
