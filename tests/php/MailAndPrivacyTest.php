@@ -48,10 +48,28 @@ final class MailAndPrivacyTest extends Kitchenware {
 			Clock::fix( gmdate( 'Y-m-d H:i:s', strtotime( self::NOON . ' UTC' ) + 60 * $minutes ) );
 			Mailer::work();
 		}
-		self::assertSame( 10, count( $box ), 'Five tries for each of two emails, then it stops' );
 		self::assertTrue( Mailer::failed( $order->get_id() ) );
 		self::assertTrue( Kitchen::board()[0]['email_failed'] );
+		// The mail service comes back the same evening: the customer still gets the confirmation.
+		$later = self::catch_mail();
+		Clock::fix( gmdate( 'Y-m-d H:i:s', strtotime( self::NOON . ' UTC' ) + 8 * HOUR_IN_SECONDS ) );
+		Mailer::work();
+		self::assertCount( 2, $later, 'Customer and restaurant' );
+		self::assertFalse( Mailer::failed( $order->get_id() ) );
 		self::assertSame( 'processing', wc_get_order( $order->get_id() )->get_status(), 'The order itself is safe' );
+	}
+
+	public function test_a_late_email_that_is_no_longer_true_is_not_sent(): void {
+		$order = $this->order();
+		$box   = self::catch_mail();
+		Mailer::add( $order->get_id(), 'late' );
+		foreach ( array( 'new', 'accepted', 'ready' ) as $from ) {
+			Kitchen::move( $order->get_id(), $from, 0 );
+		}
+		self::assertSame( 'completed', Kitchen::state( $order->get_id() ) );
+		Mailer::work();
+		self::assertCount( 2, $box, 'Confirmation and the copy for the restaurant: no alarm, no ready' );
+		self::assertStringContainsString( 'confirmation', $box[0]['subject'], 'The customer comes first' );
 	}
 
 	public function test_old_orders_and_all_traces_are_deleted(): void {

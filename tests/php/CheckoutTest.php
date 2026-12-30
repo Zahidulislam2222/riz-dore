@@ -31,6 +31,81 @@ final class CheckoutTest extends Kitchenware {
 		self::assertSame( 'rd_no_slot', $answer->get_data()['code'] );
 	}
 
+	/** A promo code for one single use. */
+	private static function one_use( string $name ): \WC_Coupon {
+		$code = new \WC_Coupon();
+		$code->set_code( $name );
+		$code->set_discount_type( 'percent' );
+		$code->set_amount( 10 );
+		$code->set_usage_limit( 1 );
+		$code->save();
+		return $code;
+	}
+
+	private static function used( \WC_Coupon $code ): int {
+		return ( new \WC_Coupon( $code->get_id() ) )->get_usage_count();
+	}
+
+	/** Somebody else takes the last place while this order is being sent. */
+	private static function too_late( int $slot ): \WP_REST_Response {
+		global $wpdb;
+		$fill = static fn() => $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}rd_slot SET reserved = capacity WHERE id = %d", $slot ) );
+		add_action( 'woocommerce_order_status_pending', $fill );
+		$answer = self::checkout();
+		remove_action( 'woocommerce_order_status_pending', $fill );
+		self::assertSame( 'rd_slot_full', $answer->get_data()['code'] );
+		return $answer;
+	}
+
+	public function test_a_refused_order_leaves_nothing_behind(): void {
+		$real   = static fn(): int => count( wc_get_orders( array( 'limit' => -1, 'return' => 'ids', 'status' => array_diff( array_keys( wc_get_order_statuses() ), array( 'wc-checkout-draft' ) ) ) ) );
+		$code   = self::one_use( 'essai-reste' );
+		$before = $real();
+		try {
+			self::add( 'riz-dore-poulet-braise', self::PLAIN );
+			WC()->cart->apply_coupon( 'essai-reste' );
+			self::assertSame( 409, self::checkout()->get_status(), 'No time chosen' );
+			self::assertSame( array( $before, 0 ), array( $real(), self::used( $code ) ) );
+			$slot = self::first_slot();
+			self::choose( array( 'slot' => $slot ) );
+			self::too_late( $slot );
+			self::assertSame( array( $before, 0 ), array( $real(), self::used( $code ) ) );
+			self::choose( array( 'slot' => self::first_slot() ) );
+			self::assertSame( 200, self::checkout()->get_status(), 'The code still works' );
+			self::assertSame( array( $before + 1, 1 ), array( $real(), self::used( $code ) ) );
+		} finally {
+			$code->delete( true );
+		}
+	}
+
+	public function test_a_second_try_after_a_failed_payment_keeps_the_promo_code(): void {
+		$code = self::one_use( 'essai-carte' );
+		try {
+			$slot = self::first_slot();
+			self::add( 'riz-dore-poulet-braise', self::PLAIN );
+			WC()->cart->apply_coupon( 'essai-carte' );
+			self::choose( array( 'slot' => $slot ) );
+			// The card is declined: the order fails after it took its place, and the cart stays.
+			$decline = static function ( mixed $context, mixed $result ): void {
+				$context->order->update_status( 'failed' );
+				$result->set_status( 'failure' );
+			};
+			add_action( 'woocommerce_rest_checkout_process_payment_with_context', $decline, 1, 2 );
+			self::checkout();
+			remove_action( 'woocommerce_rest_checkout_process_payment_with_context', $decline, 1 );
+			$first = (int) WC()->session->get( 'rd_last_order' );
+			self::assertSame( array( 'failed', 0, 1 ), array( wc_get_order( $first )->get_status(), self::used( $code ), WC()->cart->get_cart_contents_count() ) );
+			Holds::release( $first, true );
+			self::too_late( $slot );
+			self::assertSame( array( 'failed', 0 ), array( wc_get_order( $first )->get_status(), self::used( $code ) ) );
+			self::choose( array( 'slot' => self::first_slot() ) );
+			self::assertSame( 200, self::checkout()->get_status() );
+			self::assertSame( 1, self::used( $code ) );
+		} finally {
+			$code->delete( true );
+		}
+	}
+
 	public function test_time_of_the_other_mode_is_refused(): void {
 		self::add( 'riz-dore-poulet-braise', self::PLAIN );
 		self::choose( array( 'slot' => self::first_slot( 'delivery' ) ) );
@@ -298,6 +373,6 @@ final class CheckoutTest extends Kitchenware {
 		self::add( 'riz-dore-poulet-braise', self::PLAIN );
 		self::choose( array( 'mode' => 'pickup', 'slot' => self::first_slot() ) );
 		$this->expectExceptionMessage( '200' );
-		\RizDore\Ordering\Fulfilment\CheckoutRules::before_payment( $order );
+		\RizDore\Ordering\Fulfilment\CheckoutRules::before_order( $order );
 	}
 }

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace RizDore\Ordering\Fulfilment;
 
+use Automattic\WooCommerce\Enums\OrderStatus;
 use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Config\Hours;
@@ -28,7 +29,11 @@ final class CheckoutRules {
 	/** Connect to the checkout. */
 	public static function register(): void {
 		add_filter( 'rest_pre_dispatch', array( self::class, 'limit_tries' ), 10, 3 );
+		add_action( 'woocommerce_checkout_validate_order_before_payment', array( self::class, 'before_order' ), 1 );
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( self::class, 'before_payment' ), 1 );
+		// A draft holds no promo code. WooCommerce already gives back the one of a failed order.
+		add_filter( 'woocommerce_update_coupon_usage_invalid_statuses', static fn( array $states ): array => array( ...$states, OrderStatus::CHECKOUT_DRAFT ) );
+		add_action( 'woocommerce_order_status_' . OrderStatus::CHECKOUT_DRAFT, 'wc_update_coupon_usage_counts' );
 		// The old checkout form would skip our time slots, so it is closed.
 		add_action( 'woocommerce_after_checkout_validation', array( self::class, 'refuse_old_form' ), 1, 2 );
 		add_action( 'woocommerce_before_pay_action', array( self::class, 'before_paying_again' ) );
@@ -100,13 +105,12 @@ final class CheckoutRules {
 	}
 
 	/**
-	 * Check the rules, then take the place in the slot. Payment comes after this.
+	 * Check the rules while the order is still a draft. A refused draft is no order: nobody sees it in a list.
 	 *
 	 * @throws RouteException When the order may not go on.
 	 */
-	public static function before_payment( \WC_Order $order ): void {
-		$slot     = Selection::slot();
-		$problems = self::problems( $slot );
+	public static function before_order( \WC_Order $order ): void {
+		$problems = self::problems( Selection::slot() );
 		if ( array() !== $problems ) {
 			throw new RouteException( 'rd_' . esc_html( $problems[0]['code'] ), esc_html( $problems[0]['text'] ), 409 );
 		}
@@ -117,12 +121,36 @@ final class CheckoutRules {
 		if ( 'cod' === $order->get_payment_method() && self::too_much_cash( $order ) ) {
 			throw new RouteException( 'rd_cash_limit', esc_html( Text::get( 'error.cash_limit', array( 'limit' => Text::money( Config::int( 'limits.cash_order_cents' ) ) ) ) ), 409 );
 		}
-		$visitor = Visitor::code();
-		if ( 'cod' === $order->get_payment_method() && RateLimit::blocked( 'cash_orders', $visitor ) ) {
+		if ( 'cod' === $order->get_payment_method() && RateLimit::blocked( 'cash_orders', Visitor::code() ) ) {
 			// These orders are accepted without money, so one visitor must not fill the whole week.
 			throw new RouteException( 'rd_cash_many', esc_html( Text::get( 'error.cash_many', array( 'phone' => Config::text( 'phone.display' ) ) ) ), 429 );
 		}
-		$before = (int) WC()->session->get( 'rd_last_order', 0 );
+	}
+
+	/**
+	 * Take the place in the slot. Payment comes after this.
+	 *
+	 * @throws RouteException When the order may not go on.
+	 */
+	public static function before_payment( \WC_Order $order ): void {
+		try {
+			self::take_place( $order );
+		} catch ( RouteException $refused ) {
+			// Back to what it was: a draft, or an order whose first payment did not work. Both give the promo code back.
+			$order->update_status( '' === (string) $order->get_meta( self::ACCEPTED ) ? OrderStatus::CHECKOUT_DRAFT : OrderStatus::FAILED );
+			throw $refused;
+		}
+	}
+
+	/**
+	 * One place for one order, never more than the restaurant can cook.
+	 *
+	 * @throws RouteException When there is no place.
+	 */
+	private static function take_place( \WC_Order $order ): void {
+		$slot    = Selection::slot();
+		$visitor = Visitor::code();
+		$before  = (int) WC()->session->get( 'rd_last_order', 0 );
 		if ( $before && $before !== $order->get_id() ) {
 			// The cart changed after a failed payment, so WooCommerce made a new order. Free the old place.
 			Holds::release( $before, true );

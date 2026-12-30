@@ -40,7 +40,12 @@ final class Roles {
 		add_action( 'wp_login', array( self::class, 'remember_next' ), 0, 2 );
 		add_filter( 'login_redirect', array( self::class, 'after_sign_in' ), 10, 3 );
 		add_filter( 'woocommerce_prevent_admin_access', array( self::class, 'keep_out_of_admin' ) );
-		add_filter( 'show_admin_bar', static fn( bool $show ): bool => $show && current_user_can( 'edit_posts' ) );
+		add_filter( 'show_admin_bar', array( self::class, 'wordpress_bar' ) );
+	}
+
+	/** The black WordPress bar is for the technical person only, and never on the restaurant's own screens. */
+	public static function wordpress_bar( bool $show ): bool {
+		return $show && current_user_can( 'edit_posts' ) && ! ( did_action( 'wp' ) && is_page( array( Pages::id( 'manage' ), Pages::id( 'kitchen' ) ) ) );
 	}
 
 	/** Create or renew the roles. */

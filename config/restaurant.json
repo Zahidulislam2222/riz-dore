@@ -71,5 +71,5 @@
   },
   "kitchen": { "poll_seconds": 10, "offline_seconds": 30, "late_accept_minutes": 5, "close_after_hours": 6, "delay_step_minutes": 10, "delay_most_minutes": 60 },
   "pictures": { "side": 1600, "quality": 82, "most_megapixels": 50, "most_megapixels_full": 16, "ai_note": true },
-  "mail": { "progress": true, "timeout_seconds": 10, "tries": 5, "retry_minutes": [1, 4, 15, 40] }
+  "mail": { "progress": true, "timeout_seconds": 10, "warn_tries": 5, "tries": 17, "retry_minutes": [1, 4, 15, 40, 60, 120] }
 }

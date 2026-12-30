@@ -13,6 +13,7 @@ use RizDore\Ordering\Choices\CartChoices;
 use RizDore\Ordering\Config\Clock;
 use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Config\Hours;
+use RizDore\Ordering\Fulfilment\Fulfilment;
 use RizDore\Ordering\Language\Text;
 use RizDore\Ordering\Mail\Mailer;
 use RizDore\Ordering\Menu\Dish;
@@ -378,7 +379,7 @@ final class Kitchen {
 			'items'         => $items,
 			'customer'      => trim( $order->get_formatted_billing_full_name() ),
 			'phone'         => $order->get_billing_phone(),
-			'address'       => 'delivery' === $mode ? trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() . ', ' . $order->get_billing_postcode(), ' ,' ) : '',
+			'address'       => 'delivery' === $mode ? Fulfilment::address( $order, false ) : '',
 			'customer_note' => $order->get_customer_note(),
 			'payment'       => $later ? Text::get( 'kitchen.collect', array( 'amount' => Text::money( Dish::to_cents( $order->get_total() ) ) ) ) : Text::get( 'kitchen.paid' ),
 			'collect'       => $later,

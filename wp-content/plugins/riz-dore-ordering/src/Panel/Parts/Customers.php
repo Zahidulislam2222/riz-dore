@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace RizDore\Ordering\Panel\Parts;
 
+use Automattic\WooCommerce\Enums\OrderStatus;
 use RizDore\Ordering\Account\Account;
+use RizDore\Ordering\Fulfilment\Fulfilment;
 use RizDore\Ordering\Http\Refused;
 use RizDore\Ordering\Http\Sent;
 use RizDore\Ordering\Language\Text;
@@ -71,7 +73,7 @@ final class Customers implements Part {
 			$facts    = array(
 				'name'    => trim( $customer->get_first_name() . ' ' . $customer->get_last_name() ),
 				'phone'   => $customer->get_billing_phone(),
-				'address' => trim( $customer->get_billing_address_1() . ' ' . $customer->get_billing_city() . ' ' . $customer->get_billing_postcode() ),
+				'address' => Fulfilment::address( $customer ),
 				'since'   => (string) mysql2date( 'Y-m-d', $user->user_registered ),
 			);
 			printf( '<h2>%s</h2><dl class="panel-facts">', esc_html( Text::get( 'account.title' ) ) );
@@ -81,7 +83,8 @@ final class Customers implements Part {
 			echo '</dl>';
 		}
 		printf( '<h2>%s</h2>', esc_html( Form::word( 'part_orders' ) ) );
-		Orders::table( $orders );
+		// A draft is no order yet. It stays in the list above, so that deleting a person removes it too.
+		Orders::table( array_values( array_filter( $orders, static fn( \WC_Order $order ): bool => ! $order->has_status( OrderStatus::CHECKOUT_DRAFT ) ) ) );
 		$form->button( 'customers', 'forget', 0, 'customer_delete', 'button-danger', 'customer_delete_ask', "email={$email}" );
 	}
 }

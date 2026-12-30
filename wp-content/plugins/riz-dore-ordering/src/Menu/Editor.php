@@ -70,7 +70,12 @@ final class Editor {
 		} elseif ( $sent->flag( 'remove_picture' ) ) {
 			$product->set_image_id( 0 );
 		}
-		return $product->save();
+		return self::save( $product );
+	}
+
+	/** WooCommerce reads the name of a new product in the present language. The stored name is the French one. */
+	private static function save( \WC_Product $product ): int {
+		return Language::in( Language::FRENCH, static fn(): int => $product->save() );
 	}
 
 	/**
@@ -111,7 +116,7 @@ final class Editor {
 			$copy->update_meta_data( $key, $old->get_meta( $key ) );
 		}
 		$copy->update_meta_data( '_rd_name_en', self::copy_name( $dish, Language::ENGLISH ) );
-		return $copy->save();
+		return self::save( $copy );
 	}
 
 	/** Name of a copy in one language. */
