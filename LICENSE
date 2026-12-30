@@ -1,0 +1,37 @@
+Riz Doré ordering site
+Copyright (c) 2026 Zahidul Islam
+
+This repository has two parts with different terms.
+
+1. CODE: GPL-2.0-or-later
+
+   The program code is free software: you can redistribute it and/or modify it
+   under the terms of the GNU General Public License as published by the Free
+   Software Foundation, either version 2 of the License, or (at your option)
+   any later version. It is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+   FITNESS FOR A PARTICULAR PURPOSE. See LICENSES/GPL-2.0-or-later.txt.
+
+   This covers everything in the repository that is not listed in part 2 or 3.
+
+2. NAME, TEXTS, PICTURES AND DESIGN: all rights reserved
+
+   - the name "Riz Doré" and its icon
+   - content/            menu, page texts, words and food pictures,
+                         except content/shop-words.json
+   - wp-content/themes/riz-dore/assets/img/
+   - frontend/tokens.json, frontend/src/*.css and DESIGN.md
+   - README.md, docs/ and the other written documents
+
+   You may read them, and use them on your own computer to run and evaluate this
+   project. Publishing a site with them, or distributing them in another product,
+   needs written permission. Ask through the repository. A site of your own needs
+   its own name, texts, pictures and look.
+
+3. WORK OF OTHERS: their own licenses
+
+   The typeface Gabarito (SIL Open Font License 1.1) and the French language
+   packs in docker/languages/ keep their own licenses, and so do WordPress,
+   WooCommerce and all other packages. content/shop-words.json holds words of
+   WooCommerce, its add-ons and Two Factor with translations, under the licenses
+   of those packages. See docs/third-party.md.

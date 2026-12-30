@@ -1,7 +1,7 @@
 {
   "name": "riz-dore/site",
   "description": "Development tools for the Riz Doré site. Nothing here is part of a release.",
-  "license": "proprietary",
+  "license": "GPL-2.0-or-later",
   "require-dev": {
     "php-stubs/woocommerce-stubs": "*",
     "php-stubs/wp-cli-stubs": "*",
