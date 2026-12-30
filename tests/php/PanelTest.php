@@ -7,6 +7,7 @@ namespace RizDore\Tests;
 use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Config\Hours;
 use RizDore\Ordering\Fulfilment\Area;
+use RizDore\Ordering\Fulfilment\Fulfilment;
 use RizDore\Ordering\Fulfilment\Selection;
 use RizDore\Ordering\Http\Refused;
 use RizDore\Ordering\Http\Safety;
@@ -379,6 +380,18 @@ final class PanelTest extends Kitchenware {
 		self::assertSame( '', Activity::latest( 1 )[0]->detail );
 	}
 
+	public function test_a_draft_is_not_shown_as_an_order_of_a_customer(): void {
+		$order = $this->order();
+		$draft = wc_create_order( array( 'status' => 'checkout-draft' ) );
+		$draft->set_billing_email( $order->get_billing_email() );
+		$draft->save();
+		self::person( 'rd_owner' );
+		$page = self::shown( 'customers', array(), array( 'q' => $order->get_billing_email() ) );
+		self::assertStringContainsString( '>' . $order->get_id() . '<', $page );
+		self::assertStringNotContainsString( '>' . $draft->get_id() . '<', $page );
+		$draft->delete( true );
+	}
+
 	public function test_managers_get_a_second_step_outside_the_local_copy(): void {
 		$manager = self::person( 'rd_manager' );
 		$staff   = self::person( 'rd_staff' );
@@ -548,6 +561,34 @@ final class PanelTest extends Kitchenware {
 		self::assertNotNull( get_post( $picture ), 'The copy still shows this photo' );
 		wp_delete_post( $copy->id(), true );
 		self::assertNull( get_post( $picture ), 'Nothing shows it any more' );
+	}
+
+	public function test_a_dish_made_in_the_english_panel_keeps_its_french_name(): void {
+		$form = $this->dish_form( array( 'name' => array( 'fr' => 'Soupe du jour', 'en' => 'Soup of the day' ), 'text' => array( 'fr' => 'Avec du pain.', 'en' => 'With bread.' ) ) );
+		$made = static function ( string $name ): Dish {
+			$found = array_values( array_filter( Dishes::every(), static fn( Dish $dish ): bool => $dish->name( 'en' ) === $name ) );
+			return Dishes::find( $found[0]->id() );
+		};
+		Language::in( 'en', static fn() => self::save( 'dishes', 'dish', $form ) );
+		$dish         = $made( 'Soup of the day' );
+		$this->made[] = $dish->id();
+		self::assertSame( 'Soupe du jour', $dish->name( 'fr' ) );
+		self::assertSame( 'Avec du pain.', $dish->text() );
+		Language::in( 'en', static fn() => self::save( 'dishes', 'copy', array(), $dish->id() ) );
+		$copies     = array_values( array_filter( Dishes::every(), static fn( Dish $one ): bool => str_starts_with( $one->name( 'en' ), 'Soup of the day (' ) ) );
+		$this->made = array_merge( $this->made, array_map( static fn( Dish $one ): int => $one->id(), $copies ) );
+		self::assertCount( 1, $copies );
+		self::assertStringStartsWith( 'Soupe du jour (', $copies[0]->name( 'fr' ) );
+	}
+
+	public function test_an_address_is_one_clean_line(): void {
+		$order = new \WC_Order();
+		$order->set_billing_address_1( '100 rue Rachel Est' );
+		$order->set_billing_city( 'Montréal' );
+		$order->set_billing_postcode( 'H2L 1A1' );
+		self::assertSame( '100 rue Rachel Est, Montréal, H2L 1A1', Fulfilment::address( $order ) );
+		$order->set_billing_address_2( 'app. 4' );
+		self::assertSame( '100 rue Rachel Est app. 4, H2L 1A1', Fulfilment::address( $order, false ) );
 	}
 
 	public function test_a_forgotten_comma_is_caught(): void {

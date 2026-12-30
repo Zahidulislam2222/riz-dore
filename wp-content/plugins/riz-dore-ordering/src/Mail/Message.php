@@ -11,6 +11,7 @@ namespace RizDore\Ordering\Mail;
 
 use RizDore\Ordering\Choices\CartChoices;
 use RizDore\Ordering\Config\Config;
+use RizDore\Ordering\Fulfilment\Fulfilment;
 use RizDore\Ordering\Language\Language;
 use RizDore\Ordering\Language\Text;
 use RizDore\Ordering\Menu\Dish;
@@ -44,7 +45,7 @@ final class Message {
 			'when'     => '' === $slot ? '' : Text::moment( Slots::utc( $slot ) ),
 			'mode'     => Text::get( 'mode.' . $mode ),
 			// The restaurant's mailbox is outside our deletion job, so it gets the dishes but no name, phone or address.
-			'address'  => $staff ? Text::get( 'email.see_screen' ) : ( 'delivery' === $mode ? trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() . ', ' . $order->get_billing_city() . ', ' . $order->get_billing_postcode(), ' ,' ) : Text::pick( Config::list( 'place' ) ) ),
+			'address'  => $staff ? Text::get( 'email.see_screen' ) : ( 'delivery' === $mode ? Fulfilment::address( $order ) : Text::pick( Config::list( 'place' ) ) ),
 			'lines'    => self::lines( $order ),
 			'totals'   => self::totals( $order ),
 			'payment'  => $later ? Text::get( 'order.detail', array( 'label' => Text::get( "pay.{$mode}_title" ), 'value' => Text::money( Dish::to_cents( $order->get_total() ) ) ) ) : Text::get( 'email.paid' ),

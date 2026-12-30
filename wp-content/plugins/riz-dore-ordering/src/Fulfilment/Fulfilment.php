@@ -41,6 +41,12 @@ final class Fulfilment {
 		}
 	}
 
+	/** Address on one line. The kitchen needs no city, it only delivers in one. */
+	public static function address( \WC_Order|\WC_Customer $whose, bool $city = true ): string {
+		$street = trim( $whose->get_billing_address_1() . ' ' . $whose->get_billing_address_2() );
+		return implode( ', ', array_filter( array( $street, $city ? $whose->get_billing_city() : '', $whose->get_billing_postcode() ) ) );
+	}
+
 	/** Add our data to the Store API cart, and accept changes. */
 	public static function extend_cart(): void {
 		static $done = false;

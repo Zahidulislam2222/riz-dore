@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace RizDore\Ordering\Panel\Parts;
 
 use RizDore\Ordering\Config\Clock;
+use RizDore\Ordering\Fulfilment\Fulfilment;
 use RizDore\Ordering\Http\Refused;
 use RizDore\Ordering\Http\Sent;
 use RizDore\Ordering\Kitchen\Kitchen;
@@ -227,7 +228,7 @@ final class Orders implements Part {
 				<div><dt><?php echo esc_html( Form::word( 'phone' ) ); ?></dt><dd><a href="tel:<?php echo esc_attr( (string) preg_replace( '/[^\d+]/', '', $order->get_billing_phone() ) ); ?>"><?php echo esc_html( $order->get_billing_phone() ); ?></a></dd></div>
 				<div><dt><?php echo esc_html( Form::word( 'email' ) ); ?></dt><dd><?php echo esc_html( $order->get_billing_email() ); ?></dd></div>
 				<?php if ( 'delivery' === $mode ) : ?>
-				<div><dt><?php echo esc_html( Form::word( 'address' ) ); ?></dt><dd><?php echo esc_html( trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() . ', ' . $order->get_billing_city() . ', ' . $order->get_billing_postcode(), ' ,' ) ); ?></dd></div>
+				<div><dt><?php echo esc_html( Form::word( 'address' ) ); ?></dt><dd><?php echo esc_html( Fulfilment::address( $order ) ); ?></dd></div>
 				<?php endif; ?>
 				<div><dt><?php echo esc_html( Form::word( 'payment' ) ); ?></dt><dd><?php echo esc_html( Cancel::paid_online( $order ) ? Text::get( 'email.paid' ) : ( 'cod' === $order->get_payment_method() ? Text::get( "pay.{$mode}_title" ) : Form::word( 'state_waiting' ) ) ); ?></dd></div>
 				<?php if ( '' !== $order->get_customer_note() ) : ?>
