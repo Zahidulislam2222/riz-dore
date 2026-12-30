@@ -2,6 +2,8 @@
 
 An ordering website for a small chicken and rice restaurant in Montréal: menu, cart, pickup, delivery, payment, order tracking, customer accounts, an owner and staff panel, and a kitchen screen, in French and English.
 
+**Live: <https://riz-dore.zahidul-islam.com>** (English: <https://riz-dore.zahidul-islam.com/en/>)
+
 Independent project. Test payments only, nothing is prepared or delivered. Riz Doré is an example restaurant, not a business. The food pictures are made with AI.
 
 ## What it does
