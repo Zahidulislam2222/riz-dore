@@ -1,5 +1,7 @@
 # Going live and running the site
 
+The commands on the server. What they are for, backups, watching and incidents: [operations](../docs/operations.md).
+
 Upload as the deploy user, then work as root: only root may use Docker and Caddy there. The folder belongs to root after the first installation, because root runs scripts from it every night. `/srv/apps/riz-dore` holds `releases/`, `shared/.env`, `backups/` and the files `current` and `previous`.
 
 ## First time
@@ -16,7 +18,7 @@ Upload as the deploy user, then work as root: only root may use Docker and Caddy
 
 ## Every next release
 
-**Without the root password**, when only our theme, plugin, `config/` or `content/` changed: merge to `main`, `bash deploy/build.sh`, rehearse, then `bash deploy/publish.sh RELEASE`. It sends only those files, saves the data, starts the release, goes back by itself when the start fails, and compares every file on the server with the tested image. The deploy user may also run `status`, `files`, `back` and `repair` of `riz-dore-release` through `sudo -n`.
+**Without the root password**, when only our theme, plugin, `config/` or `content/` changed: merge to `main`, `bash deploy/build.sh`, rehearse when the database changed too, then `bash deploy/publish.sh RELEASE`. It sends only those files, saves the data, starts the release, goes back by itself when the start fails, and compares every file on the server with the tested image. The deploy user may also run `status`, `files`, `back` and `repair` of `riz-dore-release` through `sudo -n`.
 
 This needs one permission from the owner, given once as root: `bash deploy/server/make.sh LIVE_RELEASE_FOLDER FILE`, then run FILE on the server. What the permission allows, and what it never allows, stands at the top of `deploy/server/riz-dore-release`. Try it first: `bash tests/release/updates.sh RELEASE_FOLDER`.
 
