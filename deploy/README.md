@@ -16,14 +16,18 @@ Upload as the deploy user, then work as root: only root may use Docker and Caddy
 
 ## Every next release
 
-`build.sh` on the PC, copy, `install.sh` on the server. Rehearse first on the PC, with the release that runs now as the third value: `bash tests/release/rehearse.sh NEW ENV OLD`. `install.sh` saves the data, starts the new release and goes back by itself when the start fails.
+**Without the root password**, when only our theme, plugin, `config/` or `content/` changed: merge to `main`, `bash deploy/build.sh`, rehearse, then `bash deploy/publish.sh RELEASE`. It sends only those files, saves the data, starts the release, goes back by itself when the start fails, and compares every file on the server with the tested image. The deploy user may also run `status`, `files`, `back` and `repair` of `riz-dore-release` through `sudo -n`.
+
+This needs one permission from the owner, given once as root: `bash deploy/server/make.sh LIVE_RELEASE_FOLDER FILE`, then run FILE on the server. What the permission allows, and what it never allows, stands at the top of `deploy/server/riz-dore-release`. Try it first: `bash tests/release/updates.sh RELEASE_FOLDER`.
+
+**As root**, when `docker/`, `compose.live.yaml` or a server script changed, and then the permission once more, because the base is another one: `build.sh` on the PC, copy, `install.sh` on the server. Rehearse first on the PC, with the release that runs now as the third value: `bash tests/release/rehearse.sh NEW ENV OLD`. `install.sh` saves the data, starts the new release and goes back by itself when the start fails.
 
 | Need | Command, from the folder of the running release |
 |---|---|
 | Go back one release | `bash rollback.sh` |
 | Copy of the data now | `bash backup.sh LABEL` |
 | Put a copy back | `bash restore.sh FILE --replace-data` |
-| Tell the site that a refund was already paid in Stripe or PayPal | In the panel: open the order, `Déjà remboursé autrement` |
+| Tell the site that a refund was already paid in Stripe or in cash | In the panel: open the order, `Déjà remboursé autrement` |
 | Read the logs | `. ./lib.sh; site "$(current_release)" logs --tail 100 web jobs` |
 
 A restore tries the file in a spare database first, saves the present data, then replaces it. Personal data older than 30 days is deleted again before the site opens.

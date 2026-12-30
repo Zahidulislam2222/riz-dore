@@ -24,6 +24,7 @@ use RizDore\Ordering\Panel\Form;
 use RizDore\Ordering\Panel\Panel;
 use RizDore\Ordering\Setup\Installer;
 use RizDore\Ordering\Staff\Activity;
+use RizDore\Ordering\Staff\Roles;
 use RizDore\Ordering\Staff\Team;
 
 /** The owner's and the staff's panel. */
@@ -385,6 +386,88 @@ final class PanelTest extends Kitchenware {
 		self::assertSame( array( 'Two_Factor_Email' ), Safety::second_step( array(), $manager->ID, false ) );
 		self::assertSame( array( 'Two_Factor_Totp' ), Safety::second_step( array( 'Two_Factor_Totp' ), $manager->ID, false ) );
 		self::assertSame( array(), Safety::second_step( array(), $staff->ID, false ) );
+	}
+
+	public function test_the_code_page_keeps_the_language_of_the_sign_in(): void {
+		$before  = array( $_SERVER['REQUEST_URI'] ?? null, $_REQUEST );
+		$manager = self::person( 'rd_manager' );
+		$staff   = self::person( 'rd_staff' );
+		update_user_meta( $manager->ID, '_two_factor_enabled_providers', array( 'Two_Factor_Email' ) );
+		try {
+			foreach ( array( '/en/account/' => '/en/manage/', '/compte/' => '/gestion/' ) as $page => $next ) {
+				$_SERVER['REQUEST_URI'] = $page;
+				$_REQUEST               = array( 'redirect_to' => '' );
+				Language::boot();
+				Roles::remember_next( $manager->user_login, $manager );
+				self::assertStringEndsWith( $next, $_REQUEST['redirect_to'] );
+				$_SERVER['REQUEST_URI'] = '/wp-login.php?action=validate_2fa';
+				Language::boot();
+				self::assertSame( str_starts_with( $page, '/en/' ) ? 'en' : 'fr', Language::current() );
+				self::assertSame( $_REQUEST['redirect_to'], Roles::after_sign_in( $_REQUEST['redirect_to'], $_REQUEST['redirect_to'], $manager ) );
+			}
+			$_REQUEST = array( 'redirect_to' => home_url( '/gestion/heures/' ) );
+			Roles::remember_next( $manager->user_login, $manager );
+			self::assertStringEndsWith( '/gestion/heures/', $_REQUEST['redirect_to'], 'A page that was asked for stays' );
+			$_REQUEST = array( 'redirect_to' => array( '/en/' ) );
+			Language::boot();
+			self::assertSame( 'fr', Language::current() );
+			Roles::remember_next( $manager->user_login, $manager );
+			self::assertStringEndsWith( '/gestion/', $_REQUEST['redirect_to'], 'A strange value becomes the own page' );
+			$_REQUEST = array();
+			Roles::remember_next( $staff->user_login, $staff );
+			self::assertSame( array(), $_REQUEST, 'Without a second step WordPress decides as before' );
+			$_REQUEST = array( 'redirect_to' => admin_url() );
+			$_POST    = array( Language::FIELD => 'en' );
+			Language::boot();
+			self::assertSame( 'en', Language::current(), 'The form remembers the language, whatever comes next' );
+		} finally {
+			list( $_SERVER['REQUEST_URI'], $_REQUEST ) = $before;
+			$_POST                                     = array();
+			Language::boot();
+		}
+	}
+
+	public function test_the_page_after_the_sign_in_changes_language_too(): void {
+		$home = untrailingslashit( home_url() );
+		foreach ( array( '/gestion/heures/?id=3' => '/en/manage/heures/?id=3', '/' => '/en/', '/cuisine/' => '/en/kitchen/', '/plat/burger/' => '/en/plat/burger/' ) as $french => $english ) {
+			self::assertSame( $home . $english, Pages::translate( $home . $french, 'en' ) );
+			self::assertSame( $home . $french, Pages::translate( $home . $english, 'fr' ) );
+			self::assertSame( $home . $english, Pages::translate( $home . $english, 'en' ) );
+		}
+		foreach ( array( '', admin_url(), 'https://evil.example/gestion/', $home . '.evil.example/gestion/', 'gestion' ) as $other ) {
+			self::assertSame( $other, Pages::translate( $other, 'en' ) );
+		}
+	}
+
+	public function test_the_warning_after_wrong_codes_is_in_french(): void {
+		foreach ( array( 1, 4 ) as $number ) {
+			$words = _n( '%1$s failed verification code attempt on this account. The last attempt was %2$s ago. If you did not make this attempt, someone else may know your password. Change your password after you log in.', '%1$s failed verification code attempts on this account. The last attempt was %2$s ago. If you did not make these attempts, someone else may know your password. Change your password after you log in.', $number, 'two-factor' );
+			self::assertStringContainsString( 1 === $number ? 'code erroné ' : 'codes erronés ', $words );
+		}
+	}
+
+	public function test_the_code_email_names_the_visitor_and_the_role(): void {
+		$_SERVER['REMOTE_ADDR']         = '172.18.0.1';
+		$_SERVER['HTTP_X_RD_CLIENT_IP'] = '203.0.113.77';
+		try {
+			\Two_Factor_Core::get_providers();
+			$text = apply_filters( 'two_factor_token_email_message', 'from 172.18.0.1', '12345678', self::person( 'rd_manager' )->ID );
+			self::assertStringContainsString( '203.0.113.77', $text );
+			self::assertStringContainsString( '12345678', $text );
+			self::assertStringContainsString( 'Gérant', $text );
+			self::assertStringNotContainsString( '172.18.0.1', $text );
+			self::assertDoesNotMatchRegularExpression( '/[{}]/', $text );
+		} finally {
+			unset( $_SERVER['HTTP_X_RD_CLIENT_IP'] );
+		}
+	}
+
+	public function test_everybody_has_one_role_on_screen(): void {
+		foreach ( array( 'rd_owner', 'rd_manager', 'rd_staff', 'rd_kitchen_worker', 'customer' ) as $role ) {
+			self::assertSame( $role, Roles::name_of( self::person( $role ) ) );
+			self::assertNotSame( '', Roles::word( $role ) );
+		}
+		self::assertSame( 'rd_owner', Roles::name_of( self::person( 'administrator' ) ) );
 	}
 
 	public function test_form_fields_never_choose_the_page(): void {

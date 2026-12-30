@@ -1,0 +1,19 @@
+@import 'tokens';
+
+@font-face {
+	font-family: Gabarito;
+	src: url('../fonts/gabarito.woff2') format('woff2');
+	font-weight: 400 900;
+	font-display: swap;
+}
+
+/* The page for the sign-in code. WordPress makes it, so only its look is ours. */
+body.login { background: var(--color-saffron); color: var(--color-ink); font-family: Gabarito, system-ui, sans-serif; font-size: var(--size-text); }
+.login h1 a { width: auto; height: auto; margin: 0 0 var(--space-4); background: none; color: var(--color-ink); font-size: 2rem; font-weight: 900; text-indent: 0; }
+.login form { border: 0; border-radius: var(--radius-panel); box-shadow: none; }
+.login form .input, .login input[type='text'] { min-height: 3.25rem; border: 2px solid var(--color-ink-soft); border-radius: var(--radius-control); }
+.login .button { min-height: var(--size-target); border-radius: var(--radius-control); border-color: var(--color-ink); color: var(--color-ink); font-weight: 700; }
+.login .button-primary { background: var(--color-ink); color: var(--color-paper); }
+.login a:is(a, :hover, :focus) { color: var(--color-ink) !important; }
+.login .button:is(:hover, :focus) { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.login :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; box-shadow: none; }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Better words for WooCommerce and Stripe texts, and French words their language packs miss.
+ * Better words for WooCommerce, Stripe and Two Factor texts, and French words their language packs miss.
  *
  * @package RizDore
  */
@@ -15,7 +15,7 @@ use RizDore\Ordering\Fulfilment\Selection;
 /** Fills gaps, for the server and for the browser. */
 final class ShopWords {
 
-	private const DOMAINS = array( 'woocommerce', 'woocommerce-gateway-stripe' );
+	private const DOMAINS = array( 'woocommerce', 'woocommerce-gateway-stripe', 'two-factor' );
 
 	/** How a price is written in English: $1,234.50. The saved settings are the French way: 1 234,50 $. */
 	private const ENGLISH_PRICE = array(
@@ -29,6 +29,8 @@ final class ShopWords {
 		foreach ( self::DOMAINS as $domain ) {
 			add_filter( 'gettext_' . $domain, static fn( string $words, string $original ): string => is_admin() && ! wp_doing_ajax() ? $words : ( Config::file( 'content/shop-words.json' )[ Language::current() ][ $original ] ?? $words ), 10, 2 );
 		}
+		// This add-on writes a warning after wrong codes in two forms, for one and for several.
+		add_filter( 'ngettext_two-factor', static fn( string $words, string $one, string $many, int $number ): string => Config::file( 'content/shop-words.json' )[ Language::current() ][ 1 === $number ? $one : $many ] ?? $words, 10, 4 );
 		add_filter( 'woocommerce_rate_label', array( self::class, 'tax_name' ) );
 		foreach ( self::ENGLISH_PRICE as $option => $value ) {
 			add_filter( 'option_' . $option, static fn( mixed $saved ): mixed => Language::ENGLISH === Language::current() && ( ! is_admin() || wp_doing_ajax() ) ? $value : $saved );

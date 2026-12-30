@@ -83,6 +83,7 @@ for (const language of ['fr', 'en'] as const) {
 		await page.goto(link);
 		await expect(page.locator('html')).toHaveAttribute('lang', `${language}-CA`);
 		await axe(page, 'new password');
+		await expect(page.locator('.role-band'), 'The page says whose password it is').toContainText(who.email);
 		await page.locator('#f-password').fill(password);
 		await sendForm(page, button(page, 'new_password'));
 		await expect(good(page)).toBeVisible();
@@ -93,6 +94,27 @@ for (const language of ['fr', 'en'] as const) {
 		await expect(page.locator('[role=alert]')).toBeVisible();
 		await signIn(page, { email: who.email, password }, account);
 		await expect(page.locator('#f-password')).toHaveCount(0);
+	});
+
+	test(`${language}: manager signs in with the code from the email and stays in the same language`, async ({ page }) => {
+		const who = person('rd_manager', `code-${language}`);
+		wp('eval', `update_user_meta( get_user_by( 'email', '${who.email}' )->ID, '_two_factor_enabled_providers', array( 'Two_Factor_Email' ) ); update_user_meta( get_user_by( 'email', '${who.email}' )->ID, '_two_factor_provider', 'Two_Factor_Email' );`);
+		await emptyMailbox(who.email);
+		await signIn(page, who, account);
+		await expect(page.locator('#authcode')).toBeVisible();
+		await expect(page.locator('html')).toHaveAttribute('lang', `${language}-CA`);
+		// WordPress makes this page without landmarks. Those two rules are advice, not part of WCAG.
+		await axe(page, 'code page', ['landmark-one-main', 'region']);
+		const mail = await mailFor(language === 'en' ? 'sign-in code' : 'code de connexion', who.email);
+		await page.locator('#authcode').fill('00000000');
+		await sendForm(page, page.locator('#loginform [type=submit]').first());
+		await expect(page.locator('#login_error')).toBeVisible();
+		await expect(page.locator('html'), 'A wrong code does not change the language').toHaveAttribute('lang', `${language}-CA`);
+		// The add-on refuses every code for two seconds after a wrong one.
+		await page.waitForTimeout(3000);
+		await page.locator('#authcode').pressSequentially(/\b(\d{8})\b/.exec(mail.text)?.[1] ?? '');
+		await page.waitForURL(language === 'en' ? '**/en/manage/' : '**/gestion/');
+		await expect(page.locator('.panel-top')).toContainText(language === 'en' ? 'Manager' : 'Gérant');
 	});
 
 	test(`${language}: every part of the panel is clean for axe and fits phone and computer`, async ({ page }) => {

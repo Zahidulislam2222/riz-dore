@@ -145,7 +145,7 @@
   "thanks.waiting_text": { "fr": "Nous attendons la réponse du service de paiement. Cette page se met à jour en la rechargeant.", "en": "We are waiting for the payment service. Reload this page to see the result." },
   "thanks.call": { "fr": "Un détail de cette commande est à confirmer, souvent l’heure. Le restaurant vous appellera.", "en": "A detail of this order needs confirming, usually the time. The restaurant will call you." },
   "order.detail": { "fr": "{label} : {value}", "en": "{label}: {value}" },
-  "kitchen.title": { "fr": "Commandes", "en": "Orders" },
+  "kitchen.title": { "fr": "Cuisine", "en": "Kitchen" },
   "kitchen.start": { "fr": "Commencer le service avec le son", "en": "Start the shift with sound" },
   "kitchen.start_text": { "fr": "Touchez une fois pour entendre les nouvelles commandes.", "en": "Tap once to hear new orders." },
   "kitchen.sound_off": { "fr": "Le son est coupé. Touchez ici pour l’activer.", "en": "Sound is off. Tap here to turn it on." },
@@ -280,6 +280,8 @@
   "account.send_link": { "fr": "Envoyer le lien", "en": "Send the link" },
   "account.back_sign_in": { "fr": "Retour à la connexion", "en": "Back to sign-in" },
   "account.new_title": { "fr": "Choisissez un nouveau mot de passe", "en": "Choose a new password" },
+  "account.new_for": { "fr": "Ce mot de passe est pour {name} ({email}).", "en": "This password is for {name} ({email})." },
+  "account.role_customer": { "fr": "Compte client", "en": "Customer account" },
   "account.no_account": { "fr": "Pas encore de compte ?", "en": "No account yet?" },
   "account.no_account_text": { "fr": "Le compte est facultatif. Il garde votre adresse et vos commandes pour aller plus vite la prochaine fois.", "en": "An account is optional. It keeps your address and orders, so the next time is faster." },
   "account.register": { "fr": "Créer un compte", "en": "Create an account" },
@@ -399,5 +401,7 @@
   "notice.moved_subject": { "fr": "{site} : votre compte a une nouvelle adresse courriel", "en": "{site}: your account has a new email address" },
   "notice.moved_title": { "fr": "Votre adresse courriel a changé", "en": "Your email address was changed" },
   "notice.moved_text": { "fr": "Bonjour {name}, votre compte utilise maintenant une autre adresse courriel. Si ce n’est pas vous, appelez-nous tout de suite au {phone}.", "en": "Hello {name}, your account now uses another email address. If this was not you, call us right away at {phone}." },
-  "notice.moved_button": { "fr": "Ouvrir la page du compte", "en": "Open the account page" }
+  "notice.moved_button": { "fr": "Ouvrir la page du compte", "en": "Open the account page" },
+  "notice.code_subject": { "fr": "{site} : votre code de connexion", "en": "{site}: your sign-in code" },
+  "notice.code_text": { "fr": "Bonjour {name},\n\nVoici votre code de connexion :\n\n{code}\n\nIl est valable {minutes} minutes.\n\nCompte : {role}\nDemandé depuis l’adresse IP : {address}\n\nLe mot de passe entré était bon. Si ce n’est pas vous, changez votre mot de passe tout de suite.", "en": "Hello {name},\n\nHere is your sign-in code:\n\n{code}\n\nIt works for {minutes} minutes.\n\nAccount: {role}\nAsked for from the IP address: {address}\n\nThe password entered was correct. If this was not you, change your password right away." }
 }

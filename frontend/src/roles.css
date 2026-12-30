@@ -1,0 +1,8 @@
+/* One colour per role, always with the name of the role in words */
+.is-rd_owner { --role: var(--color-ink); }
+.is-rd_manager { --role: var(--color-role-manager); }
+.is-rd_staff { --role: var(--color-role-staff); }
+.is-rd_kitchen_worker { --role: var(--color-role-kitchen); }
+.role-band { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-4); margin: 0; padding: var(--space-3) var(--space-4); background: var(--role); color: var(--color-paper); overflow-wrap: anywhere; }
+.role-band strong { font-size: var(--size-lead); font-weight: 800; }
+.role-band.is-customer { --role: var(--color-saffron-soft); color: var(--color-ink); }

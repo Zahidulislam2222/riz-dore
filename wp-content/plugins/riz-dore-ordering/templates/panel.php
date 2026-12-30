@@ -13,9 +13,11 @@ use RizDore\Ordering\Language\Pages;
 use RizDore\Ordering\Language\Text;
 use RizDore\Ordering\Panel\Form;
 use RizDore\Ordering\Panel\Panel;
+use RizDore\Ordering\Staff\Roles;
 
 defined( 'ABSPATH' ) || exit;
 $current = Panel::current();
+$rd_role = Roles::name_of( wp_get_current_user() );
 $groups  = array(
 	'group_orders' => array( 'today', 'orders' ),
 	'group_menu'   => array( 'dishes', 'categories', 'choices', 'photos', 'codes' ),
@@ -31,11 +33,11 @@ $other   = Language::ENGLISH === Language::current() ? Language::FRENCH : Langua
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<?php wp_head(); ?>
 </head>
-<body class="panel">
+<body class="panel is-<?php echo esc_attr( $rd_role ); ?>">
 <a class="skip" href="#contenu"><?php echo esc_html( Text::get( 'site.skip' ) ); ?></a>
 <header class="panel-top">
 	<a class="logo" href="<?php echo esc_url( Panel::url( 'today' ) ); ?>"><?php echo esc_html( Config::text( 'name' ) ); ?></a>
-	<p><?php echo esc_html( wp_get_current_user()->display_name ); ?></p>
+	<p class="role-name"><strong><?php echo esc_html( Roles::word( $rd_role ) ); ?></strong> <?php echo esc_html( wp_get_current_user()->display_name ); ?></p>
 	<nav aria-label="<?php echo esc_attr( Form::word( 'account_links' ) ); ?>">
 		<a class="is-kitchen" href="<?php echo esc_url( Pages::url( 'kitchen' ) ); ?>"><?php echo esc_html( Form::word( 'kitchen' ) ); ?></a>
 		<a href="<?php echo esc_url( Pages::url( 'home' ) ); ?>"><?php echo esc_html( Form::word( 'see_site' ) ); ?></a>

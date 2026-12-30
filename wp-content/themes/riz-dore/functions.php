@@ -79,6 +79,13 @@ function rd_problem(): void {
 	}
 }
 
+/** Whose page this is: the role in its own colour, the name and the email. */
+function rd_role_band( WP_User $user ): void {
+	$role = \RizDore\Ordering\Staff\Roles::name_of( $user );
+	$name = trim( $user->first_name . ' ' . $user->last_name );
+	printf( '<p class="role-band is-%s"><strong>%s</strong> <span>%s</span> <span>%s</span></p>', esc_attr( $role ), esc_html( \RizDore\Ordering\Staff\Roles::word( $role ) ), esc_html( '' === $name ? $user->display_name : $name ), esc_html( $user->user_email ) );
+}
+
 /** Name or logo of the restaurant. */
 function rd_logo(): void {
 	$name = \RizDore\Ordering\Config\Config::text( 'name' );
@@ -190,6 +197,17 @@ add_action(
 	},
 	2
 );
+
+/** The page for the sign-in code belongs to WordPress. It wears our name and colours. */
+add_action(
+	'login_enqueue_scripts',
+	static function (): void {
+		list( $css, $version ) = rd_asset( 'built/login.css' );
+		wp_enqueue_style( 'riz-dore-login', $css, array( 'login' ), $version );
+	}
+);
+add_filter( 'login_headertext', static fn(): string => \RizDore\Ordering\Config\Config::text( 'name' ) );
+add_filter( 'login_headerurl', static fn(): string => Pages::url( 'home' ) );
 
 add_filter(
 	'wp_robots',
