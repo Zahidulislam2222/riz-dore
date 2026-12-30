@@ -11,6 +11,7 @@ namespace RizDore\Ordering\Staff;
 
 use RizDore\Ordering\Kitchen\Kitchen;
 use RizDore\Ordering\Language\Pages;
+use RizDore\Ordering\Language\Text;
 
 /** Our own rights. Team members get no WordPress rights at all, so the back office stays closed for them. */
 final class Roles {
@@ -31,8 +32,12 @@ final class Roles {
 		Kitchen::ROLE => array( self::KITCHEN ),
 	);
 
+	/** A signed-in person who does not work here. */
+	public const CUSTOMER = 'customer';
+
 	/** Connect to the sign-in. */
 	public static function register(): void {
+		add_action( 'wp_login', array( self::class, 'remember_next' ), 0, 2 );
 		add_filter( 'login_redirect', array( self::class, 'after_sign_in' ), 10, 3 );
 		add_filter( 'woocommerce_prevent_admin_access', array( self::class, 'keep_out_of_admin' ) );
 		add_filter( 'show_admin_bar', static fn( bool $show ): bool => $show && current_user_can( 'edit_posts' ) );
@@ -54,6 +59,31 @@ final class Roles {
 	/** Does this person work for the restaurant? */
 	public static function is_team( \WP_User $user ): bool {
 		return $user->has_cap( self::KITCHEN );
+	}
+
+	/** The role people see on screen, by what the person may do. A WordPress administrator is the owner here. */
+	public static function name_of( \WP_User $user ): string {
+		$marks = array( self::OWNER => self::TEAM, 'rd_manager' => self::MANAGE, 'rd_staff' => self::ORDERS, Kitchen::ROLE => self::KITCHEN );
+		foreach ( $marks as $role => $right ) {
+			if ( $user->has_cap( $right ) ) {
+				return $role;
+			}
+		}
+		return self::CUSTOMER;
+	}
+
+	/** The role in words. */
+	public static function word( string $role ): string {
+		return Text::get( self::CUSTOMER === $role ? 'account.role_customer' : 'panel.role_' . $role );
+	}
+
+	/** The page for the sign-in code comes in between and knows no language. So the next page is written down first. */
+	public static function remember_next( string $name, \WP_User $user ): void {
+		// phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput -- Only looks whether another page was asked for.
+		$asked = $_REQUEST['redirect_to'] ?? '';
+		if ( class_exists( \Two_Factor_Core::class ) && \Two_Factor_Core::is_user_using_two_factor( $user->ID ) && ( ! is_string( $asked ) || '' === $asked ) ) {
+			$_REQUEST['redirect_to'] = self::home( $user );
+		}
 	}
 
 	/** Own start page: panel, kitchen screen or customer account. */

@@ -11,6 +11,7 @@ namespace RizDore\Ordering\Http;
 
 use RizDore\Ordering\Config\Config;
 use RizDore\Ordering\Config\Environment;
+use RizDore\Ordering\Language\Language;
 use RizDore\Ordering\Language\Text;
 use RizDore\Ordering\Staff\Roles;
 
@@ -41,6 +42,14 @@ final class Safety {
 		remove_action( 'wp_head', 'rsd_link' );
 		add_action( 'admin_init', array( self::class, 'require_second_factor' ) );
 		add_filter( 'two_factor_enabled_providers_for_user', array( self::class, 'second_step' ), 10, 2 );
+		add_filter( 'two_factor_token_email_subject', static fn(): string => Text::get( 'notice.code_subject', array( 'site' => Config::text( 'name' ) ) ) );
+		add_filter( 'two_factor_token_email_message', array( self::class, 'code_email' ), 10, 3 );
+		add_action(
+			'two_factor_before_authentication_prompt',
+			static function (): void {
+				printf( '<input type="hidden" name="%s" value="%s">', esc_attr( Language::FIELD ), esc_attr( Language::current() ) );
+			}
+		);
 		add_filter( 'comments_open', '__return_false' );
 		add_filter( 'pings_open', '__return_false' );
 	}
@@ -117,6 +126,25 @@ final class Safety {
 	public static function second_step( mixed $providers, int $user_id, ?bool $local = null ): mixed {
 		$user = get_userdata( $user_id );
 		return array() === $providers && ! ( $local ?? Environment::is_local() ) && $user instanceof \WP_User && $user->has_cap( Roles::MANAGE ) && is_email( $user->user_email ) ? array( 'Two_Factor_Email' ) : $providers;
+	}
+
+	/** Our own words for the email with the sign-in code. The add-on would name our proxy instead of the visitor. */
+	public static function code_email( string $message, string $code, int $user_id ): string {
+		$user = get_userdata( $user_id );
+		if ( ! $user instanceof \WP_User || ! class_exists( \Two_Factor_Email::class ) ) {
+			return $message;
+		}
+		$minutes = (int) ceil( \Two_Factor_Email::get_instance()->user_token_ttl( $user_id ) / MINUTE_IN_SECONDS );
+		return Text::get(
+			'notice.code_text',
+			array(
+				'name'    => $user->first_name ? $user->first_name : $user->display_name,
+				'code'    => $code,
+				'minutes' => (string) $minutes,
+				'role'    => Roles::word( Roles::name_of( $user ) ),
+				'address' => Visitor::address(),
+			)
+		);
 	}
 
 	/**

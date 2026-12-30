@@ -27,6 +27,14 @@ $rd_done  = $rd_sent->code( 'fait', '', 'mail', 'password', 'saved', 'deleted', 
 $rd_least = (string) Config::int( 'limits.password_characters' );
 get_header();
 ?>
+<?php
+// A link for a new password belongs to one person: show who, so that nobody changes the wrong password.
+$rd_owner = 'nouveau' === $rd_view ? Passwords::owner_of( $rd_sent->text( 'cle' ), $rd_sent->text( 'nom', 100 ) ) : null;
+$rd_whose = 'nouveau' === $rd_view ? $rd_owner : ( $rd_user->exists() ? $rd_user : null );
+if ( null !== $rd_whose ) {
+	rd_role_band( $rd_whose );
+}
+?>
 <div class="wrap narrow">
 <?php if ( '' !== $rd_done ) : ?>
 	<p class="notice is-good" role="status"><?php rd_e( 'account.done_' . $rd_done ); ?></p>
@@ -34,7 +42,8 @@ get_header();
 <?php if ( 'nouveau' === $rd_view ) : ?>
 	<h1><?php rd_e( 'account.new_title' ); ?></h1>
 	<?php rd_problem(); ?>
-	<?php if ( Passwords::owner_of( $rd_sent->text( 'cle' ), $rd_sent->text( 'nom', 100 ) ) ) : ?>
+	<?php if ( null !== $rd_owner ) : ?>
+	<p><?php rd_e( 'account.new_for', array( 'name' => $rd_owner->first_name ? $rd_owner->first_name : $rd_owner->display_name, 'email' => $rd_owner->user_email ) ); ?></p>
 	<form method="post" class="form" action="<?php echo esc_url( add_query_arg( array( 'vue' => 'nouveau', 'cle' => $rd_sent->text( 'cle' ), 'nom' => rawurlencode( $rd_sent->text( 'nom', 100 ) ) ), $rd_here ) ); ?>">
 		<?php
 		rd_form( 'new_password', array( 'key' => $rd_sent->text( 'cle' ), 'name' => $rd_sent->text( 'nom', 100 ) ) );

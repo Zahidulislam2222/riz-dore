@@ -53,7 +53,7 @@ final class Panel {
 			'document_title_parts',
 			static function ( array $parts ): array {
 				$part = self::current();
-				return is_page( Pages::id( 'manage' ) ) && isset( self::PARTS[ $part ] ) ? array_merge( $parts, array( 'title' => Form::word( 'part_' . $part ) ) ) : $parts;
+				return is_page( Pages::id( 'manage' ) ) && isset( self::PARTS[ $part ] ) ? array_merge( $parts, array( 'title' => Form::word( 'part_' . $part ) . ' – ' . Roles::word( Roles::name_of( wp_get_current_user() ) ) ) ) : $parts;
 			}
 		);
 		add_action(

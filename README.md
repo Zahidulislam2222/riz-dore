@@ -11,7 +11,7 @@ Independent project. Test payments only, nothing is prepared or delivered. Riz D
 - **Order in a few taps.** "+" adds a dish without leaving the page. Side, spice level, the "2 meals for 1 price" offer and notes are chosen in a small window.
 - **A real time for each order.** Every 15 minutes has a fixed number of places. The place is reserved before payment, so two people never get the last one.
 - **The server owns every price.** Dish, choices, offer, delivery fee, minimum and both taxes are calculated again on the server at each step.
-- **Three ways to pay.** Card through Stripe (test mode), PayPal sandbox (built, not tested yet), and cash at pickup or at the door.
+- **Two ways to pay.** Card through Stripe (test mode), and cash at pickup or at the door.
 - **Order tracking.** Each order has its own page that updates by itself, without an account. Customers can cancel until the kitchen accepts.
 - **Accounts, if you want one.** Saved address, orders, "order again", and a password reset by email. Ordering as a guest always works.
 - **Panel for the owner and the team.** At `/gestion/` (`/en/manage/`), made for a phone: orders, refunds, dishes, photos, choices, promo codes, hours, holidays, delivery areas, texts, sales and team. Phone photos are made smaller before they are sent, and a deleted dish can come back. No WordPress screens needed.

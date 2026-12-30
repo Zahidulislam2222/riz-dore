@@ -5,9 +5,11 @@
  * @package RizDore
  */
 
+use RizDore\Ordering\Kitchen\Kitchen;
 use RizDore\Ordering\Language\Language;
 use RizDore\Ordering\Language\Pages;
 use RizDore\Ordering\Language\Text;
+use RizDore\Ordering\Staff\Roles;
 
 nocache_headers();
 $rd_allowed = current_user_can( 'rd_kitchen' );
@@ -24,6 +26,8 @@ $rd_other   = Language::ENGLISH === Language::current() ? Language::FRENCH : Lan
 <header class="kitchen-top">
 	<h1><?php rd_e( 'kitchen.title' ); ?></h1>
 	<?php if ( $rd_allowed ) : ?>
+		<?php $rd_person = wp_get_current_user(); ?>
+		<span class="kitchen-person"><?php echo esc_html( $rd_person->display_name . ( Kitchen::ROLE === Roles::name_of( $rd_person ) ? '' : ', ' . Roles::word( Roles::name_of( $rd_person ) ) ) ); ?></span>
 		<p data-updated></p>
 		<a href="<?php echo esc_url( Pages::translate_current( $rd_other ) ); ?>" lang="<?php echo esc_attr( $rd_other ); ?>"><?php rd_e( 'site.other_language' ); ?></a>
 		<?php if ( current_user_can( 'rd_orders' ) ) : ?>

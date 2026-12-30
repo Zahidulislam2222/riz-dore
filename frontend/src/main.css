@@ -1,4 +1,5 @@
 @import 'tokens';
+@import './roles.css';
 
 @font-face {
 	font-family: Gabarito;

@@ -19,12 +19,23 @@ final class Language {
 		self::ENGLISH => 'en_CA',
 	);
 
+	/** Field of the form for the sign-in code. */
+	public const FIELD = 'rd_language';
+
 	private static string $current = self::FRENCH;
 
 	/** Read the language from the address and connect the filters. */
 	public static function boot(): void {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Only compared with a fixed pattern.
-		$path          = (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '/' ), PHP_URL_PATH );
+		$path = (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '/' ), PHP_URL_PATH );
+		if ( str_ends_with( $path, '/wp-login.php' ) ) {
+			// The page for the sign-in code has one address. Its form says the language, its links only the page that comes after it.
+			// phpcs:disable WordPress.Security.ValidatedSanitizedInput,WordPress.Security.NonceVerification -- Only compared with a fixed pattern.
+			$next = $_REQUEST['redirect_to'] ?? '';
+			$path = is_string( $next ) ? (string) wp_parse_url( $next, PHP_URL_PATH ) : '';
+			$path = isset( $_POST[ self::FIELD ] ) ? '/' . ( self::ENGLISH === $_POST[ self::FIELD ] ? 'en' : '' ) : $path;
+			// phpcs:enable
+		}
 		self::$current = preg_match( '#^/en(/|$)#', $path ) ? self::ENGLISH : self::FRENCH;
 
 		add_filter( 'pre_determine_locale', array( self::class, 'locale' ) );

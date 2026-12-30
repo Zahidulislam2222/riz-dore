@@ -72,11 +72,26 @@ final class Pages {
 		return $url;
 	}
 
+	/** An address of this site in another language, with the same part and values. Other addresses stay as they are. */
+	public static function translate( string $url, string $language ): string {
+		$root = untrailingslashit( (string) constant( 'WP_HOME' ) );
+		if ( ! preg_match( '#^' . preg_quote( $root, '#' ) . '(?=[/?]|$)(?:/en(?=/|$))?/?([^/?]*)([^?]*)(\?.*)?$#', $url, $found ) || str_starts_with( $found[1], 'wp-' ) ) {
+			return $url;
+		}
+		foreach ( self::all() as $page ) {
+			if ( '' !== $found[1] && in_array( $found[1], array( $page['slug_fr'], $page['slug_en'] ), true ) ) {
+				$found[1] = Language::ENGLISH === $language ? $page['slug_en'] : $page['slug_fr'];
+				break;
+			}
+		}
+		return $root . ( Language::ENGLISH === $language ? '/en/' : '/' ) . $found[1] . $found[2] . ( $found[3] ?? '' );
+	}
+
 	/** Same page in the other language. */
 	public static function translate_current( string $language ): string {
 		return Language::in(
 			$language,
-			static function (): string {
+			static function () use ( $language ): string {
 				if ( is_singular( array( 'page', 'product' ) ) && ! is_front_page() ) {
 					$url = (string) get_permalink( get_queried_object_id() );
 					if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) {
@@ -91,7 +106,9 @@ final class Pages {
 						// The same order or link in the other language.
 						$sent = Sent::address();
 						foreach ( array( 'vue', 'commande', 'cle', 'nom', 'redirect_to' ) as $name ) {
-							$url = '' === $sent->text( $name, 1000 ) ? $url : add_query_arg( $name, rawurlencode( $sent->text( $name, 1000 ) ), $url );
+							$value = $sent->text( $name, 1000 );
+							$value = 'redirect_to' === $name ? self::translate( $value, $language ) : $value;
+							$url   = '' === $value ? $url : add_query_arg( $name, rawurlencode( $value ), $url );
 						}
 					}
 					return $url;

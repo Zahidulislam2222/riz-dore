@@ -12,6 +12,7 @@ Values live once in `frontend/tokens.json`. The build turns them into CSS variab
 - **Movement:** only as an answer to a tap. The dish picture grows into its window in about 0.3 seconds. With reduced motion it fades.
 - **Phone first:** 360 px wide, one hand, targets of at least 44 px. The sticky button never covers a total or a field.
 - **Panel for the owner and staff:** same type and colors, white background, no plates. One column of forms, a list with round photos, a menu on the left that folds on a phone. Dark `ink` buttons save (`button-main`), green stays for the button that moves an order forward, red text only for deleting, always with a question first. Words name what the person knows: "Marquer épuisé", not "stock status".
+- **One colour per role:** `ink` for the owner, `role-manager`, `role-staff`, `role-kitchen`, and `saffron-soft` for customers, always together with the name of the role in words. It fills the top of the panel, marks the heading and the present menu line, and is the band with name and email on the account pages. The browser title names the role too. The page for the sign-in code has the brand look (`login.css`).
 - **Order steps:** a line of points. Done is filled, the present step is bold, times beside it.
 - **Kitchen screen:** readable from two metres, large buttons, sound plus color plus words, no swiping.
 - **Language:** French is written first and is often longer, so layouts are tested in French. 23,99 $ in French, $23.99 in English.

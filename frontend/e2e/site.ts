@@ -49,8 +49,8 @@ export async function signIn(page: Page, who: { email: string; password: string 
 }
 
 /** Every finding of the accessibility check, as text. */
-export async function axe(page: Page, name: string): Promise<void> {
-	const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).exclude('iframe').analyze();
+export async function axe(page: Page, name: string, skip: string[] = []): Promise<void> {
+	const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).disableRules(skip).exclude('iframe').analyze();
 	expect(result.violations.map((item) => `${name}: ${item.id} ${item.nodes.map((node) => node.target.join(' ')).join(' | ')}`)).toEqual([]);
 }
 
@@ -152,7 +152,7 @@ export async function emptyMailbox(to: string): Promise<void> {
 }
 
 /** Newest email to a person with some words in its subject. The waiting jobs run first. */
-export async function mailFor(words: string, to: string): Promise<{ subject: string; html: string }> {
+export async function mailFor(words: string, to: string): Promise<{ subject: string; html: string; text: string }> {
 	wp('eval', 'do_action( "rd_minute" ); ActionScheduler::runner()->run( "test" );');
 	let mail: Mail | undefined;
 	await expect
@@ -162,6 +162,6 @@ export async function mailFor(words: string, to: string): Promise<{ subject: str
 			return mail !== undefined;
 		}, { message: `Email "${words}"`, timeout: 15_000 })
 		.toBe(true);
-	const body = (await (await fetch(`${setting('MAILBOX_URL')}/api/v1/message/${mail?.ID ?? ''}`)).json()) as { HTML: string };
-	return { subject: mail?.Subject ?? '', html: body.HTML.replaceAll('&nbsp;', ' ').replaceAll('\u00a0', ' ') };
+	const body = (await (await fetch(`${setting('MAILBOX_URL')}/api/v1/message/${mail?.ID ?? ''}`)).json()) as { HTML: string; Text: string };
+	return { subject: mail?.Subject ?? '', html: body.HTML.replaceAll('&nbsp;', ' ').replaceAll('\u00a0', ' '), text: body.Text };
 }
