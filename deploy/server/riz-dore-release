@@ -1,0 +1,198 @@
+#!/bin/bash -p
+# Updates the Riz Doré site and nothing else. Installed root-owned as /usr/local/sbin/riz-dore-release;
+# the deploy user may run it through sudo without a password.
+#
+#   riz-dore-release status                             what runs, and is it healthy
+#   riz-dore-release files                              checksums of our files inside the running site
+#   riz-dore-release install <id> <sha256> < files.tgz  save the data, then put new site files live
+#   riz-dore-release back                               go back to the release before; again = forward
+#   riz-dore-release repair                             start the present release again
+#
+# Trust boundary: the caller sends only our theme, plugin, config and content. They run inside the site's own
+# containers, never on the server itself. The image recipe, scripts, ports, limits, settings and web server file
+# come from files that belong to root. A change to those stays an owner job (allow-updates.sh).
+# Prints no secret values. Never deletes a release that has run.
+set -euo pipefail
+umask 022
+cd /
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C HOME=/root
+unset RD_HOME RD_ENV RD_BACKUPS
+SITE=/srv/apps/riz-dore
+REL=$SITE/releases
+LOG=/var/log/riz-dore-release.log
+MAX_UPLOAD_BYTES=60000000
+MIN_FREE_GB=20
+UPLOAD_SECONDS=900
+JOB_SECONDS=600   # a start that hangs ends here, and the release before comes back
+SCRIPTS=(compose.live.yaml lib.sh install.sh rollback.sh backup.sh restore.sh init-db.sh riz-dore.caddy riz-dore-backup.service riz-dore-backup.timer)
+
+die() { echo "STOPPED: $*" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || die "run it with sudo"
+good_id() { [[ "$1" =~ ^20[0-9]{6}-[0-9]{4}-[0-9a-f]{7,12}$ ]] || die "not a release name"; }
+root_dir() {  # a real folder, owned by root, that nobody else can write to
+  [ -d "$1" ] && [ ! -L "$1" ] && [ "$(stat -c %u "$1")" = 0 ] || die "$1 must be a folder of root"
+  [ -z "$(find "$1" -maxdepth 0 -perm /022)" ] || die "$1 can be changed by others"
+}
+for folder in "$SITE" "$REL" "$SITE/shared"; do root_dir "$folder"; done
+exec 9>/run/riz-dore-release.lock; flock -n 9 || die "another update is running"
+[ ! -L "$LOG" ] || die "the log is a link"
+if [ -f "$LOG" ] && [ "$(stat -c %s "$LOG")" -gt 5000000 ]; then mv -f "$LOG" "$LOG.1"; fi
+touch "$LOG"; chmod 600 "$LOG"
+
+LIVE="$(cat "$SITE/current" 2>/dev/null || true)"; good_id "$LIVE"; root_dir "$REL/$LIVE"
+# The base: the release an owner installed. Its image and scripts are the only ones used here.
+read -r BASE BASE_IMAGE < "$SITE/update-base" || die "the base is not set; that needs the owner"
+good_id "$BASE"; root_dir "$REL/$BASE"
+
+image_id() { docker image inspect "riz-dore:$1" --format '{{.Id}}' 2>/dev/null || true; }
+same_base() { [ "$1" = "$BASE" ] || [ "$(cat "$REL/$1/base" 2>/dev/null || true)" = "$BASE" ]; }
+site() {  # Docker Compose for the release in $1, with root's own files
+  local release="$1"; shift
+  RELEASE="$release" docker compose --env-file "$SITE/shared/.env" -f "$REL/$release/compose.live.yaml" "$@"
+}
+runs() {  # do the containers use the image of release $1?
+  local service container want; want="$(image_id "$1")"; [ -n "$want" ] || return 1
+  for service in web jobs; do
+    container="$(site "$1" ps -q "$service" 2>>"$LOG" 9>&-)" && [ -n "$container" ] || return 1
+    # A container that keeps stopping says "restarting".
+    [ "$(docker inspect "$container" --format '{{.Image}} {{.State.Status}}')" = "$want running" ] || return 1
+  done
+}
+healthy() { site "$1" exec -T web curl -fsS --max-time 20 http://localhost/wp-json/rd/v1/health < /dev/null 2>>"$LOG"; }
+job() {  # own session and a log file, so a lost connection cannot stop it halfway
+  setsid -w timeout -s KILL "$JOB_SECONDS" "$@" < /dev/null >> "$LOG" 2>&1 9>&-
+}
+up() { job bash -c ". '$REL/$1/lib.sh'; site '$1' up -d --wait --remove-orphans" && runs "$1"; }
+have_image() {  # a clean-up may have removed it; its own root-owned release still has the file
+  [ -z "$(image_id "$1")" ] || return 0
+  (cd "$REL/$1" && sha256sum --quiet -c SHA256SUMS) >> "$LOG" 2>&1 && job docker load -q -i "$REL/$1/image.tar.gz" && [ -n "$(image_id "$1")" ]
+}
+clear_copies() {  # unfinished copies of the data are not encrypted; a killed backup cannot remove its own
+  [ -d "$SITE/backups" ] || return 0
+  if pgrep -f "^bash $REL/[^ ]*/backup\.sh" > /dev/null; then return 0; fi   # the nightly one is at work
+  find "$SITE/backups" -mindepth 1 -maxdepth 1 \( -name '.work.*' -o -name '*.part' \) -exec rm -rf {} +
+}
+come_back() {  # after a failed change: $1 = what failed. The release from before must run again.
+  show_log
+  if [ "$(cat "$SITE/current")" != "$LIVE" ]; then die "$1 is live, but a part of it keeps stopping; try: back"; fi
+  if runs "$LIVE" && healthy "$LIVE" > /dev/null || up "$LIVE"; then die "$1 did not start; $LIVE runs again"; fi
+  die "$1 did not start and $LIVE DOES NOT RUN EITHER; try: repair"
+}
+MARK=0
+start_log() { trap '' HUP INT QUIT TERM TSTP PIPE; MARK="$(stat -c %s "$LOG")"; echo "== $(date -u +%FT%TZ) $*" >> "$LOG"; }
+show_log() { tail -c "+$((MARK + 1))" "$LOG" | tr -cd '\11\12\40-\176' | tail -n 40 >&2 || true; }
+tell() { echo "$*" || true; }
+
+case "${1:-}" in
+status)
+  [ $# = 1 ] || die "status takes nothing else"
+  echo "live: $LIVE"; echo "base: $BASE"; echo "command: $(sha256sum < "$0" | cut -d' ' -f1)"; echo "before: $(cat "$SITE/previous" 2>/dev/null || echo none)"
+  runs "$LIVE" || die "the containers do not run $LIVE; try: repair"
+  healthy "$LIVE" || die "the site does not answer"; echo ;;
+
+files)
+  [ $# = 1 ] || die "files takes nothing else"
+  site "$LIVE" exec -T web sh -c 'cd /usr/src/riz-dore && find config content -type f -exec sha256sum {} + && cd /usr/src/wordpress && find wp-content/themes wp-content/plugins/riz-dore-ordering -type f -exec sha256sum {} +' < /dev/null | sort -k2 ;;
+
+install)
+  [ $# = 3 ] || die "use: install <id> <sha256>"
+  good_id "$2"; ID=$2; R=$REL/$ID
+  [[ "$3" =~ ^[0-9a-f]{64}$ ]] || die "not a sha256"
+  [ "$ID" != "$LIVE" ] && [ "$ID" != "$(cat "$SITE/previous" 2>/dev/null || true)" ] || die "$ID is already on the server"
+  same_base "$LIVE" || die "the live site has another base; the owner must run allow-updates.sh"
+  runs "$LIVE" || die "the containers do not run $LIVE; repair first"
+  [ "$(df --output=avail -BG "$SITE" | tail -n 1 | tr -dc 0-9)" -ge "$MIN_FREE_GB" ] || die "less than $MIN_FREE_GB GB free"
+  if [ -e "$R" ] || [ -L "$R" ]; then
+    # Left by an update that was cut off, for example by a restart of the server. One that has run stays.
+    root_dir "$R"; [ -f "$R/base" ] && [ ! -e "$R/has-run" ] || die "$ID is already on the server"
+    rm -rf -- "$R"
+  fi
+  find "$REL" -mindepth 1 -maxdepth 1 -name '.new.*' -exec rm -rf {} +
+  clear_copies
+  NEW="$(mktemp -d "$REL/.new.XXXXXX")"; trap 'rm -rf -- "$NEW"' EXIT
+  timeout "$UPLOAD_SECONDS" head -c "$((MAX_UPLOAD_BYTES + 1))" > "$NEW/files.tgz" || die "the upload did not arrive"
+  [ "$(stat -c %s "$NEW/files.tgz")" -le "$MAX_UPLOAD_BYTES" ] || die "the upload is too large"
+  [ "$(sha256sum < "$NEW/files.tgz" | cut -d' ' -f1)" = "$3" ] || die "the upload is not the one that was built"
+  mkdir "$NEW/build"
+  ( ulimit -v 2000000; timeout 120 python3 -I - "$NEW/files.tgz" "$NEW/build" ) > "$NEW/files" <<'PY' || die "the upload is not a plain set of our site files"
+import hashlib, os, re, sys, tarfile
+src, out = sys.argv[1:]
+ROOTS = ("config/", "content/", "wp-content/themes/riz-dore/", "wp-content/plugins/riz-dore-ordering/")
+NEEDED = {"config/restaurant.json", "content/ui.json", "wp-content/themes/riz-dore/style.css",
+          "wp-content/plugins/riz-dore-ordering/riz-dore-ordering.php"}
+PART = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*")   # no hidden files, no "..", no odd characters
+MAX_FILES, MAX_TOTAL = 5000, 200_000_000
+seen, total = set(), 0
+with tarfile.open(src, "r:gz") as tar:
+    for m in tar:
+        if m.isdir():
+            continue   # folders are made below, for files only
+        parts = m.name.split("/")
+        if not m.isreg() or m.issparse() or m.name in seen:
+            sys.exit("only plain files, once each")
+        if not m.name.startswith(ROOTS) or not all(PART.fullmatch(p) for p in parts):
+            sys.exit("name not allowed")
+        seen.add(m.name)
+        total += m.size
+        if len(seen) > MAX_FILES or total > MAX_TOTAL:
+            sys.exit("too much")
+        path = os.path.join(out, *parts)
+        os.makedirs(os.path.dirname(path), mode=0o755, exist_ok=True)
+        digest = hashlib.sha256()
+        with open(path, "xb") as f:
+            data = tar.extractfile(m)
+            while chunk := data.read(1 << 20):
+                digest.update(chunk)
+                f.write(chunk)
+        os.chmod(path, 0o644)
+        print(f"{digest.hexdigest()}  {m.name}")
+if not NEEDED <= seen:
+    sys.exit("files missing")
+PY
+  start_log "install $LIVE -> $ID"
+  # The base image comes back from its own root-owned release if a clean-up removed it.
+  have_image "$BASE" && [ "$(image_id "$BASE")" = "$BASE_IMAGE" ] || { show_log; die "the base image is missing or another one; that needs the owner"; }
+  timeout -s KILL "$JOB_SECONDS" docker build --network none --provenance=false -t "riz-dore:$ID" --build-arg "BASE=riz-dore:$BASE" -f - "$NEW/build" >> "$LOG" 2>&1 <<'DOCKER' || { show_log; die "the image could not be built; $LIVE still runs"; }
+ARG BASE
+FROM ${BASE}
+RUN ["rm", "-rf", "/usr/src/riz-dore/config", "/usr/src/riz-dore/content", "/usr/src/wordpress/wp-content/themes/riz-dore", "/usr/src/wordpress/wp-content/plugins/riz-dore-ordering"]
+COPY --chown=root:root config/ /usr/src/riz-dore/config/
+COPY --chown=root:root content/ /usr/src/riz-dore/content/
+COPY --chown=root:root wp-content/themes/riz-dore/ /usr/src/wordpress/wp-content/themes/riz-dore/
+COPY --chown=root:root wp-content/plugins/riz-dore-ordering/ /usr/src/wordpress/wp-content/plugins/riz-dore-ordering/
+DOCKER
+  rm -rf -- "$NEW/build" "$NEW/files.tgz"
+  for f in "${SCRIPTS[@]}"; do cp -- "$REL/$BASE/$f" "$NEW/$f"; done
+  echo "$BASE" > "$NEW/base"
+  docker save "riz-dore:$ID" | gzip -6 > "$NEW/image.tar.gz" || { docker image rm "riz-dore:$ID" >> "$LOG" 2>&1 || true; die "the release could not be saved; is the disk full? $LIVE still runs"; }
+  (cd "$NEW" && sums="$(sha256sum -- *)" && echo "$sums" > SHA256SUMS)
+  chmod 755 "$NEW"
+  mv -T -- "$NEW" "$R"; trap - EXIT
+  # The site's own script: saves the data, starts the release, and goes back by itself when the start fails.
+  result=0; job bash "$R/install.sh" || result=$?
+  if [ "$(cat "$SITE/current")" = "$ID" ]; then touch "$R/has-run"; fi
+  if [ "$result" != 0 ] || [ "$(cat "$SITE/current")" != "$ID" ] || ! runs "$ID"; then
+    trap 'if [ ! -e "$R/has-run" ]; then rm -rf -- "$R"; docker image rm -f "riz-dore:$ID" >> "$LOG" 2>&1 || true; fi' EXIT
+    clear_copies
+    come_back "$ID"
+  fi
+  tell "DONE: $ID is live. Before it: $LIVE." ;;
+
+back)
+  [ $# = 1 ] || die "back takes nothing else"
+  BEFORE="$(cat "$SITE/previous" 2>/dev/null || true)"; [ -n "$BEFORE" ] || die "there is no release before this one"
+  good_id "$BEFORE"; root_dir "$REL/$BEFORE"
+  same_base "$LIVE" && same_base "$BEFORE" || die "$BEFORE has another base; that needs the owner"
+  start_log "back $LIVE -> $BEFORE"
+  have_image "$BEFORE" || { show_log; die "the image of $BEFORE is missing or damaged; $LIVE still runs"; }
+  job bash "$REL/$LIVE/rollback.sh" && runs "$BEFORE" || come_back "$BEFORE"
+  tell "DONE: $BEFORE is live. Before it: $LIVE." ;;
+
+repair)
+  [ $# = 1 ] || die "repair takes nothing else"
+  start_log "repair $LIVE"
+  have_image "$LIVE" && up "$LIVE" || { show_log; die "$LIVE does not start"; }
+  tell "DONE: $LIVE runs." ;;
+
+*) sed -n '5,9p' "$0"; exit 64 ;;
+esac
