@@ -483,6 +483,21 @@ final class PanelTest extends Kitchenware {
 		self::assertSame( 'rd_owner', Roles::name_of( self::person( 'administrator' ) ) );
 	}
 
+	public function test_the_wordpress_bar_stays_off_our_own_screens(): void {
+		self::person( 'administrator' );
+		if ( ! did_action( 'wp' ) ) {
+			do_action( 'wp', $GLOBALS['wp'] );
+		}
+		$query = $GLOBALS['wp_query'];
+		foreach ( array( 'manage' => false, 'kitchen' => false, 'menu' => true ) as $page => $shown ) {
+			$GLOBALS['wp_query'] = new \WP_Query( array( 'page_id' => Pages::id( $page ) ) );
+			self::assertSame( $shown, Roles::wordpress_bar( true ), $page );
+		}
+		$GLOBALS['wp_query'] = $query;
+		self::person( 'rd_owner' );
+		self::assertFalse( Roles::wordpress_bar( true ) );
+	}
+
 	public function test_form_fields_never_choose_the_page(): void {
 		$_POST = array( '_rd' => 'x', 'name' => 'x', 'order' => '1' );
 		self::assertSame( array( 'pagename' ), Safety::form_fields_are_no_address( array( 'name', 'pagename', 'order' ) ) );

@@ -110,7 +110,7 @@ final class Mailer {
 		global $wpdb;
 		$sent = 0;
 		$jobs = $wpdb->get_results(
-			$wpdb->prepare( "SELECT order_id, type, language, tries, next_try_at, state FROM %i WHERE state IN ('waiting','sending') AND next_try_at <= %s ORDER BY next_try_at LIMIT 20", self::table(), Clock::sql() )
+			$wpdb->prepare( "SELECT order_id, type, language, tries, next_try_at, state FROM %i WHERE state IN ('waiting','sending') AND next_try_at <= %s ORDER BY type = 'confirmation' DESC, next_try_at LIMIT 20", self::table(), Clock::sql() )
 		);
 		foreach ( (array) $jobs as $job ) {
 			$lease = Clock::sql( self::LEASE );
@@ -145,11 +145,10 @@ final class Mailer {
 	/** Does this email still fit the present stage of the order? */
 	private static function still_true( string $type, string $stage ): bool {
 		return match ( $type ) {
-			'late'            => 'new' === $stage,
-			'ready', 'on_way' => $type === $stage,
-			'restaurant'      => ! in_array( $stage, array( 'completed', 'cancelled' ), true ),
-			'confirmation'    => 'cancelled' !== $stage,
-			default           => true,
+			'late'                       => 'new' === $stage,
+			'ready', 'on_way'            => $type === $stage,
+			'confirmation', 'restaurant' => 'cancelled' !== $stage,
+			default                      => true,
 		};
 	}
 

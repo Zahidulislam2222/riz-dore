@@ -68,8 +68,8 @@ final class MailAndPrivacyTest extends Kitchenware {
 		}
 		self::assertSame( 'completed', Kitchen::state( $order->get_id() ) );
 		Mailer::work();
-		self::assertCount( 1, $box, 'Only the confirmation: no alarm, no ready' );
-		self::assertStringContainsString( 'confirmation', $box[0]['subject'] );
+		self::assertCount( 2, $box, 'Confirmation and the copy for the restaurant: no alarm, no ready' );
+		self::assertStringContainsString( 'confirmation', $box[0]['subject'], 'The customer comes first' );
 	}
 
 	public function test_old_orders_and_all_traces_are_deleted(): void {
