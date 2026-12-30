@@ -142,14 +142,25 @@ final class Mailer {
 		return $sent;
 	}
 
+	/** Does this email still fit the present stage of the order? */
+	private static function still_true( string $type, string $stage ): bool {
+		return match ( $type ) {
+			'late'            => 'new' === $stage,
+			'ready', 'on_way' => $type === $stage,
+			'restaurant'      => ! in_array( $stage, array( 'completed', 'cancelled' ), true ),
+			'confirmation'    => 'cancelled' !== $stage,
+			default           => true,
+		};
+	}
+
 	/** Write and send one email in its own language. */
 	private static function send( int $order_id, string $type, string $language ): bool {
 		$order = wc_get_order( $order_id );
 		if ( ! $order instanceof \WC_Order ) {
 			return true;
 		}
-		if ( 'cancelled' === Kitchen::state( $order_id ) && in_array( $type, array( 'restaurant', 'late', 'confirmation', 'ready', 'on_way' ), true ) ) {
-			// It waited while mail was down. After a cancellation it would only confuse.
+		if ( ! self::still_true( $type, Kitchen::state( $order_id ) ) ) {
+			// It waited while mail was down. Now it would only confuse.
 			return true;
 		}
 		$to = in_array( $type, array( 'restaurant', 'late' ), true ) ? self::restaurant() : $order->get_billing_email();
@@ -178,10 +189,10 @@ final class Mailer {
 		return '' === $own ? Environment::get( 'RESTAURANT_EMAIL' ) : $own;
 	}
 
-	/** Did an email of this order fail for good? */
+	/** Is an email of this order stuck? The site keeps trying for a day, but the kitchen should know earlier. */
 	public static function failed( int $order_id ): bool {
 		global $wpdb;
-		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE order_id = %d AND state = 'failed'", self::table(), $order_id ) ) > 0;
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE order_id = %d AND ( state = 'failed' OR ( state <> 'sent' AND tries >= %d ) )", self::table(), $order_id, Config::int( 'mail.warn_tries' ) ) ) > 0;
 	}
 
 	/** Age of the oldest unsent email in seconds, 0 when none waits. */
